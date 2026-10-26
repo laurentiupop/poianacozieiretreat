@@ -1,0 +1,21 @@
+{
+  "name": "poianacozieiretreat",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:php": "php -S localhost:8081 -t public scripts/router.php",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "npm run build && python3 scripts/deploy-ftp.py"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.5.2",
+    "vite": "^6.3.5"
+  }
+}

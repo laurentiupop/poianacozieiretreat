@@ -1,0 +1,45 @@
+import { CONTACT_EMAIL } from '../i18n.js'
+import Logo from './Logo.jsx'
+
+export default function Footer({ t }) {
+  return (
+    <footer className="site-footer">
+      <div className="footer-grid">
+        <div className="footer-brand">
+          <div className="footer-logo">
+            <Logo className="logo-mark--footer" title={t.brand} />
+            <span>{t.brandShort}</span>
+          </div>
+          <p>{t.footerAbout}</p>
+        </div>
+
+        <div>
+          <h3>{t.footerLinks}</h3>
+          <ul>
+            <li>
+              <a href="#about">{t.navAbout}</a>
+            </li>
+            <li>
+              <a href="#services">{t.navServices}</a>
+            </li>
+            <li>
+              <a href="#contact">{t.navContact}</a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>{t.contactTitle}</h3>
+          <ul>
+            <li>{t.addressValue}</li>
+            <li>
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <p className="footer-copy">{t.footerCopy}</p>
+    </footer>
+  )
+}
