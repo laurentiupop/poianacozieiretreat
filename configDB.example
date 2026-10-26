@@ -1,0 +1,13 @@
+# Copy to configDB and fill in secrets. configDB is gitignored.
+DB_HOST=localhost
+DB_NAME=aetxkpfw_db
+DB_USER=admin
+DB_PASS=your-password-here
+DB_CHARSET=utf8mb4
+# Leave empty to use default MySQL/MariaDB socket with host=localhost
+DB_SOCKET=
+
+# First admin user (install only)
+ADMIN_USER=admin
+ADMIN_PASS=change-me
+INSTALL_TOKEN=change-me-long-secret

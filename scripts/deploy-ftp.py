@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import os
 import ssl
+import subprocess
 from ftplib import FTP, FTP_TLS, error_perm
 from pathlib import Path
 
@@ -63,6 +64,18 @@ def ensure_cwd(ftp: FTP, remote_dir: str) -> None:
         except error_perm:
             ftp.mkd(part)
             ftp.cwd(part)
+
+
+def upload_file(ftp: FTP, local_file: Path, remote_dir: str, remote_name: str | None = None) -> None:
+    if remote_dir.strip("/"):
+        ensure_cwd(ftp, remote_dir)
+    else:
+        cwd_root(ftp)
+    name = remote_name or local_file.name
+    with local_file.open("rb") as fh:
+        ftp.storbinary(f"STOR {name}", fh)
+    target = f"{remote_dir.strip('/')}/{name}" if remote_dir.strip("/") else name
+    print(f"  ↑ {target}")
 
 
 def upload_tree(ftp: FTP, local_root: Path, remote_root: str) -> int:
@@ -171,6 +184,20 @@ def main() -> None:
 
         ftp.set_pasv(True)
         uploaded = upload_tree(ftp, local_dir, remote_dir)
+
+        # DB secrets live outside the web root (cPanel home), never under public_html
+        db_ini = Path(os.environ.get("CONFIG_DB", ROOT / "configDB"))
+        if db_ini.is_file():
+            subprocess.run(
+                [os.environ.get("PYTHON", "python3"), str(ROOT / "scripts" / "generate-db-config-php.py")],
+                check=True,
+                cwd=ROOT,
+            )
+            db_php = ROOT / "config.db.php"
+            if db_php.is_file():
+                upload_file(ftp, db_php, "", "config.db.php")
+                print("  (config.db.php uploaded to FTP account root, outside public_html)")
+
         url = (
             "https://poianacozieiretreat.ro/test/"
             if env == "test"

@@ -32,7 +32,7 @@ Default / principal deploy is **test**.
 - Never commit `configFTP` or print passwords in chat.
 - Template: `configFTP.example`.
 
-Expected keys:
+Expected keys (`configFTP`):
 
 ```
 FTP_HOST=ftp.poianacozieiretreat.ro
@@ -44,6 +44,13 @@ LOCAL_DIR=dist
 FTP_REMOTE_DIR_TEST=public_html/test
 FTP_REMOTE_DIR_PRODUCTION=public_html
 ```
+
+### Database config
+
+- Local secrets: gitignored `configDB` (template `configDB.example`).
+- Never commit `configDB` / `config.db.php` or print DB passwords.
+- Deploy uploads generated `config.db.php` to the **FTP account root** (outside `public_html`).
+- PHP: `require` / `pcr_db()` from `includes/db.php`.
 
 ## Workflow
 

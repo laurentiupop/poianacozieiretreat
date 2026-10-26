@@ -5,10 +5,18 @@ from __future__ import annotations
 
 import argparse
 import shutil
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def copy_tree(src: Path, dst: Path, label: str) -> None:
+    if not src.exists():
+        return
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
+    print(f"  + {label}")
 
 
 def main() -> None:
@@ -39,7 +47,21 @@ def main() -> None:
             shutil.copy2(item, dist / item.name)
             print(f"  + {item.name}")
 
-    print(f"Prepared dist/ for {args.env} (SPA → app.html, entry → index.php)")
+    copy_tree(ROOT / "public" / "includes", dist / "includes", "includes/")
+    copy_tree(ROOT / "public" / "admin", dist / "admin", "admin/")
+    copy_tree(ROOT / "public" / "api", dist / "api", "api/")
+
+    schema = ROOT / "scripts" / "schema.sql"
+    if schema.is_file():
+        shutil.copy2(schema, dist / "admin" / "schema.sql")
+        print("  + admin/schema.sql")
+
+    # Keep contact.php from public if present in Vite publicDir already
+    contact = ROOT / "public" / "contact.php"
+    if contact.is_file():
+        shutil.copy2(contact, dist / "contact.php")
+
+    print(f"Prepared dist/ for {args.env} (SPA → app.html, entry → index.php, admin + api)")
 
 
 if __name__ == "__main__":

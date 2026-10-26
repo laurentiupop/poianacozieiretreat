@@ -6,7 +6,8 @@ dist
 .env.*
 !.env.example
 configFTP
-
+configDB
+config.db.php
 
 __pycache__/
 *.pyc

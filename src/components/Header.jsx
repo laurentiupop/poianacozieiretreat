@@ -42,14 +42,17 @@ export default function Header({ t }) {
         <a href="#stays" onClick={() => go('#stays')}>
           {t.navStay}
         </a>
+        <a href="#booking" onClick={() => go('#booking')}>
+          {t.bookEyebrow}
+        </a>
         <a href="#services" onClick={() => go('#services')}>
           {t.navServices}
         </a>
         <a href="#contact" onClick={() => go('#contact')}>
           {t.navContact}
         </a>
-        <a className="nav-cta" href="#contact" onClick={() => go('#contact')}>
-          {t.ctaContact}
+        <a className="nav-cta" href="#booking" onClick={() => go('#booking')}>
+          {t.bookCta}
         </a>
       </nav>
 

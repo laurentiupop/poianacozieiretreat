@@ -57,6 +57,9 @@ export default function Accommodations({ t }) {
                 <li key={item}>{item}</li>
               ))}
             </ul>
+            <a className="btn btn-primary stay-book" href="#booking">
+              {t.bookCta}
+            </a>
           </article>
         ))}
       </div>

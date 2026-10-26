@@ -5,6 +5,7 @@ import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import About from './components/About.jsx'
 import Accommodations from './components/Accommodations.jsx'
+import BookingRequest from './components/BookingRequest.jsx'
 import Services from './components/Services.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
@@ -14,10 +15,17 @@ import {
   translations,
 } from './i18n.js'
 
+const fallbackStays = (t) => [
+  { id: 1, slug: 'casa-din-piatra', name: t.stay1Title },
+  { id: 2, slug: 'casuta-din-poiana', name: t.stay2Title },
+  { id: 3, slug: 'casuta-de-hobbit', name: t.stay3Title },
+]
+
 export default function App() {
   const [lang, setLang] = useState(getInitialLang)
   const [ready, setReady] = useState(false)
   const [contentKey, setContentKey] = useState(0)
+  const [stays, setStays] = useState(() => fallbackStays(translations[getInitialLang()]))
   const t = translations[lang]
 
   useEffect(() => {
@@ -32,6 +40,23 @@ export default function App() {
     const id = window.setTimeout(() => setReady(true), 200)
     return () => window.clearTimeout(id)
   }, [])
+
+  useEffect(() => {
+    const url = `${import.meta.env.BASE_URL}api/accommodations.php?lang=${lang}`.replace(
+      /\/{2,}/g,
+      '/',
+    )
+    fetch(url)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.ok && Array.isArray(data.items) && data.items.length) {
+          setStays(data.items)
+        } else {
+          setStays(fallbackStays(translations[lang]))
+        }
+      })
+      .catch(() => setStays(fallbackStays(translations[lang])))
+  }, [lang])
 
   function changeLang(next) {
     if (next === lang) return
@@ -50,6 +75,7 @@ export default function App() {
           <Hero t={t} />
           <About t={t} />
           <Accommodations t={t} />
+          <BookingRequest t={t} lang={lang} stays={stays} />
           <Services t={t} />
           <Contact lang={lang} t={t} />
         </main>
