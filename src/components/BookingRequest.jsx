@@ -12,20 +12,81 @@ const initial = {
   website: '',
 }
 
-export default function BookingRequest({ t, lang, stays }) {
+function nightsBetween(checkIn, checkOut) {
+  if (!checkIn || !checkOut) return 0
+  const a = new Date(`${checkIn}T12:00:00`)
+  const b = new Date(`${checkOut}T12:00:00`)
+  const diff = Math.round((b - a) / 86400000)
+  return diff > 0 ? diff : 0
+}
+
+function formatPrice(price, currency, lang) {
+  try {
+    return new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'ro-RO', {
+      style: 'currency',
+      currency: currency || 'RON',
+      maximumFractionDigits: 0,
+    }).format(price)
+  } catch {
+    return `${price} ${currency || 'RON'}`
+  }
+}
+
+export default function BookingRequest({ t, lang, stays, selectedId, onSelectStay }) {
   const [form, setForm] = useState(initial)
   const [status, setStatus] = useState(null)
   const [sending, setSending] = useState(false)
+  const [availability, setAvailability] = useState(null)
 
   useEffect(() => {
+    const nextId = selectedId || stays[0]?.id
+    if (!nextId) return
     setForm((prev) => ({
       ...prev,
-      accommodation_id: prev.accommodation_id || String(stays[0]?.id ?? ''),
+      accommodation_id: String(nextId),
     }))
-  }, [stays])
+  }, [stays, selectedId])
+
+  const selectedStay = stays.find((s) => String(s.id) === String(form.accommodation_id))
+  const topPrice = selectedStay?.prices?.[0]
+  const nights = nightsBetween(form.check_in, form.check_out)
+  const estimate =
+    topPrice && nights > 0 ? topPrice.price_per_night * nights : null
+
+  useEffect(() => {
+    if (!form.accommodation_id || !form.check_in || !form.check_out) {
+      setAvailability(null)
+      return undefined
+    }
+    if (form.check_out <= form.check_in) {
+      setAvailability(null)
+      return undefined
+    }
+    const controller = new AbortController()
+    const url =
+      `${import.meta.env.BASE_URL}api/availability.php?accommodation_id=${form.accommodation_id}&check_in=${form.check_in}&check_out=${form.check_out}`.replace(
+        /\/{2,}/g,
+        '/',
+      )
+    fetch(url, { signal: controller.signal })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.ok && typeof data.available === 'boolean') {
+          setAvailability(data.available)
+        } else {
+          setAvailability(null)
+        }
+      })
+      .catch(() => setAvailability(null))
+    return () => controller.abort()
+  }, [form.accommodation_id, form.check_in, form.check_out])
 
   function update(field) {
-    return (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }))
+    return (event) => {
+      const value = event.target.value
+      setForm((prev) => ({ ...prev, [field]: value }))
+      if (field === 'accommodation_id') onSelectStay?.(Number(value))
+    }
   }
 
   async function onSubmit(event) {
@@ -55,7 +116,11 @@ export default function BookingRequest({ t, lang, stays }) {
         setStatus({ type: 'error', text: t[key] })
         return
       }
-      setForm({ ...initial, accommodation_id: String(stays[0]?.id ?? '') })
+      setForm({
+        ...initial,
+        accommodation_id: String(selectedId || stays[0]?.id || ''),
+      })
+      setAvailability(null)
       setStatus({ type: 'success', text: t.bookSuccess })
     } catch {
       setStatus({ type: 'error', text: t.bookError })
@@ -171,6 +236,30 @@ export default function BookingRequest({ t, lang, stays }) {
           </label>
         </div>
 
+        <div className="booking-meta">
+          {topPrice && (
+            <p>
+              {t.priceFrom}:{' '}
+              <strong>
+                {formatPrice(topPrice.price_per_night, topPrice.currency, lang)}
+              </strong>{' '}
+              / {t.priceNight}
+            </p>
+          )}
+          {estimate != null && (
+            <p>
+              {t.priceEstimate.replace('{n}', String(nights))}:{' '}
+              <strong>{formatPrice(estimate, topPrice.currency, lang)}</strong>
+            </p>
+          )}
+          {availability === true && (
+            <p className="booking-avail is-ok">{t.calAvailable}</p>
+          )}
+          {availability === false && (
+            <p className="booking-avail is-bad">{t.calUnavailable}</p>
+          )}
+        </div>
+
         <label className="field">
           <span>{t.labelMessage}</span>
           <textarea
@@ -182,7 +271,11 @@ export default function BookingRequest({ t, lang, stays }) {
           />
         </label>
 
-        <button type="submit" className="btn btn-primary" disabled={sending}>
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={sending || availability === false}
+        >
           {sending ? t.sending : t.bookSubmit}
         </button>
       </form>

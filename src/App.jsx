@@ -5,6 +5,7 @@ import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import About from './components/About.jsx'
 import Accommodations from './components/Accommodations.jsx'
+import AvailabilityCalendar from './components/AvailabilityCalendar.jsx'
 import BookingRequest from './components/BookingRequest.jsx'
 import Services from './components/Services.jsx'
 import Contact from './components/Contact.jsx'
@@ -16,9 +17,9 @@ import {
 } from './i18n.js'
 
 const fallbackStays = (t) => [
-  { id: 1, slug: 'casa-din-piatra', name: t.stay1Title },
-  { id: 2, slug: 'casuta-din-poiana', name: t.stay2Title },
-  { id: 3, slug: 'casuta-de-hobbit', name: t.stay3Title },
+  { id: 1, slug: 'casa-din-piatra', name: t.stay1Title, prices: [] },
+  { id: 2, slug: 'casuta-din-poiana', name: t.stay2Title, prices: [] },
+  { id: 3, slug: 'casuta-de-hobbit', name: t.stay3Title, prices: [] },
 ]
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [contentKey, setContentKey] = useState(0)
   const [stays, setStays] = useState(() => fallbackStays(translations[getInitialLang()]))
+  const [selectedStayId, setSelectedStayId] = useState(null)
   const t = translations[lang]
 
   useEffect(() => {
@@ -51,11 +53,18 @@ export default function App() {
       .then((data) => {
         if (data?.ok && Array.isArray(data.items) && data.items.length) {
           setStays(data.items)
+          setSelectedStayId((prev) => prev || data.items[0].id)
         } else {
-          setStays(fallbackStays(translations[lang]))
+          const fb = fallbackStays(translations[lang])
+          setStays(fb)
+          setSelectedStayId((prev) => prev || fb[0].id)
         }
       })
-      .catch(() => setStays(fallbackStays(translations[lang])))
+      .catch(() => {
+        const fb = fallbackStays(translations[lang])
+        setStays(fb)
+        setSelectedStayId((prev) => prev || fb[0].id)
+      })
   }, [lang])
 
   function changeLang(next) {
@@ -74,8 +83,26 @@ export default function App() {
         <main>
           <Hero t={t} />
           <About t={t} />
-          <Accommodations t={t} />
-          <BookingRequest t={t} lang={lang} stays={stays} />
+          <Accommodations
+            t={t}
+            lang={lang}
+            stays={stays}
+            onBookStay={setSelectedStayId}
+          />
+          <AvailabilityCalendar
+            t={t}
+            lang={lang}
+            stays={stays}
+            selectedId={selectedStayId}
+            onSelectStay={setSelectedStayId}
+          />
+          <BookingRequest
+            t={t}
+            lang={lang}
+            stays={stays}
+            selectedId={selectedStayId}
+            onSelectStay={setSelectedStayId}
+          />
           <Services t={t} />
           <Contact lang={lang} t={t} />
         </main>

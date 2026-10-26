@@ -872,8 +872,188 @@ textarea {
   background: var(--sand);
 }
 
-.stay-book {
+.stay-price {
+  margin: 0.85rem 0 0;
+  font-size: 1.05rem;
+  color: var(--forest);
+}
+
+.stay-price strong {
+  font-size: 1.35rem;
+  color: var(--sand-deep);
+}
+
+.stay-price--muted {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.stay-price-list {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.stay-actions {
   margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.stay-book {
+  margin-top: 0;
+}
+
+.availability {
+  background: var(--paper);
+}
+
+.availability-panel {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.35rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--ivory);
+  box-shadow: var(--shadow);
+}
+
+.availability-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 1.1rem;
+}
+
+.availability-controls .field {
+  min-width: min(100%, 16rem);
+}
+
+.availability-controls select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  padding: 0.75rem 1rem;
+  font: inherit;
+}
+
+.availability-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.availability-month-nav strong {
+  text-transform: capitalize;
+  min-width: 9rem;
+  text-align: center;
+}
+
+.pub-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.pub-cal-head {
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.25rem;
+}
+
+.pub-cal-day {
+  min-height: 3.4rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0.3rem;
+  font-size: 0.72rem;
+}
+
+.pub-cal-day strong {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.pub-cal-day.is-muted {
+  opacity: 0.25;
+}
+
+.pub-cal-day.is-blocked {
+  background: #f8d7da;
+}
+
+.pub-cal-day.is-booked {
+  background: #cce5ff;
+}
+
+.pub-cal-day.is-hold {
+  background: #fff3cd;
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.2rem;
+  margin: 1rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.cal-legend i {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.2rem;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.cal-legend i.is-hold {
+  background: #fff3cd;
+}
+
+.cal-legend i.is-booked {
+  background: #cce5ff;
+}
+
+.cal-legend i.is-blocked {
+  background: #f8d7da;
+}
+
+.booking-meta {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.booking-meta strong {
+  color: var(--forest);
+}
+
+.booking-avail.is-ok {
+  color: var(--moss);
+  font-weight: 500;
+}
+
+.booking-avail.is-bad {
+  color: #6b2424;
+  font-weight: 500;
 }
 
 .booking {

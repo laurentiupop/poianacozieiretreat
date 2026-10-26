@@ -1,31 +1,53 @@
 import { useInView } from '../hooks/useInView.js'
 
-const stays = [
-  {
+const CONTENT = {
+  'casa-din-piatra': {
     key: '1',
     title: 'stay1Title',
     lead: 'stay1Lead',
     body: 'stay1Body',
     features: 'stay1Features',
   },
-  {
+  'casuta-din-poiana': {
     key: '2',
     title: 'stay2Title',
     lead: 'stay2Lead',
     body: 'stay2Body',
     features: 'stay2Features',
   },
-  {
+  'casuta-de-hobbit': {
     key: '3',
     title: 'stay3Title',
     lead: 'stay3Lead',
     body: 'stay3Body',
     features: 'stay3Features',
   },
-]
+}
 
-export default function Accommodations({ t }) {
+function formatPrice(price, currency, lang) {
+  try {
+    return new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'ro-RO', {
+      style: 'currency',
+      currency: currency || 'RON',
+      maximumFractionDigits: 0,
+    }).format(price)
+  } catch {
+    return `${price} ${currency || 'RON'}`
+  }
+}
+
+export default function Accommodations({ t, lang, stays, onBookStay }) {
   const [ref, visible] = useInView({ threshold: 0.12 })
+
+  const cards = (stays?.length ? stays : Object.keys(CONTENT).map((slug, i) => ({
+    id: i + 1,
+    slug,
+    name: t[CONTENT[slug].title],
+    prices: [],
+  }))).map((stay) => {
+    const meta = CONTENT[stay.slug] || CONTENT['casa-din-piatra']
+    return { ...stay, meta }
+  })
 
   return (
     <section
@@ -42,26 +64,67 @@ export default function Accommodations({ t }) {
       </div>
 
       <div className="stays-grid">
-        {stays.map((stay, index) => (
-          <article
-            key={stay.key}
-            className="stay-card"
-            style={{ '--delay': `${index * 90}ms` }}
-          >
-            <p className="stay-index">0{stay.key}</p>
-            <h3>{t[stay.title]}</h3>
-            <p className="stay-lead">{t[stay.lead]}</p>
-            <p className="stay-body">{t[stay.body]}</p>
-            <ul className="stay-features">
-              {t[stay.features].map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <a className="btn btn-primary stay-book" href="#booking">
-              {t.bookCta}
-            </a>
-          </article>
-        ))}
+        {cards.map((stay, index) => {
+          const topPrice = stay.prices?.[0]
+          return (
+            <article
+              key={stay.id || stay.slug}
+              className="stay-card"
+              style={{ '--delay': `${index * 90}ms` }}
+            >
+              <p className="stay-index">0{stay.meta.key}</p>
+              <h3>{stay.name || t[stay.meta.title]}</h3>
+              <p className="stay-lead">{t[stay.meta.lead]}</p>
+              {topPrice ? (
+                <p className="stay-price">
+                  <strong>
+                    {formatPrice(topPrice.price_per_night, topPrice.currency, lang)}
+                  </strong>
+                  <span>
+                    {' '}
+                    / {t.priceNight}
+                    {topPrice.min_nights > 1
+                      ? ` · ${t.priceMinNights.replace('{n}', String(topPrice.min_nights))}`
+                      : ''}
+                  </span>
+                </p>
+              ) : (
+                <p className="stay-price stay-price--muted">{t.priceOnRequest}</p>
+              )}
+              <p className="stay-body">{t[stay.meta.body]}</p>
+              <ul className="stay-features">
+                {t[stay.meta.features].map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              {stay.prices?.length > 1 && (
+                <ul className="stay-price-list">
+                  {stay.prices.map((p) => (
+                    <li key={p.id}>
+                      {p.label}: {formatPrice(p.price_per_night, p.currency, lang)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="stay-actions">
+                <a
+                  className="btn btn-primary stay-book"
+                  href="#booking"
+                  onClick={() => onBookStay?.(stay.id)}
+                >
+                  {t.bookCta}
+                </a>
+                <a
+                  className="btn btn-ghost stay-book"
+                  href="#availability"
+                  onClick={() => onBookStay?.(stay.id)}
+                >
+                  {t.calCta}
+                </a>
+              </div>
+            </article>
+          )
+        })}
       </div>
     </section>
   )
