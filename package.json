@@ -7,8 +7,11 @@
     "dev": "vite",
     "dev:php": "php -S localhost:8081 -t public scripts/router.php",
     "build": "vite build",
+    "build:test": "vite build --base /test/ && python3 scripts/prepare-dist.py test",
+    "build:production": "vite build --base / && python3 scripts/prepare-dist.py production",
     "preview": "vite preview",
-    "deploy": "npm run build && python3 scripts/deploy-ftp.py"
+    "deploy": "npm run build:test && python3 scripts/deploy-ftp.py test",
+    "deploy:production": "npm run build:production && python3 scripts/deploy-ftp.py production"
   },
   "dependencies": {
     "react": "^19.1.0",

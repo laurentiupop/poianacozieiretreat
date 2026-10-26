@@ -19,14 +19,15 @@ npm run dev        # React pe :5173
 npm run build
 ```
 
-## Deploy (FTP → public_html)
+## Deploy (FTP)
 
 Credentials live in gitignored `configFTP` (see `configFTP.example`).
 
-```bash
-npm run deploy
-```
+| Command | Target | URL |
+|---------|--------|-----|
+| `npm run deploy` | **test** (default) → `public_html/test` | https://poianacozieiretreat.ro/?test=true |
+| `npm run deploy:production` | production → `public_html` | https://poianacozieiretreat.ro/ |
 
-Or: `npm run build && python3 scripts/deploy-ftp.py`
+Test site is gated: open only with `?test=true` (root redirects to `/test/?test=true`). Bare `/test/` redirects home.
 
-Agent skill: `.cursor/skills/deploy-ftp/SKILL.md` (FTP deploy + git commit/push + change resume)
+Agent skill: `.cursor/skills/deploy-ftp/SKILL.md` (FTP + git commit/push + resume)

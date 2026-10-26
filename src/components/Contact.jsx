@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CONTACT_EMAIL } from '../i18n.js'
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../i18n.js'
 import { useInView } from '../hooks/useInView.js'
 
 const initial = { name: '', email: '', message: '', website: '' }
@@ -20,7 +20,8 @@ export default function Contact({ lang, t }) {
     setSending(true)
 
     try {
-      const response = await fetch('/contact.php', {
+      const contactUrl = `${import.meta.env.BASE_URL}contact.php`.replace(/\/{2,}/g, '/')
+      const response = await fetch(contactUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, lang }),
@@ -62,6 +63,15 @@ export default function Contact({ lang, t }) {
             <div>
               <strong>{t.addressLabel}</strong>
               <span>{t.addressValue}</span>
+            </div>
+          </li>
+          <li>
+            <span className="contact-icon" aria-hidden="true">
+              ☎
+            </span>
+            <div>
+              <strong>{t.phoneLabel}</strong>
+              <a href={`tel:${CONTACT_PHONE_TEL}`}>{CONTACT_PHONE}</a>
             </div>
           </li>
           <li>

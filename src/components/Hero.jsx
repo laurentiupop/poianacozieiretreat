@@ -24,7 +24,7 @@ export default function Hero({ t }) {
           <a className="btn btn-primary" href="#contact">
             {t.ctaContact}
           </a>
-          <a className="btn btn-ghost" href="#about">
+          <a className="btn btn-ghost" href="#stays">
             {t.ctaExplore}
           </a>
         </div>

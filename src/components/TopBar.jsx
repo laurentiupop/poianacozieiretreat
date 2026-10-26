@@ -1,10 +1,11 @@
-import { CONTACT_EMAIL } from '../i18n.js'
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../i18n.js'
 
 export default function TopBar({ lang, onLangChange, t }) {
   return (
     <div className="topbar">
       <p className="topbar-welcome">{t.welcomeBar}</p>
       <div className="topbar-meta">
+        <a href={`tel:${CONTACT_PHONE_TEL}`}>{CONTACT_PHONE}</a>
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         <div className="topbar-lang" role="group" aria-label="Language">
           <button

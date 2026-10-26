@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL } from '../i18n.js'
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../i18n.js'
 import Logo from './Logo.jsx'
 
 export default function Footer({ t }) {
@@ -20,6 +20,9 @@ export default function Footer({ t }) {
               <a href="#about">{t.navAbout}</a>
             </li>
             <li>
+              <a href="#stays">{t.navStay}</a>
+            </li>
+            <li>
               <a href="#services">{t.navServices}</a>
             </li>
             <li>
@@ -32,6 +35,9 @@ export default function Footer({ t }) {
           <h3>{t.contactTitle}</h3>
           <ul>
             <li>{t.addressValue}</li>
+            <li>
+              <a href={`tel:${CONTACT_PHONE_TEL}`}>{CONTACT_PHONE}</a>
+            </li>
             <li>
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
             </li>

@@ -4,6 +4,7 @@ import TopBar from './components/TopBar.jsx'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import About from './components/About.jsx'
+import Accommodations from './components/Accommodations.jsx'
 import Services from './components/Services.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
@@ -48,6 +49,7 @@ export default function App() {
         <main>
           <Hero t={t} />
           <About t={t} />
+          <Accommodations t={t} />
           <Services t={t} />
           <Contact lang={lang} t={t} />
         </main>

@@ -12,6 +12,7 @@
   --line: rgba(26, 51, 38, 0.1);
   --shadow: 0 18px 50px rgba(14, 31, 23, 0.12);
   --radius: 2px;
+  --radius-pill: 999px;
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-body: 'Josefin Sans', system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -262,7 +263,8 @@ textarea {
 }
 
 .nav-cta {
-  padding: 0.75rem 1.15rem !important;
+  padding: 0.75rem 1.25rem !important;
+  border-radius: var(--radius-pill) !important;
   background: var(--sand);
   color: #fff !important;
   transition:
@@ -504,9 +506,9 @@ textarea {
   align-items: center;
   justify-content: center;
   min-height: 3rem;
-  padding: 0.8rem 1.4rem;
+  padding: 0.85rem 1.55rem;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -770,6 +772,106 @@ textarea {
   font-weight: 300;
 }
 
+/* —— Stays / accommodations —— */
+.stays {
+  background: var(--paper);
+}
+
+.stays-location {
+  margin: 1rem auto 0;
+  max-width: 36rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--sand-deep);
+}
+
+.stays-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.stay-card {
+  padding: 1.75rem 1.45rem 1.6rem;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: 1.35rem;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    transform 0.35s var(--ease),
+    box-shadow 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+
+.stays.is-visible .stay-card {
+  animation: reveal-up 0.75s var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.stay-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow);
+  border-color: rgba(196, 165, 116, 0.45);
+}
+
+.stay-index {
+  margin: 0 0 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--sand-deep);
+}
+
+.stay-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.4vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--forest-deep);
+}
+
+.stay-lead {
+  margin: 0.65rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.stay-body {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 300;
+}
+
+.stay-features {
+  margin: 1.15rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.stay-features li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+  color: var(--forest);
+}
+
+.stay-features li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--sand);
+}
+
 /* —— Contact —— */
 .contact {
   display: grid;
@@ -1026,6 +1128,10 @@ textarea {
 @media (max-width: 980px) {
   .services-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stays-grid {
+    grid-template-columns: 1fr;
   }
 
   .footer-grid {

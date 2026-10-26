@@ -1,13 +1,30 @@
 ---
 name: deploy-ftp
 description: >-
-  Build the Poiana Coziei Retreat site, deploy dist/ to public_html via FTP/FTPS,
-  then git commit and push with a short resume of changes. Use when the user asks
-  to deploy, publish, upload via FTP, push the site live, or release to
-  poianacozieiretreat.ro.
+  Build and deploy Poiana Coziei Retreat via FTP/FTPS (default test → public_html/test,
+  or production → public_html), then git commit/push with a change resume. Use when the
+  user asks to deploy, deploy test, deploy production, publish, or release the site.
 ---
 
 # Deploy via FTP + Git
+
+## Targets
+
+| User says | Command | Remote folder | How to open |
+|-----------|---------|---------------|-------------|
+| **deploy** / deploy test (default) | `npm run deploy` | `public_html/test` | https://poianacozieiretreat.ro/?test=true → `/test/?test=true` |
+| **deploy production** / prod / live / main | `npm run deploy:production` | `public_html` | https://poianacozieiretreat.ro/ |
+
+Default / principal deploy is **test**.
+
+### Test access gate
+
+- Test UI is **not** public at bare `/test/`.
+- Open with `?test=true` (also `&test=true` on an existing query):
+  - https://poianacozieiretreat.ro/?test=true
+  - https://poianacozieiretreat.ro/test/?test=true
+- Production `index.php` redirects `?test=true` to `/test/?test=true`.
+- Test `index.php` requires `test=true` (sets a short cookie so the session can reload `/test/`).
 
 ## Credentials
 
@@ -22,9 +39,10 @@ FTP_HOST=ftp.poianacozieiretreat.ro
 FTP_PORT=21
 FTP_USER=...
 FTP_PASS=...
-FTP_REMOTE_DIR=public_html
 FTP_SECURE=explicit
 LOCAL_DIR=dist
+FTP_REMOTE_DIR_TEST=public_html/test
+FTP_REMOTE_DIR_PRODUCTION=public_html
 ```
 
 ## Workflow
@@ -39,23 +57,26 @@ In parallel:
 - `git diff` and `git diff --staged`
 - `git log -5 --oneline`
 
-Draft a short resume of what changed (features / fixes / deploy tooling). Do **not** include secrets.
+Draft a short resume of what changed. Do **not** include secrets.
 
 ### 2. Build + FTP deploy
 
-1. Ensure `configFTP` exists (copy from `configFTP.example` if missing).
-2. `npm run build`
-3. `python3 scripts/deploy-ftp.py` (or `npm run deploy` which builds then uploads)
-4. Confirm uploaded file count; optionally spot-check https://poianacozieiretreat.ro
+1. Ensure `configFTP` exists.
+2. Choose target:
+   - Default / test: `npm run deploy`  
+     (= `build:test` with `/test/` base + PHP gate + upload to `public_html/test`)
+   - Production: `npm run deploy:production`  
+     (= `build:production` with `/` base + redirect gate + upload to `public_html`)
+3. Confirm uploaded file count; spot-check the matching URL.
 
-Optional: `CONFIG_FTP=/path/to/configFTP python3 scripts/deploy-ftp.py`
+Manual: `python3 scripts/deploy-ftp.py test|production` after the matching `build:*`.
 
 ### 3. Git commit
 
 Only if there are changes to commit (skip empty commits).
 
 1. Stage relevant files — **never** stage `configFTP`, `.env`, or other secrets.
-2. Commit with a concise message (why, not file list). Use a HEREDOC:
+2. Commit with a concise message (why). Use a HEREDOC:
 
 ```bash
 git add -A
@@ -67,7 +88,7 @@ EOF
 )"
 ```
 
-Follow the repo’s git safety rules: no `--no-verify`, no amend unless explicitly allowed, no force-push to main.
+Follow git safety rules: no `--no-verify`, no amend unless allowed, no force-push to main.
 
 ### 4. Git push
 
@@ -75,28 +96,17 @@ Follow the repo’s git safety rules: no `--no-verify`, no amend unless explicit
 git push -u origin HEAD
 ```
 
-Use full network / git credentials as required. If push fails, report the error; do not force-push unless the user asks.
-
 ### 5. Reply with a resume
 
-After deploy + push, tell the user in a short resume:
-
-- **Live:** FTP deploy result (ok / file count / URL)
-- **Git:** branch, commit subject, pushed yes/no
-- **Changed:** 3–6 bullets of what landed (UI, contact, i18n, deploy skill, etc.)
-
-Example shape:
-
-```
-Deployed to public_html · pushed to origin/main
-
-- …
-- …
-```
+- **Target:** test or production
+- **Live:** FTP result + how to open (include `?test=true` for test)
+- **Git:** branch, commit, pushed yes/no
+- **Changed:** 3–6 bullets
 
 ## Notes
 
-- Target remote folder is `public_html`.
+- Vite `base` must match the folder (`/test/` vs `/`) so assets and `contact.php` resolve.
+- Build runs `scripts/prepare-dist.py` so SPA is `app.html` and entry is `index.php`.
 - Prefer explicit FTPS on port 21; script falls back to plain FTP if FTPS fails.
-- Do not delete remote files unless the user explicitly asks for a mirror/clean deploy.
-- `dist/` is build output and normally gitignored — deploy from the local build, do not commit `dist/` unless the project changes that policy.
+- Do not delete remote files unless the user asks for a clean/mirror deploy.
+- Do not commit `dist/` (gitignored).

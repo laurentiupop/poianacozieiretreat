@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
-"""Upload LOCAL_DIR to FTP_REMOTE_DIR using configFTP (or CONFIG_FTP path)."""
+"""Upload LOCAL_DIR to FTP test or production folder using configFTP."""
 
 from __future__ import annotations
 
+import argparse
 import os
 import ssl
-import sys
 from ftplib import FTP, FTP_TLS, error_perm
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+ENV_ALIASES = {
+    "test": "test",
+    "testing": "test",
+    "staging": "test",
+    "production": "production",
+    "prod": "production",
+    "main": "production",
+    "live": "production",
+}
 
 
 def load_config(path: Path) -> dict[str, str]:
@@ -27,6 +37,16 @@ def load_config(path: Path) -> dict[str, str]:
         key, value = line.split("=", 1)
         cfg[key.strip()] = value.strip()
     return cfg
+
+
+def resolve_remote_dir(cfg: dict[str, str], env: str) -> str:
+    if env == "test":
+        remote = cfg.get("FTP_REMOTE_DIR_TEST") or cfg.get("FTP_REMOTE_DIR", "public_html/test")
+    else:
+        remote = cfg.get("FTP_REMOTE_DIR_PRODUCTION") or cfg.get(
+            "FTP_REMOTE_DIR", "public_html"
+        )
+    return remote.strip("/") or ("public_html/test" if env == "test" else "public_html")
 
 
 def cwd_root(ftp: FTP) -> None:
@@ -94,20 +114,41 @@ def connect(cfg: dict[str, str]) -> FTP:
     return ftp
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Deploy dist/ via FTP to test or production.")
+    parser.add_argument(
+        "env",
+        nargs="?",
+        default="test",
+        help="Deploy target: test (default) or production",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
+    env_key = args.env.strip().lower()
+    env = ENV_ALIASES.get(env_key)
+    if env is None:
+        raise SystemExit(f"Unknown env '{args.env}'. Use: test | production")
+
     config_path = Path(os.environ.get("CONFIG_FTP", ROOT / "configFTP"))
     cfg = load_config(config_path)
 
     local_dir = ROOT / cfg.get("LOCAL_DIR", "dist")
-    remote_dir = cfg.get("FTP_REMOTE_DIR", "public_html").strip("/") or "public_html"
+    remote_dir = resolve_remote_dir(cfg, env)
 
     if not local_dir.is_dir():
-        raise SystemExit(f"Local build missing: {local_dir}\nRun: npm run build")
+        raise SystemExit(
+            f"Local build missing: {local_dir}\n"
+            f"Run: npm run build:{'test' if env == 'test' else 'production'}"
+        )
 
     files = [p for p in local_dir.rglob("*") if p.is_file()]
     if not files:
         raise SystemExit(f"No files in {local_dir}")
 
+    print(f"Env: {env}")
     print(f"Deploying {len(files)} files from {local_dir} → /{remote_dir}/")
 
     ftp = None
@@ -130,7 +171,12 @@ def main() -> None:
 
         ftp.set_pasv(True)
         uploaded = upload_tree(ftp, local_dir, remote_dir)
-        print(f"Done. Uploaded {uploaded} files.")
+        url = (
+            "https://poianacozieiretreat.ro/test/"
+            if env == "test"
+            else "https://poianacozieiretreat.ro/"
+        )
+        print(f"Done. Uploaded {uploaded} files → {url}")
     finally:
         if ftp is not None:
             try:

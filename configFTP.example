@@ -3,7 +3,10 @@ FTP_HOST=ftp.poianacozieiretreat.ro
 FTP_PORT=21
 FTP_USER=dev@poianacozieiretreat.ro
 FTP_PASS=your-password-here
-FTP_REMOTE_DIR=public_html
-# explicit = FTPS explicit on port 21; none = plain FTP
 FTP_SECURE=explicit
 LOCAL_DIR=dist
+
+# Default / principal deploy → https://poianacozieiretreat.ro/test/
+FTP_REMOTE_DIR_TEST=public_html/test
+# Production deploy → https://poianacozieiretreat.ro/
+FTP_REMOTE_DIR_PRODUCTION=public_html
