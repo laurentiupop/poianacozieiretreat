@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useInView } from '../hooks/useInView.js'
+import { localeForLang } from '../i18n.js'
 import { todayIso } from '../theme/resolveTheme.js'
 
-const WEEKDAYS = {
-  ro: ['Lu', 'Ma', 'Mi', 'Jo', 'Vi', 'Sâ', 'Du'],
-  en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+function weekdayLabels(lang) {
+  const locale = localeForLang(lang)
+  // Monday-first short names
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(Date.UTC(2024, 0, 1 + i)) // Mon 2024-01-01
+    return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(d)
+  })
 }
 
 function dayStatus(date, blocks) {
@@ -108,7 +113,7 @@ export default function AvailabilityCalendar({
 
   const monthLabel = useMemo(() => {
     const d = new Date(`${ym}-01T12:00:00`)
-    return d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'ro-RO', {
+    return d.toLocaleDateString(localeForLang(lang), {
       month: 'long',
       year: 'numeric',
     })
@@ -228,7 +233,7 @@ export default function AvailabilityCalendar({
         {loading && <p className="form-note">{t.calLoading}</p>}
 
         <div className="pub-cal-grid" aria-hidden={loading}>
-          {(WEEKDAYS[lang] || WEEKDAYS.ro).map((d) => (
+          {weekdayLabels(lang).map((d) => (
             <div key={d} className="pub-cal-head">
               {d}
             </div>

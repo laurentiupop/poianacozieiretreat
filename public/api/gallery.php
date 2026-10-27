@@ -8,7 +8,8 @@ require_once dirname(__DIR__) . '/includes/schema.php';
 header('Content-Type: application/json; charset=UTF-8');
 
 $slug = preg_replace('/[^a-z0-9\-]/', '', strtolower((string) ($_GET['slug'] ?? ''))) ?: '';
-$lang = ($_GET['lang'] ?? 'ro') === 'en' ? 'en' : 'ro';
+$langRaw = strtolower(trim((string) ($_GET['lang'] ?? 'ro')));
+$lang = $langRaw === 'ro' ? 'ro' : 'en';
 
 if ($slug === '') {
     pcr_json(['ok' => false, 'error' => 'missing_slug'], 400);

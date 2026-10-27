@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { localeForLang } from '../i18n.js'
 
 const initial = {
   accommodation_id: '',
@@ -22,7 +23,7 @@ function nightsBetween(checkIn, checkOut) {
 
 function formatPrice(price, currency, lang) {
   try {
-    return new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'ro-RO', {
+    return new Intl.NumberFormat(localeForLang(lang), {
       style: 'currency',
       currency: currency || 'RON',
       maximumFractionDigits: 0,

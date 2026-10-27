@@ -1,5 +1,6 @@
 import { useInView } from '../hooks/useInView.js'
 import { galleryForSlug } from '../data/cabins.js'
+import { localeForLang } from '../i18n.js'
 
 const CONTENT = {
   'casa-din-piatra': {
@@ -27,7 +28,7 @@ const CONTENT = {
 
 function formatPrice(price, currency, lang) {
   try {
-    return new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'ro-RO', {
+    return new Intl.NumberFormat(localeForLang(lang), {
       style: 'currency',
       currency: currency || 'RON',
       maximumFractionDigits: 0,

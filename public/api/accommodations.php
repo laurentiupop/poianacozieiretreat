@@ -7,7 +7,9 @@ require_once dirname(__DIR__) . '/includes/schema.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 
-$lang = ($_GET['lang'] ?? 'ro') === 'en' ? 'en' : 'ro';
+$langRaw = strtolower(trim((string) ($_GET['lang'] ?? 'ro')));
+// DB only stores RO/EN copy; all other UI langs use English labels.
+$lang = $langRaw === 'ro' ? 'ro' : 'en';
 $nameCol = $lang === 'en' ? 'name_en' : 'name_ro';
 $labelCol = $lang === 'en' ? 'label_en' : 'label_ro';
 
