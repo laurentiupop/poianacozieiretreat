@@ -8,6 +8,7 @@ import Accommodations from './components/Accommodations.jsx'
 import Offers from './components/Offers.jsx'
 import CabinOfferTags from './components/CabinOfferTags.jsx'
 import OfferModal from './components/OfferModal.jsx'
+import BackToTop from './components/BackToTop.jsx'
 import AvailabilityCalendar from './components/AvailabilityCalendar.jsx'
 import BookingRequest from './components/BookingRequest.jsx'
 import Services from './components/Services.jsx'
@@ -272,6 +273,19 @@ export default function App() {
         onClose={() => setOfferModal(null)}
         onBook={bookStay}
         onOpenStay={openCabin}
+      />
+      <BackToTop
+        t={t}
+        onGoTop={() => {
+          if (route.view !== 'home') {
+            goHome()
+            return
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+          if (window.location.hash && window.location.hash !== '#top') {
+            window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#top`)
+          }
+        }}
       />
     </div>
   )
