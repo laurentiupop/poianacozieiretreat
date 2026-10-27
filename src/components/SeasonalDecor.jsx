@@ -1,11 +1,60 @@
-/** Subtle seasonal accents for header (top) and footer (bottom). */
+/** Seasonal accents: compact header corner mark + full-width footer scenery. */
+
+function TreePine({ className, fill = '#1a3d2a' }) {
+  return (
+    <svg className={className} viewBox="0 0 40 56" width="40" height="56" aria-hidden="true">
+      <path fill={fill} d="M20 2 34 22H28l10 14H26l12 16H2l12-16H0l10-14H6L20 2z" />
+      <rect x="17.5" y="48" width="5" height="8" rx="1" fill="#4a3424" />
+    </svg>
+  )
+}
+
+function TreeRound({ className, canopy = '#3f7a48', trunk = '#5a4030' }) {
+  return (
+    <svg className={className} viewBox="0 0 44 52" width="44" height="52" aria-hidden="true">
+      <ellipse cx="22" cy="20" rx="18" ry="16" fill={canopy} />
+      <ellipse cx="14" cy="18" rx="8" ry="7" fill="rgba(255,255,255,0.12)" />
+      <rect x="19" y="34" width="6" height="16" rx="1.5" fill={trunk} />
+    </svg>
+  )
+}
+
+function TreeBare({ className, fill = '#5c4030' }) {
+  return (
+    <svg className={className} viewBox="0 0 48 56" width="48" height="56" aria-hidden="true">
+      <path
+        fill="none"
+        d="M23 54V22M23 22c-6-8-14-10-18-8M23 28c5-7 12-9 17-7M23 34c-5-5-11-5-15-2M23 34c6-4 12-3 16 0"
+        stroke={fill}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect x="20.5" y="40" width="5" height="16" rx="1.5" fill={fill} />
+    </svg>
+  )
+}
+
+function TreeBlossom({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 44 52" width="44" height="52" aria-hidden="true">
+      <ellipse cx="22" cy="20" rx="17" ry="15" fill="#7aa86a" />
+      <circle cx="12" cy="14" r="3.2" fill="#f2b6c8" />
+      <circle cx="22" cy="10" r="2.8" fill="#f7d0dc" />
+      <circle cx="30" cy="16" r="3" fill="#ef9eb6" />
+      <circle cx="18" cy="22" r="2.4" fill="#f5c4d2" />
+      <circle cx="28" cy="24" r="2.6" fill="#f0a8be" />
+      <rect x="19" y="34" width="6" height="16" rx="1.5" fill="#5a4030" />
+    </svg>
+  )
+}
 
 function HeaderAccent({ theme }) {
   if (theme === 'easter') {
     return (
       <div className="season-header season-header--easter" aria-hidden="true">
         <span className="season-rabbit">
-          <svg viewBox="0 0 48 40" width="40" height="34">
+          <svg viewBox="0 0 48 40" width="42" height="36">
             <ellipse cx="18" cy="12" rx="3.2" ry="9" fill="#f4efe6" transform="rotate(-12 18 12)" />
             <ellipse cx="26" cy="12" rx="3.2" ry="9" fill="#f4efe6" transform="rotate(12 26 12)" />
             <ellipse cx="18" cy="11" rx="1.4" ry="5.5" fill="#f0c4d4" transform="rotate(-12 18 11)" />
@@ -24,9 +73,11 @@ function HeaderAccent({ theme }) {
   if (theme === 'christmas') {
     return (
       <div className="season-header season-header--christmas" aria-hidden="true">
-        <span className="season-flake season-flake--a">❄</span>
-        <span className="season-flake season-flake--b">❄</span>
-        <span className="season-ornament">✦</span>
+        <span className="season-header-mark">
+          <TreePine className="season-header-tree" fill="#1f4d38" />
+          <span className="season-flake season-flake--a">❄</span>
+          <span className="season-ornament">✦</span>
+        </span>
       </div>
     )
   }
@@ -35,7 +86,7 @@ function HeaderAccent({ theme }) {
     return (
       <div className="season-header season-header--summer" aria-hidden="true">
         <span className="season-sun">
-          <svg viewBox="0 0 40 40" width="34" height="34">
+          <svg viewBox="0 0 40 40" width="36" height="36">
             <circle cx="20" cy="20" r="7" fill="#f5c84c" />
             <g stroke="#f5c84c" strokeWidth="2" strokeLinecap="round">
               <path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M32 8l-3.5 3.5M8 32l3.5-3.5" />
@@ -49,8 +100,10 @@ function HeaderAccent({ theme }) {
   if (theme === 'autumn') {
     return (
       <div className="season-header season-header--autumn" aria-hidden="true">
-        <span className="season-leaf season-leaf--a">🍁</span>
-        <span className="season-leaf season-leaf--b">🍂</span>
+        <span className="season-header-mark">
+          <TreeBare className="season-header-tree season-header-tree--autumn" fill="#8a5a32" />
+          <span className="season-leaf season-leaf--a">🍁</span>
+        </span>
       </div>
     )
   }
@@ -59,71 +112,151 @@ function HeaderAccent({ theme }) {
 }
 
 function FooterAccent({ theme }) {
-  if (theme === 'easter') {
-    return (
-      <div className="season-footer season-footer--easter" aria-hidden="true">
-        <svg className="season-grass" viewBox="0 0 1200 48" preserveAspectRatio="none">
-          <path
-            fill="#4f8f55"
-            d="M0 48V28c20-2 28 8 48 6s28-14 52-8 24 12 48 8 30-16 52-10 26 14 50 8 28-12 50-6 24 10 48 6 30-14 52-8 26 12 50 8 28-10 48-4 24 8 48 4 30-12 52-6 26 10 50 6 28-8 48-2 24 6 48 2 20-4 40 0v18H0z"
-          />
-          <path
-            fill="#6aaa62"
-            opacity="0.85"
-            d="M0 48V34c18 0 26 6 44 4s26-10 46-6 22 10 44 6 26-12 46-8 24 10 44 6 26-8 44-4 22 8 44 4 26-10 46-6 24 8 44 4 26-6 44-2 22 6 44 2 20-4 36 0v14H0z"
-          />
-        </svg>
-      </div>
-    )
-  }
+  if (!theme) return null
 
-  if (theme === 'christmas') {
-    return (
-      <div className="season-footer season-footer--christmas" aria-hidden="true">
-        <svg className="season-snowbank" viewBox="0 0 1200 40" preserveAspectRatio="none">
-          <path
-            fill="rgba(255,255,255,0.92)"
-            d="M0 40V22c40-6 70 8 120 4s80-14 140-6 90 12 150 6 100-14 160-6 90 12 150 6 100-12 150-4 80 10 140 4V40H0z"
-          />
-        </svg>
-      </div>
-    )
-  }
+  return (
+    <div className={`season-footer season-footer--${theme}`} aria-hidden="true">
+      <svg
+        className="season-footer-ground"
+        viewBox="0 0 1440 48"
+        preserveAspectRatio="none"
+      >
+        {theme === 'christmas' && (
+          <>
+            <path
+              fill="rgba(232, 240, 248, 0.95)"
+              d="M0 48V20c60-8 120 10 200 4s160-16 280-6 200 14 320 6 220-14 340-4 180 12 300 2V48H0z"
+            />
+            <path
+              fill="rgba(255,255,255,0.85)"
+              d="M0 48V28c80-4 140 8 240 2s180-12 300-4 220 10 340 2 200-10 320-2 180 8 240 0V48H0z"
+            />
+          </>
+        )}
+        {theme === 'easter' && (
+          <>
+            <path
+              fill="#4f8f55"
+              d="M0 48V22c50-4 90 10 160 6s130-16 220-8 150 14 250 6 170-14 280-6 160 12 250 4 160-10 280-2V48H0z"
+            />
+            <path
+              fill="#6aaa62"
+              opacity="0.9"
+              d="M0 48V30c40 0 80 8 140 4s120-12 200-6 140 12 230 6 150-10 240-4 140 10 230 4 150-8 240-2 140 6 160 0V48H0z"
+            />
+          </>
+        )}
+        {theme === 'summer' && (
+          <>
+            <path
+              fill="#5f9e56"
+              d="M0 48V24c70-6 130 8 220 2s180-12 300-4 220 12 340 4 240-12 360-2 180 10 220 0V48H0z"
+            />
+            <path
+              fill="#7cb56a"
+              opacity="0.92"
+              d="M0 48V32c60 0 110 6 190 2s150-10 250-4 180 10 280 4 170-8 270-2 160 8 250 2 140-4 200 0V48H0z"
+            />
+          </>
+        )}
+        {theme === 'autumn' && (
+          <>
+            <path
+              fill="#6b4a2e"
+              d="M0 48V26c60-6 120 8 210 2s170-12 290-4 210 12 330 4 230-12 350-2 190 10 260 0V48H0z"
+            />
+            <path
+              fill="#8a6238"
+              opacity="0.9"
+              d="M0 48V34c50 0 100 6 170 2s140-8 230-2 170 8 270 2 160-6 250-2 150 6 230 2 140-4 290 0V48H0z"
+            />
+          </>
+        )}
+      </svg>
 
-  if (theme === 'summer') {
-    return (
-      <div className="season-footer season-footer--summer" aria-hidden="true">
-        <svg className="season-meadow" viewBox="0 0 1200 40" preserveAspectRatio="none">
-          <path
-            fill="#7cb56a"
-            d="M0 40V26c30-2 50 6 90 4s70-10 120-4 80 10 140 4 90-10 140-2 80 8 140 0 90-8 140-2 80 8 130 0 70-6 110 0V40H0z"
-          />
-          <g fill="#e8b84a" opacity="0.9">
-            <circle cx="180" cy="22" r="3" />
-            <circle cx="420" cy="18" r="2.5" />
-            <circle cx="700" cy="20" r="3" />
-            <circle cx="980" cy="17" r="2.5" />
-          </g>
-        </svg>
+      <div className="season-footer-trees">
+        {theme === 'christmas' && (
+          <>
+            <TreePine className="season-tree season-tree--sm" fill="#163528" />
+            <TreePine className="season-tree season-tree--md" fill="#1f4d38" />
+            <TreePine className="season-tree season-tree--lg" fill="#245c42" />
+            <TreePine className="season-tree season-tree--md" fill="#1a4030" />
+            <TreePine className="season-tree season-tree--sm" fill="#1f4d38" />
+            <TreePine className="season-tree season-tree--lg" fill="#163528" />
+            <TreePine className="season-tree season-tree--md" fill="#245c42" />
+            <TreePine className="season-tree season-tree--sm" fill="#1a4030" />
+          </>
+        )}
+        {theme === 'easter' && (
+          <>
+            <TreeBlossom className="season-tree season-tree--md" />
+            <TreeRound className="season-tree season-tree--sm" canopy="#6aaa62" />
+            <TreeBlossom className="season-tree season-tree--lg" />
+            <TreeRound className="season-tree season-tree--md" canopy="#7bb56f" />
+            <TreeBlossom className="season-tree season-tree--sm" />
+            <TreeRound className="season-tree season-tree--lg" canopy="#5f9e56" />
+            <TreeBlossom className="season-tree season-tree--md" />
+          </>
+        )}
+        {theme === 'summer' && (
+          <>
+            <TreeRound className="season-tree season-tree--md" canopy="#3f8f4a" />
+            <TreeRound className="season-tree season-tree--lg" canopy="#2f7a3c" />
+            <TreeRound className="season-tree season-tree--sm" canopy="#4ea058" />
+            <TreeRound className="season-tree season-tree--md" canopy="#358445" />
+            <TreeRound className="season-tree season-tree--lg" canopy="#2a6e36" />
+            <TreeRound className="season-tree season-tree--sm" canopy="#449a52" />
+            <TreeRound className="season-tree season-tree--md" canopy="#3a8a46" />
+          </>
+        )}
+        {theme === 'autumn' && (
+          <>
+            <TreeRound className="season-tree season-tree--md" canopy="#c4782e" />
+            <TreeBare className="season-tree season-tree--sm" fill="#6b4428" />
+            <TreeRound className="season-tree season-tree--lg" canopy="#b5451f" />
+            <TreeRound className="season-tree season-tree--md" canopy="#d4a017" />
+            <TreeBare className="season-tree season-tree--lg" fill="#5c4030" />
+            <TreeRound className="season-tree season-tree--sm" canopy="#c45c28" />
+            <TreeRound className="season-tree season-tree--md" canopy="#a65a1f" />
+            <TreeBare className="season-tree season-tree--sm" fill="#6b4428" />
+          </>
+        )}
       </div>
-    )
-  }
 
-  if (theme === 'autumn') {
-    return (
-      <div className="season-footer season-footer--autumn" aria-hidden="true">
-        <div className="season-fallen">
+      {theme === 'easter' && (
+        <div className="season-footer-extras season-footer-extras--eggs">
+          <span className="season-egg season-egg--a" />
+          <span className="season-egg season-egg--b" />
+          <span className="season-egg season-egg--c" />
+        </div>
+      )}
+      {theme === 'summer' && (
+        <div className="season-footer-extras season-footer-extras--flowers">
+          <span className="season-flower" />
+          <span className="season-flower" />
+          <span className="season-flower" />
+          <span className="season-flower" />
+        </div>
+      )}
+      {theme === 'autumn' && (
+        <div className="season-footer-extras season-footer-extras--leaves">
           <span>🍁</span>
           <span>🍂</span>
           <span>🍁</span>
           <span>🍃</span>
           <span>🍂</span>
+          <span>🍁</span>
         </div>
-      </div>
-    )
-  }
-
-  return null
+      )}
+      {theme === 'christmas' && (
+        <div className="season-footer-extras season-footer-extras--snow">
+          <span>❄</span>
+          <span>❄</span>
+          <span>❄</span>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export function SeasonalHeaderDecor({ theme }) {

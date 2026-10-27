@@ -121,19 +121,20 @@ export default function Header({ t, onNavigate, cabinMode = false, theme = null 
         </a>
       </nav>
 
-      <button
-        type="button"
-        className={`menu-toggle${open ? ' is-open' : ''}`}
-        aria-expanded={open}
-        aria-label={open ? t.menuClose : t.menuOpen}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span />
-        <span />
-        <span />
-      </button>
-
-      <SeasonalHeaderDecor theme={theme} />
+      <div className="header-trailing">
+        <SeasonalHeaderDecor theme={theme} />
+        <button
+          type="button"
+          className={`menu-toggle${open ? ' is-open' : ''}`}
+          aria-expanded={open}
+          aria-label={open ? t.menuClose : t.menuOpen}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </div>
     </header>
   )
 }
