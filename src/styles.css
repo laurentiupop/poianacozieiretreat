@@ -3468,9 +3468,13 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   outline: none;
 }
 
-.whatsapp-float svg {
+.whatsapp-float__icon {
   display: block;
   flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  /* SVG uses currentColor → black as <img>; invert to match button text */
+  filter: brightness(0) invert(1);
 }
 
 .whatsapp-float__label {
