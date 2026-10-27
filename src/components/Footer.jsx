@@ -1,9 +1,11 @@
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../i18n.js'
 import Logo from './Logo.jsx'
+import { SeasonalFooterDecor } from './SeasonalDecor.jsx'
 
-export default function Footer({ t }) {
+export default function Footer({ t, theme = null }) {
   return (
-    <footer className="site-footer">
+    <footer className={`site-footer${theme ? ` site-footer--${theme}` : ''}`}>
+      <SeasonalFooterDecor theme={theme} />
       <div className="footer-grid">
         <div className="footer-brand">
           <div className="footer-logo">

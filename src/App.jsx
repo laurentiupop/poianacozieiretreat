@@ -14,6 +14,7 @@ import Footer from './components/Footer.jsx'
 import CabinPage from './components/CabinPage.jsx'
 import FacilityPage from './components/FacilityPage.jsx'
 import SeasonalAtmosphere from './components/SeasonalAtmosphere.jsx'
+import HolidayBanner from './components/HolidayBanner.jsx'
 import { galleryForSlug } from './data/cabins.js'
 import { facilityForSlug } from './data/facilities.js'
 import { resolveTheme } from './theme/resolveTheme.js'
@@ -178,7 +179,8 @@ export default function App() {
       <Preloader brand={t.brand} />
       <SeasonalAtmosphere theme={seasonTheme} />
       <TopBar lang={lang} onLangChange={changeLang} t={t} />
-      <Header t={t} onNavigate={goHome} cabinMode={detailMode} />
+      <Header t={t} onNavigate={goHome} cabinMode={detailMode} theme={seasonTheme} />
+      <HolidayBanner t={t} />
 
       <div key={contentKey} className="lang-fade">
         {route.view === 'cabin' ? (
@@ -233,7 +235,7 @@ export default function App() {
             <Contact lang={lang} t={t} />
           </main>
         )}
-        <Footer t={t} />
+        <Footer t={t} theme={seasonTheme} />
       </div>
     </div>
   )

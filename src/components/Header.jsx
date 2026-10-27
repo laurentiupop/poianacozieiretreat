@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import Logo from './Logo.jsx'
+import { SeasonalHeaderDecor } from './SeasonalDecor.jsx'
 
-export default function Header({ t, onNavigate, cabinMode = false }) {
+export default function Header({ t, onNavigate, cabinMode = false, theme = null }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -131,6 +132,8 @@ export default function Header({ t, onNavigate, cabinMode = false }) {
         <span />
         <span />
       </button>
+
+      <SeasonalHeaderDecor theme={theme} />
     </header>
   )
 }
