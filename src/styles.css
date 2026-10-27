@@ -272,8 +272,7 @@ textarea {
   gap: 0.75rem;
   min-height: var(--header);
   padding: 0.75rem clamp(1rem, 4vw, 3rem);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.97);
   border-bottom: 1px solid transparent;
   transition:
     background 0.35s var(--ease),
@@ -488,6 +487,31 @@ textarea {
   .holiday-banner__year {
     animation: none !important;
   }
+}
+
+/* Light motion: keep seasonal accents visible, drop continuous looping transforms */
+.holiday-banner__shine,
+.holiday-gift,
+.holiday-flake,
+.holiday-sparkle,
+.holiday-egg,
+.holiday-banner__berry,
+.holiday-banner__year,
+.season-header-gift,
+.season-rabbit,
+.season-flake--a,
+.season-ornament,
+.season-sun,
+.season-leaf--a,
+.logo-sun,
+.logo-rays,
+.logo-glow,
+.logo-mark--about,
+.cabin-hero__veil,
+.hero-scroll span,
+.season-footer-extras--leaves span,
+.season-footer-gift {
+  animation: none !important;
 }
 
 /* —— Seasonal header / footer accents —— */
@@ -953,24 +977,12 @@ textarea {
   background-size: cover;
   background-repeat: no-repeat;
   opacity: 0;
-  transform: scale(1.02);
-  transition:
-    opacity 1.4s var(--ease, ease),
-    transform 8s var(--ease, ease);
+  transition: opacity 0.9s var(--ease, ease);
 }
 
 .hero-slide.is-active {
   opacity: 1;
-  transform: scale(1.06);
   z-index: 1;
-}
-
-@media (max-width: 820px) {
-  .hero-slide,
-  .hero-slide.is-active {
-    transform: none;
-    transition: opacity 0.9s var(--ease, ease);
-  }
 }
 
 .hero-overlay {
@@ -1034,12 +1046,11 @@ textarea {
   padding: 0.45rem 0.9rem;
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.12);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  backdrop-filter: blur(8px);
 }
 
 .hero-status-dot {
@@ -1047,8 +1058,6 @@ textarea {
   height: 0.45rem;
   border-radius: 50%;
   background: var(--sand-soft);
-  box-shadow: 0 0 0 0 rgba(216, 192, 154, 0.5);
-  animation: ping 2.2s ease-out infinite;
 }
 
 @keyframes ping {
@@ -1139,8 +1148,8 @@ textarea {
 
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
-  animation: reveal-up 0.9s var(--ease-out) both;
+  transform: translateY(8px);
+  animation: reveal-up 0.45s var(--ease-out) both;
   animation-delay: var(--delay, 0ms);
 }
 
@@ -1218,10 +1227,10 @@ textarea {
 .section {
   padding: clamp(4rem, 9vw, 6.5rem) clamp(1.25rem, 4vw, 3rem);
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(10px);
   transition:
-    opacity 0.8s var(--ease-out),
-    transform 0.8s var(--ease-out);
+    opacity 0.45s var(--ease-out),
+    transform 0.45s var(--ease-out);
 }
 
 .section.is-visible {
@@ -1381,12 +1390,12 @@ textarea {
 }
 
 .services.is-visible .service-card {
-  animation: reveal-up 0.7s var(--ease-out) both;
+  animation: reveal-up 0.4s var(--ease-out) both;
   animation-delay: var(--delay, 0ms);
 }
 
 .service-card:hover {
-  transform: translateY(-6px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow);
 }
 
@@ -1458,7 +1467,7 @@ textarea {
 }
 
 .facility-teaser.is-visible .facility-teaser__grid {
-  animation: reveal-up 0.75s var(--ease-out, ease) both;
+  animation: reveal-up 0.4s var(--ease-out, ease) both;
   animation-delay: var(--delay, 0ms);
 }
 
@@ -1489,15 +1498,15 @@ textarea {
   height: 100%;
   min-height: clamp(240px, 42vw, 420px);
   object-fit: cover;
-  transition: transform 0.8s var(--ease-out, ease);
+  transition: transform 0.4s var(--ease-out, ease);
 }
 
 .facility-teaser.is-visible .facility-teaser__media img {
-  animation: reveal-up 0.8s var(--ease-out, ease) both;
+  animation: reveal-up 0.45s var(--ease-out, ease) both;
 }
 
 .facility-teaser__media:hover img {
-  transform: scale(1.04);
+  transform: scale(1.02);
 }
 
 .facility-teaser__copy {
@@ -1570,20 +1579,20 @@ textarea {
   border: 1px solid var(--line);
   border-radius: 1.35rem;
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(8px);
   transition:
-    transform 0.35s var(--ease),
-    box-shadow 0.35s var(--ease),
-    border-color 0.35s var(--ease);
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    border-color 0.25s var(--ease);
 }
 
 .stays.is-visible .stay-card {
-  animation: reveal-up 0.75s var(--ease-out) both;
+  animation: reveal-up 0.4s var(--ease-out) both;
   animation-delay: var(--delay, 0ms);
 }
 
 .stay-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow);
   border-color: rgba(196, 165, 116, 0.45);
 }
@@ -1698,7 +1707,7 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s var(--ease-out);
+  transition: transform 0.35s var(--ease-out);
 }
 
 .stay-cover-offer {
@@ -1723,7 +1732,7 @@ textarea {
 }
 
 .stay-card--photo:hover .stay-cover img {
-  transform: scale(1.04);
+  transform: scale(1.02);
 }
 
 .stay-card__body {
@@ -2292,32 +2301,26 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   height: 100%;
   pointer-events: none;
   z-index: 55;
-  opacity: 1;
+  opacity: 0.55;
   overflow: hidden;
   contain: strict;
 }
 
-@media (max-width: 820px) {
-  .seasonal-fx {
-    opacity: 0.55;
-  }
-}
-
 .theme-christmas .seasonal-fx {
   mix-blend-mode: screen;
-  opacity: 0.95;
+  opacity: 0.5;
 }
 
 .theme-autumn .seasonal-fx {
-  opacity: 0.95;
+  opacity: 0.5;
 }
 
 .theme-easter .seasonal-fx {
-  opacity: 0.85;
+  opacity: 0.45;
 }
 
 .theme-summer .seasonal-fx {
-  opacity: 0.9;
+  opacity: 0.45;
 }
 
 .cal-legend {
@@ -3205,11 +3208,11 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s var(--ease-out);
+  transition: transform 0.35s var(--ease-out);
 }
 
 .gallery-item:hover img {
-  transform: scale(1.05);
+  transform: scale(1.02);
 }
 
 .gallery-item__cat {

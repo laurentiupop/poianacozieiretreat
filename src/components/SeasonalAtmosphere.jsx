@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react'
 
-/** Full-page falling snow (winter) and drifting leaves (autumn). */
+/** Full-page falling snow (winter) and drifting leaves (autumn) — kept deliberately light. */
 
 const COUNTS = {
-  christmas: 36,
-  autumn: 24,
+  christmas: 16,
+  autumn: 10,
 }
 
 const MOBILE_COUNTS = {
-  christmas: 14,
-  autumn: 10,
+  christmas: 10,
+  autumn: 7,
 }
 
 function rand(min, max) {
@@ -21,24 +21,24 @@ function makeParticle(theme, w, h) {
     return {
       x: rand(0, w),
       y: rand(-h * 0.2, h),
-      r: rand(1.4, 3.8),
-      vy: rand(0.28, 0.95),
-      vx: rand(-0.28, 0.28),
-      o: rand(0.35, 0.7),
+      r: rand(1.2, 3.2),
+      vy: rand(0.22, 0.75),
+      vx: rand(-0.2, 0.2),
+      o: rand(0.3, 0.58),
       wobble: rand(0, Math.PI * 2),
-      wobbleSpeed: rand(0.01, 0.035),
+      wobbleSpeed: rand(0.008, 0.025),
     }
   }
   return {
     x: rand(0, w),
     y: rand(-h * 0.15, h),
-    s: rand(8, 16),
-    vy: rand(0.4, 1.15),
-    vx: rand(-1.05, -0.2),
+    s: rand(7, 13),
+    vy: rand(0.32, 0.9),
+    vx: rand(-0.85, -0.15),
     rot: rand(0, Math.PI * 2),
-    vr: rand(-0.04, 0.04),
+    vr: rand(-0.03, 0.03),
     hue: rand(18, 42),
-    o: rand(0.4, 0.72),
+    o: rand(0.32, 0.58),
   }
 }
 
@@ -50,16 +50,16 @@ function drawSnowflake(ctx, p) {
 }
 
 function drawLeaf(ctx, p) {
-  ctx.save()
-  ctx.translate(p.x, p.y)
-  ctx.rotate(p.rot)
+  // Simple diamond leaf — cheaper than quadratic curves + save/restore
+  const half = p.s * 0.45
   ctx.beginPath()
-  ctx.moveTo(0, -p.s * 0.55)
-  ctx.quadraticCurveTo(p.s * 0.55, 0, 0, p.s * 0.55)
-  ctx.quadraticCurveTo(-p.s * 0.55, 0, 0, -p.s * 0.55)
-  ctx.fillStyle = `hsla(${p.hue}, 70%, 46%, ${p.o})`
+  ctx.moveTo(p.x, p.y - half)
+  ctx.lineTo(p.x + half * 0.7, p.y)
+  ctx.lineTo(p.x, p.y + half)
+  ctx.lineTo(p.x - half * 0.7, p.y)
+  ctx.closePath()
+  ctx.fillStyle = `hsla(${p.hue}, 68%, 44%, ${p.o})`
   ctx.fill()
-  ctx.restore()
 }
 
 function isNarrowViewport() {
@@ -79,7 +79,7 @@ export default function SeasonalAtmosphere({ theme }) {
     if (!active) return undefined
     const canvas = canvasRef.current
     if (!canvas) return undefined
-    const ctx = canvas.getContext('2d', { alpha: true })
+    const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true })
     if (!ctx) return undefined
 
     let w = 0
@@ -95,18 +95,17 @@ export default function SeasonalAtmosphere({ theme }) {
     }
 
     const particleCount = () => {
-      if (reduced) return Math.max(4, Math.floor((COUNTS[theme] || 12) / 4))
-      if (narrow) return MOBILE_COUNTS[theme] || 10
-      return COUNTS[theme] || 12
+      if (reduced) return Math.max(3, Math.floor((COUNTS[theme] || 10) / 4))
+      if (narrow) return MOBILE_COUNTS[theme] || 7
+      return COUNTS[theme] || 10
     }
 
     const resize = () => {
       narrow = isNarrowViewport()
       w = window.innerWidth
       h = window.innerHeight
-      // Cap DPR harder on phones — full retina canvas is expensive
-      const dprCap = narrow ? 1.25 : 2
-      const dpr = Math.min(window.devicePixelRatio || 1, dprCap)
+      // Cap DPR — full retina full-screen canvas is expensive on desktop too
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
       canvas.width = Math.floor(w * dpr)
       canvas.height = Math.floor(h * dpr)
       canvas.style.width = `${w}px`
@@ -130,14 +129,13 @@ export default function SeasonalAtmosphere({ theme }) {
     let t = 0
     const tick = () => {
       if (!running) return
-      // Skip frames while backgrounded
       if (document.hidden) {
         rafRef.current = window.requestAnimationFrame(tick)
         return
       }
       t += 1
-      // On mobile, paint every other frame to ease main-thread load
-      if (narrow && t % 2 === 0) {
+      // Paint ~30fps everywhere — enough for soft particles, half the cost
+      if (t % 2 === 0) {
         rafRef.current = window.requestAnimationFrame(tick)
         return
       }
@@ -148,7 +146,7 @@ export default function SeasonalAtmosphere({ theme }) {
         for (const p of particles) {
           p.wobble += p.wobbleSpeed
           p.y += p.vy
-          p.x += p.vx + Math.sin(p.wobble) * 0.4
+          p.x += p.vx + Math.sin(p.wobble) * 0.35
           if (p.y > h + 8) {
             p.y = -8
             p.x = rand(0, w)
@@ -160,11 +158,10 @@ export default function SeasonalAtmosphere({ theme }) {
       } else {
         for (const p of particles) {
           p.y += p.vy
-          p.x += p.vx + Math.sin(t * 0.02 + p.rot) * 0.45
+          p.x += p.vx + Math.sin(t * 0.02 + p.rot) * 0.35
           p.rot += p.vr
           if (p.y > h + 20 || p.x < -30) {
             p.y = rand(-40, -10)
-            // Keep respawns inside the viewport so nothing expands layout
             p.x = rand(0, w)
           }
           drawLeaf(ctx, p)
