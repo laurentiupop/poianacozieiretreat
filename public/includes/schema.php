@@ -37,6 +37,108 @@ function pcr_ensure_schema(?mysqli $db = null): void
           CONSTRAINT fk_cabin_photos_acc FOREIGN KEY (accommodation_id) REFERENCES accommodations (id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
+
+    $db->query(
+        "CREATE TABLE IF NOT EXISTS activities (
+          id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+          slug VARCHAR(80) NOT NULL,
+          name_ro VARCHAR(160) NOT NULL,
+          name_en VARCHAR(160) NOT NULL DEFAULT '',
+          description_ro TEXT NULL,
+          description_en TEXT NULL,
+          price DECIMAL(10,2) NOT NULL DEFAULT 0,
+          currency CHAR(3) NOT NULL DEFAULT 'RON',
+          unit ENUM('per_booking','per_person','per_night') NOT NULL DEFAULT 'per_booking',
+          sort_order INT NOT NULL DEFAULT 0,
+          is_active TINYINT(1) NOT NULL DEFAULT 1,
+          created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (id),
+          UNIQUE KEY uq_activity_slug (slug),
+          KEY idx_activities_active (is_active, sort_order)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+
+    $db->query(
+        "CREATE TABLE IF NOT EXISTS reservation_activities (
+          id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+          reservation_id INT UNSIGNED NOT NULL,
+          activity_id INT UNSIGNED NULL,
+          label_ro VARCHAR(160) NOT NULL DEFAULT '',
+          label_en VARCHAR(160) NOT NULL DEFAULT '',
+          unit ENUM('per_booking','per_person','per_night') NOT NULL DEFAULT 'per_booking',
+          quantity INT UNSIGNED NOT NULL DEFAULT 1,
+          unit_price DECIMAL(10,2) NOT NULL DEFAULT 0,
+          line_total DECIMAL(10,2) NOT NULL DEFAULT 0,
+          currency CHAR(3) NOT NULL DEFAULT 'RON',
+          PRIMARY KEY (id),
+          KEY idx_res_act_res (reservation_id),
+          CONSTRAINT fk_res_act_res FOREIGN KEY (reservation_id) REFERENCES reservation_requests (id) ON DELETE CASCADE,
+          CONSTRAINT fk_res_act_act FOREIGN KEY (activity_id) REFERENCES activities (id) ON DELETE SET NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+
+    $db->query(
+        "CREATE TABLE IF NOT EXISTS email_templates (
+          id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+          template_key VARCHAR(64) NOT NULL,
+          lang CHAR(5) NOT NULL,
+          subject VARCHAR(255) NOT NULL,
+          body MEDIUMTEXT NOT NULL,
+          updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (id),
+          UNIQUE KEY uq_email_tpl (template_key, lang)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+
+    pcr_seed_activities($db);
+    pcr_seed_email_templates($db);
+}
+
+function pcr_seed_activities(mysqli $db): void
+{
+    $count = $db->query('SELECT COUNT(*) AS c FROM activities');
+    $row = $count ? $count->fetch_assoc() : null;
+    if ($row && (int) $row['c'] > 0) {
+        return;
+    }
+
+    $seeds = [
+        ['atv', 'Tur ATV', 'ATV tour', 'Tururi ATV pe crestele din jurul Poienii.', 'ATV tours on the ridges around Poiana.', 250.00, 'per_booking', 10],
+        ['gastronomie', 'Masă / gastronomie', 'Dining / gastronomy', 'Meniu local la cerere pentru grup.', 'Local menu on request for your group.', 120.00, 'per_person', 20],
+        ['zona-relaxare', 'Zona de relaxare (extra)', 'Relax zone (extra)', 'Jacuzzi / spa — opțiuni extra la cerere.', 'Jacuzzi / spa — extra options on request.', 150.00, 'per_booking', 30],
+    ];
+
+    $stmt = $db->prepare(
+        'INSERT INTO activities (slug, name_ro, name_en, description_ro, description_en, price, currency, unit, sort_order, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, \'RON\', ?, ?, 1)'
+    );
+    foreach ($seeds as $seed) {
+        [$slug, $ro, $en, $dro, $den, $price, $unit, $sort] = $seed;
+        $stmt->bind_param('sssssdsi', $slug, $ro, $en, $dro, $den, $price, $unit, $sort);
+        $stmt->execute();
+    }
+    $stmt->close();
+}
+
+function pcr_seed_email_templates(mysqli $db): void
+{
+    require_once __DIR__ . '/mail.php';
+    $keys = ['reservation_guest', 'reservation_admin'];
+    $langs = ['ro', 'en'];
+    $stmt = $db->prepare(
+        'INSERT IGNORE INTO email_templates (template_key, lang, subject, body) VALUES (?, ?, ?, ?)'
+    );
+    foreach ($keys as $key) {
+        foreach ($langs as $lang) {
+            $tpl = pcr_default_email_template($key, $lang);
+            $subject = $tpl['subject'];
+            $body = $tpl['body'];
+            $stmt->bind_param('ssss', $key, $lang, $subject, $body);
+            $stmt->execute();
+        }
+    }
+    $stmt->close();
 }
 
 function pcr_table_exists(mysqli $db, string $table): bool

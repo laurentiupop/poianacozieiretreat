@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
+require_once dirname(__DIR__) . '/includes/schema.php';
+require_once dirname(__DIR__) . '/includes/mail.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
@@ -33,6 +35,8 @@ if (!empty($data['website'] ?? '')) {
     pcr_json(['ok' => true]);
 }
 
+$langRaw = strtolower(trim((string) ($data['lang'] ?? 'ro')));
+$lang = $langRaw === 'ro' ? 'ro' : 'en';
 $name = trim((string) ($data['name'] ?? ''));
 $email = trim((string) ($data['email'] ?? ''));
 $phone = trim((string) ($data['phone'] ?? '')) ?: null;
@@ -41,6 +45,12 @@ $checkIn = (string) ($data['check_in'] ?? '');
 $checkOut = (string) ($data['check_out'] ?? '');
 $guests = max(1, (int) ($data['guests'] ?? 2));
 $accId = (int) ($data['accommodation_id'] ?? 0) ?: null;
+$activityIds = $data['activity_ids'] ?? [];
+if (!is_array($activityIds)) {
+    $activityIds = [];
+}
+$activityIds = array_values(array_unique(array_map('intval', $activityIds)));
+$activityIds = array_values(array_filter($activityIds, static fn(int $id): bool => $id > 0));
 
 $valid = $name !== ''
     && filter_var($email, FILTER_VALIDATE_EMAIL)
@@ -55,16 +65,27 @@ if (!$valid) {
 }
 
 try {
+    try {
+        pcr_ensure_schema();
+    } catch (Throwable $e) {
+        // continue
+    }
+
     $db = pcr_db();
+    $stayName = $lang === 'ro' ? 'Cazare' : 'Stay';
 
     if ($accId !== null) {
-        $check = $db->prepare('SELECT id FROM accommodations WHERE id = ? AND is_active = 1');
+        $nameCol = $lang === 'ro' ? 'name_ro' : 'name_en';
+        $check = $db->prepare("SELECT id, {$nameCol} AS name FROM accommodations WHERE id = ? AND is_active = 1");
         $check->bind_param('i', $accId);
         $check->execute();
-        if (!$check->get_result()->fetch_assoc()) {
-            $accId = null;
-        }
+        $accRow = $check->get_result()->fetch_assoc();
         $check->close();
+        if (!$accRow) {
+            $accId = null;
+        } else {
+            $stayName = (string) ($accRow['name'] ?: $stayName);
+        }
     }
 
     // Conflict if overlapping booked/blocked
@@ -86,6 +107,44 @@ try {
         $conflict->close();
     }
 
+    $nights = max(1, (int) round((strtotime($checkOut) - strtotime($checkIn)) / 86400));
+
+    $selectedActivities = [];
+    if ($activityIds && pcr_table_exists($db, 'activities')) {
+        $placeholders = implode(',', array_fill(0, count($activityIds), '?'));
+        $types = str_repeat('i', count($activityIds));
+        $sql = "SELECT id, name_ro, name_en, price, currency, unit
+                FROM activities
+                WHERE is_active = 1 AND id IN ({$placeholders})";
+        $actStmt = $db->prepare($sql);
+        $actStmt->bind_param($types, ...$activityIds);
+        $actStmt->execute();
+        $actRes = $actStmt->get_result();
+        while ($a = $actRes->fetch_assoc()) {
+            $unit = $a['unit'] ?: 'per_booking';
+            $qty = 1;
+            if ($unit === 'per_person') {
+                $qty = $guests;
+            } elseif ($unit === 'per_night') {
+                $qty = $nights;
+            }
+            $unitPrice = (float) $a['price'];
+            $selectedActivities[] = [
+                'id' => (int) $a['id'],
+                'label_ro' => (string) $a['name_ro'],
+                'label_en' => (string) ($a['name_en'] ?: $a['name_ro']),
+                'unit' => $unit,
+                'quantity' => $qty,
+                'unit_price' => $unitPrice,
+                'line_total' => round($unitPrice * $qty, 2),
+                'currency' => $a['currency'] ?: 'RON',
+            ];
+        }
+        $actStmt->close();
+    }
+
+    $db->begin_transaction();
+
     $stmt = $db->prepare(
         'INSERT INTO reservation_requests
           (accommodation_id, guest_name, email, phone, check_in, check_out, guests, message, status)
@@ -96,7 +155,86 @@ try {
     $id = (int) $stmt->insert_id;
     $stmt->close();
 
-    pcr_json(['ok' => true, 'id' => $id]);
+    if ($selectedActivities && pcr_table_exists($db, 'reservation_activities')) {
+        $ins = $db->prepare(
+            'INSERT INTO reservation_activities
+              (reservation_id, activity_id, label_ro, label_en, unit, quantity, unit_price, line_total, currency)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        foreach ($selectedActivities as $a) {
+            $aid = $a['id'];
+            $lro = $a['label_ro'];
+            $len = $a['label_en'];
+            $unit = $a['unit'];
+            $qty = $a['quantity'];
+            $up = $a['unit_price'];
+            $lt = $a['line_total'];
+            $cur = $a['currency'];
+            $ins->bind_param('iisssidds', $id, $aid, $lro, $len, $unit, $qty, $up, $lt, $cur);
+            $ins->execute();
+        }
+        $ins->close();
+    }
+
+    $db->commit();
+
+    $activityLines = [];
+    if (!$selectedActivities) {
+        $activityLines[] = $lang === 'ro' ? '— (niciuna)' : '— (none)';
+    } else {
+        foreach ($selectedActivities as $a) {
+            $label = $lang === 'ro' ? $a['label_ro'] : $a['label_en'];
+            $activityLines[] = sprintf(
+                '- %s × %d = %s %s',
+                $label,
+                $a['quantity'],
+                number_format($a['line_total'], 2, '.', ''),
+                $a['currency']
+            );
+        }
+    }
+
+    $vars = [
+        'reservation_id' => (string) $id,
+        'guest_name' => $name,
+        'email' => $email,
+        'phone' => $phone ?: '—',
+        'stay' => $stayName,
+        'check_in' => $checkIn,
+        'check_out' => $checkOut,
+        'guests' => (string) $guests,
+        'activities' => implode("\n", $activityLines),
+        'message' => $message ?: '—',
+        'site_name' => PCR_SITE_NAME,
+    ];
+
+    // Notify property
+    pcr_send_templated_mail(
+        $db,
+        'reservation_admin',
+        'ro',
+        PCR_CONTACT_EMAIL,
+        $vars,
+        $email
+    );
+
+    // Pending confirmation to guest
+    pcr_send_templated_mail(
+        $db,
+        'reservation_guest',
+        $lang,
+        $email,
+        $vars,
+        PCR_CONTACT_EMAIL
+    );
+
+    pcr_json(['ok' => true, 'id' => $id, 'status' => 'pending']);
 } catch (Throwable $e) {
+    try {
+        if (isset($db) && $db instanceof mysqli) {
+            $db->rollback();
+        }
+    } catch (Throwable $ignored) {
+    }
     pcr_json(['ok' => false, 'error' => 'server'], 500);
 }

@@ -104,6 +104,7 @@ textarea { min-height: 5rem; resize: vertical; }
 .btn:hover { background: var(--sand-deep); }
 .btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--forest); }
 .btn-danger { background: var(--danger); }
+.btn-sm { padding: 0.35rem 0.7rem; font-size: 0.78rem; }
 .badge {
   display: inline-block;
   padding: 0.15rem 0.55rem;

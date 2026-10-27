@@ -33,6 +33,18 @@ function formatPrice(price, currency, lang) {
   }
 }
 
+function activityQty(activity, guests, nights) {
+  if (activity.unit === 'per_person') return Math.max(1, guests)
+  if (activity.unit === 'per_night') return Math.max(1, nights)
+  return 1
+}
+
+function activityUnitLabel(unit, t) {
+  if (unit === 'per_person') return t.bookActivityPerPerson
+  if (unit === 'per_night') return t.bookActivityPerNight
+  return t.bookActivityPerBooking
+}
+
 export default function BookingRequest({
   t,
   lang,
@@ -44,6 +56,8 @@ export default function BookingRequest({
   onDatesChange,
 }) {
   const [form, setForm] = useState(initial)
+  const [activityIds, setActivityIds] = useState([])
+  const [activities, setActivities] = useState([])
   const [status, setStatus] = useState(null)
   const [sending, setSending] = useState(false)
   const [availability, setAvailability] = useState(null)
@@ -64,11 +78,33 @@ export default function BookingRequest({
     })
   }, [checkIn, checkOut])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    const url = `${import.meta.env.BASE_URL}api/activities.php?lang=${lang}`.replace(
+      /\/{2,}/g,
+      '/',
+    )
+    fetch(url, { signal: controller.signal })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.ok && Array.isArray(data.items)) setActivities(data.items)
+        else setActivities([])
+      })
+      .catch(() => setActivities([]))
+    return () => controller.abort()
+  }, [lang])
+
   const selectedStay = stays.find((s) => String(s.id) === String(form.accommodation_id))
   const topPrice = selectedStay?.prices?.[0]
   const nights = nightsBetween(form.check_in, form.check_out)
-  const estimate =
-    topPrice && nights > 0 ? topPrice.price_per_night * nights : null
+  const guests = Number(form.guests) || 2
+  const stayEstimate = topPrice && nights > 0 ? topPrice.price_per_night * nights : null
+
+  const selectedActivities = activities.filter((a) => activityIds.includes(a.id))
+  const activitiesTotal = selectedActivities.reduce((sum, a) => {
+    const qty = activityQty(a, guests, nights || 1)
+    return sum + a.price * qty
+  }, 0)
 
   useEffect(() => {
     if (!form.accommodation_id || !form.check_in || !form.check_out) {
@@ -112,6 +148,12 @@ export default function BookingRequest({
     }
   }
 
+  function toggleActivity(id) {
+    setActivityIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    )
+  }
+
   async function onSubmit(event) {
     event.preventDefault()
     setStatus(null)
@@ -125,6 +167,7 @@ export default function BookingRequest({
           ...form,
           accommodation_id: Number(form.accommodation_id) || null,
           guests: Number(form.guests) || 2,
+          activity_ids: activityIds,
           lang,
         }),
       })
@@ -143,6 +186,7 @@ export default function BookingRequest({
         ...initial,
         accommodation_id: String(selectedId || stays[0]?.id || ''),
       })
+      setActivityIds([])
       setAvailability(null)
       setStatus({ type: 'success', text: t.bookSuccess })
     } catch {
@@ -259,6 +303,41 @@ export default function BookingRequest({
           </label>
         </div>
 
+        {activities.length > 0 && (
+          <fieldset className="booking-activities">
+            <legend>{t.bookActivities}</legend>
+            <p className="booking-activities__lead">{t.bookActivitiesLead}</p>
+            <div className="booking-activities__list">
+              {activities.map((activity) => {
+                const qty = activityQty(activity, guests, nights || 1)
+                const line = activity.price * qty
+                const checked = activityIds.includes(activity.id)
+                return (
+                  <label key={activity.id} className={`booking-activity${checked ? ' is-on' : ''}`}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleActivity(activity.id)}
+                    />
+                    <span className="booking-activity__copy">
+                      <strong>{activity.name}</strong>
+                      {activity.description ? <small>{activity.description}</small> : null}
+                      <span className="booking-activity__price">
+                        {formatPrice(activity.price, activity.currency, lang)}
+                        {' · '}
+                        {activityUnitLabel(activity.unit, t)}
+                        {checked && qty > 1
+                          ? ` → ${formatPrice(line, activity.currency, lang)}`
+                          : ''}
+                      </span>
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
+        )}
+
         <div className="booking-meta">
           {topPrice && (
             <p>
@@ -269,10 +348,34 @@ export default function BookingRequest({
               / {t.priceNight}
             </p>
           )}
-          {estimate != null && (
+          {stayEstimate != null && (
             <p>
               {t.priceEstimate.replace('{n}', String(nights))}:{' '}
-              <strong>{formatPrice(estimate, topPrice.currency, lang)}</strong>
+              <strong>{formatPrice(stayEstimate, topPrice.currency, lang)}</strong>
+            </p>
+          )}
+          {activitiesTotal > 0 && (
+            <p>
+              {t.bookActivitiesTotal}:{' '}
+              <strong>
+                {formatPrice(
+                  activitiesTotal,
+                  selectedActivities[0]?.currency || topPrice?.currency || 'RON',
+                  lang,
+                )}
+              </strong>
+            </p>
+          )}
+          {stayEstimate != null && activitiesTotal > 0 && (
+            <p>
+              {t.bookEstimateTotal}:{' '}
+              <strong>
+                {formatPrice(
+                  stayEstimate + activitiesTotal,
+                  topPrice.currency,
+                  lang,
+                )}
+              </strong>
             </p>
           )}
           {availability === true && (

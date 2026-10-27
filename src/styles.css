@@ -285,6 +285,10 @@ textarea {
   background: linear-gradient(90deg, #1f4d38, #2f6b4a 45%, #8b3a3a);
 }
 
+.holiday-banner--newyear {
+  background: linear-gradient(90deg, #0e1f17, #1a3326 40%, #a88755 78%, #c4a574);
+}
+
 .holiday-banner--easter {
   background: linear-gradient(90deg, #6aaa8a, #c4a574 55%, #d4a0b8);
 }
@@ -2088,6 +2092,80 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 
 .cal-legend i.is-blocked {
   background: #f8d7da;
+}
+
+.booking-activities {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: rgba(196, 165, 116, 0.08);
+}
+
+.booking-activities legend {
+  padding: 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--forest);
+}
+
+.booking-activities__lead {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.booking-activities__list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.booking-activity {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.7rem;
+  align-items: start;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--paper, #fff);
+  cursor: pointer;
+  transition:
+    border-color 0.25s var(--ease),
+    background 0.25s var(--ease);
+}
+
+.booking-activity.is-on {
+  border-color: rgba(168, 135, 85, 0.55);
+  background: rgba(196, 165, 116, 0.14);
+}
+
+.booking-activity input {
+  margin-top: 0.2rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--forest);
+}
+
+.booking-activity__copy {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.booking-activity__copy strong {
+  font-size: 0.98rem;
+}
+
+.booking-activity__copy small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.booking-activity__price {
+  color: var(--forest);
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
 .booking-meta {

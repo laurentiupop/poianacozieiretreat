@@ -140,7 +140,7 @@
   "bookCheckOut": "退房",
   "bookGuests": "客人",
   "bookSubmit": "发送请求",
-  "bookSuccess": "您的请求已发送。我们会尽快与您联系。",
+  "bookSuccess": "您的预订请求已发送，正在等待确认。您将收到确认邮件；我们会尽快回复。",
   "bookError": "无法发送请求。请重试或致电我们。",
   "bookInvalid": "请检查表单详情。",
   "bookUnavailable": "这些日期此住宿不可用。",
@@ -382,5 +382,15 @@
   "foodPhotoPaine": "带山景的新鲜面包",
   "foodPhotoCozonacTerasa": "露台上带森林景观的 cozonac",
   "holidayGreetings": "节日快乐",
-  "backToTop": "回到顶部"
+  "holidayGreetingsChristmas": "圣诞快乐",
+  "holidayGreetingsNewYear": "新年快乐",
+  "holidayGreetingsEaster": "复活节快乐",
+  "backToTop": "回到顶部",
+  "bookActivities": "可选活动",
+  "bookActivitiesLead": "为行程选择附加项目。价格仅供参考，详情以邮件确认为准。",
+  "bookActivityPerBooking": "每次预订",
+  "bookActivityPerPerson": "每人",
+  "bookActivityPerNight": "每晚",
+  "bookActivitiesTotal": "活动合计（估算）",
+  "bookEstimateTotal": "预计总计（住宿 + 活动）"
 }

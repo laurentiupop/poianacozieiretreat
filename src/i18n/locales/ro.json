@@ -140,7 +140,7 @@
   "bookCheckOut": "Check-out",
   "bookGuests": "Oaspeți",
   "bookSubmit": "Trimite cererea",
-  "bookSuccess": "Cererea a fost trimisă. Te contactăm în curând.",
+  "bookSuccess": "Cererea a fost trimisă și este în așteptare. Vei primi un email de confirmare a primirii; răspunsul nostru urmează în curând.",
   "bookError": "Nu am putut trimite cererea. Încearcă din nou sau sună-ne.",
   "bookInvalid": "Verifică datele din formular.",
   "bookUnavailable": "Intervalul nu este disponibil pentru această cazare.",
@@ -382,5 +382,15 @@
   "foodPhotoPaine": "Pâine proaspătă cu priveliște de munte",
   "foodPhotoCozonacTerasa": "Cozonac pe terasă, cu peisaj de pădure",
   "holidayGreetings": "Sărbători fericite",
-  "backToTop": "Înapoi sus"
+  "holidayGreetingsChristmas": "Crăciun fericit",
+  "holidayGreetingsNewYear": "La mulți ani",
+  "holidayGreetingsEaster": "Paște fericit",
+  "backToTop": "Înapoi sus",
+  "bookActivities": "Activități opționale",
+  "bookActivitiesLead": "Selectează ce dorești să adaugi la sejur. Prețurile sunt orientative; confirmăm detaliile pe email.",
+  "bookActivityPerBooking": "pe rezervare",
+  "bookActivityPerPerson": "pe persoană",
+  "bookActivityPerNight": "pe noapte",
+  "bookActivitiesTotal": "Total activități (estimat)",
+  "bookEstimateTotal": "Total estimat (cazare + activități)"
 }

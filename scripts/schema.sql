@@ -87,3 +87,50 @@ CREATE TABLE IF NOT EXISTS reservation_requests (
   KEY idx_req_acc (accommodation_id),
   CONSTRAINT fk_req_acc FOREIGN KEY (accommodation_id) REFERENCES accommodations (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS activities (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  slug VARCHAR(80) NOT NULL,
+  name_ro VARCHAR(160) NOT NULL,
+  name_en VARCHAR(160) NOT NULL DEFAULT '',
+  description_ro TEXT NULL,
+  description_en TEXT NULL,
+  price DECIMAL(10,2) NOT NULL DEFAULT 0,
+  currency CHAR(3) NOT NULL DEFAULT 'RON',
+  unit ENUM('per_booking','per_person','per_night') NOT NULL DEFAULT 'per_booking',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_activity_slug (slug),
+  KEY idx_activities_active (is_active, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS reservation_activities (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  reservation_id INT UNSIGNED NOT NULL,
+  activity_id INT UNSIGNED NULL,
+  label_ro VARCHAR(160) NOT NULL DEFAULT '',
+  label_en VARCHAR(160) NOT NULL DEFAULT '',
+  unit ENUM('per_booking','per_person','per_night') NOT NULL DEFAULT 'per_booking',
+  quantity INT UNSIGNED NOT NULL DEFAULT 1,
+  unit_price DECIMAL(10,2) NOT NULL DEFAULT 0,
+  line_total DECIMAL(10,2) NOT NULL DEFAULT 0,
+  currency CHAR(3) NOT NULL DEFAULT 'RON',
+  PRIMARY KEY (id),
+  KEY idx_res_act_res (reservation_id),
+  CONSTRAINT fk_res_act_res FOREIGN KEY (reservation_id) REFERENCES reservation_requests (id) ON DELETE CASCADE,
+  CONSTRAINT fk_res_act_act FOREIGN KEY (activity_id) REFERENCES activities (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS email_templates (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  template_key VARCHAR(64) NOT NULL,
+  lang CHAR(5) NOT NULL,
+  subject VARCHAR(255) NOT NULL,
+  body MEDIUMTEXT NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_email_tpl (template_key, lang)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

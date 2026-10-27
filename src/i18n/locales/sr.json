@@ -140,7 +140,7 @@
   "bookCheckOut": "Odjava",
   "bookGuests": "Gosti",
   "bookSubmit": "Pošalji zahtev",
-  "bookSuccess": "Vaš zahtev je poslat. Javićemo se uskoro.",
+  "bookSuccess": "Zahtev je poslat i na čekanju je. Dobićete email potvrdu; naš odgovor stiže uskoro.",
   "bookError": "Nismo mogli da pošaljemo zahtev. Pokušajte ponovo ili nas pozovite.",
   "bookInvalid": "Molimo proverite detalje obrasca.",
   "bookUnavailable": "Ti datumi nisu dostupni za ovaj smeštaj.",
@@ -382,5 +382,15 @@
   "foodPhotoPaine": "Sveži hleb sa planinskim pogledom",
   "foodPhotoCozonacTerasa": "Cozonac na terasi sa pogledom na šumu",
   "holidayGreetings": "Srećni praznici",
-  "backToTop": "Nazad na vrh"
+  "holidayGreetingsChristmas": "Srećan Božić",
+  "holidayGreetingsNewYear": "Srećna Nova godina",
+  "holidayGreetingsEaster": "Srećan Uskrs",
+  "backToTop": "Nazad na vrh",
+  "bookActivities": "Opcione aktivnosti",
+  "bookActivitiesLead": "Izaberite dodatke za boravak. Cene su orijentacione; potvrđujemo emailom.",
+  "bookActivityPerBooking": "po rezervaciji",
+  "bookActivityPerPerson": "po osobi",
+  "bookActivityPerNight": "po noći",
+  "bookActivitiesTotal": "Ukupno aktivnosti (procena)",
+  "bookEstimateTotal": "Ukupna procena (smeštaj + aktivnosti)"
 }

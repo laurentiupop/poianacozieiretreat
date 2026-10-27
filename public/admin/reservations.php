@@ -95,6 +95,38 @@ pcr_flash_render();
       <?php if ($r['phone']): ?> · <a href="tel:<?= pcr_h($r['phone']) ?>"><?= pcr_h($r['phone']) ?></a><?php endif; ?>
     </p>
     <?php if ($r['message']): ?><p><?= nl2br(pcr_h($r['message'])) ?></p><?php endif; ?>
+    <?php
+      $acts = [];
+      try {
+          $aq = $db->prepare(
+              'SELECT label_ro, quantity, unit_price, line_total, currency, unit
+               FROM reservation_activities WHERE reservation_id = ? ORDER BY id'
+          );
+          $rid = (int) $r['id'];
+          $aq->bind_param('i', $rid);
+          $aq->execute();
+          $ares = $aq->get_result();
+          while ($a = $ares->fetch_assoc()) {
+              $acts[] = $a;
+          }
+          $aq->close();
+      } catch (Throwable $e) {
+          $acts = [];
+      }
+    ?>
+    <?php if ($acts): ?>
+      <p><strong>Activități</strong></p>
+      <ul>
+        <?php foreach ($acts as $a): ?>
+          <li>
+            <?= pcr_h($a['label_ro']) ?>
+            · ×<?= (int) $a['quantity'] ?>
+            · <?= pcr_h(number_format((float) $a['line_total'], 2)) ?> <?= pcr_h($a['currency']) ?>
+            <span class="muted">(<?= pcr_h($a['unit']) ?>)</span>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    <?php endif; ?>
     <form method="post" class="form-grid">
       <input type="hidden" name="action" value="status" />
       <input type="hidden" name="id" value="<?= (int) $r['id'] ?>" />

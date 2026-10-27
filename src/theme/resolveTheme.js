@@ -1,3 +1,5 @@
+import { HOLIDAY_THEME, resolveHoliday } from './holidays.js'
+
 /** Seasonal themes: 1 christmas, 2 easter, 3 summer, 4 autumn */
 
 export const THEME_IDS = {
@@ -12,6 +14,12 @@ export const THEME_NAMES = {
   2: 'easter',
   3: 'summer',
   4: 'autumn',
+  christmas: 'christmas',
+  easter: 'easter',
+  summer: 'summer',
+  autumn: 'autumn',
+  winter: 'christmas',
+  spring: 'easter',
 }
 
 function pad(n) {
@@ -43,11 +51,17 @@ export function themeFromDate(date = new Date()) {
 
 export function resolveTheme(search = typeof window !== 'undefined' ? window.location.search : '') {
   const params = new URLSearchParams(search)
-  const raw = params.get('theme')
-  if (raw != null && raw !== '') {
+  const raw = (params.get('theme') || '').trim().toLowerCase()
+  if (raw) {
+    if (THEME_NAMES[raw]) return THEME_NAMES[raw]
     const id = Number.parseInt(raw, 10)
     if (THEME_NAMES[id]) return THEME_NAMES[id]
   }
+
+  // ?holiday=christmas|newyear|easter also forces the matching season theme
+  const holiday = resolveHoliday(search)
+  if (holiday && HOLIDAY_THEME[holiday]) return HOLIDAY_THEME[holiday]
+
   return themeFromDate()
 }
 

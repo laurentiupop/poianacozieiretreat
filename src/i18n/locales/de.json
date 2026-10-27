@@ -140,7 +140,7 @@
   "bookCheckOut": "Check-out",
   "bookGuests": "Gäste",
   "bookSubmit": "Anfrage senden",
-  "bookSuccess": "Ihre Anfrage wurde gesendet. Wir melden uns bald.",
+  "bookSuccess": "Ihre Anfrage wurde gesendet und ist ausstehend. Sie erhalten eine Bestätigungs-E-Mail; unsere Antwort folgt bald.",
   "bookError": "Wir konnten die Anfrage nicht senden. Bitte versuchen Sie es erneut oder rufen Sie uns an.",
   "bookInvalid": "Bitte prüfen Sie die Formulardaten.",
   "bookUnavailable": "Diese Daten sind für diese Unterkunft nicht verfügbar.",
@@ -382,5 +382,15 @@
   "foodPhotoPaine": "Frisches Brot mit Bergblick",
   "foodPhotoCozonacTerasa": "Cozonac auf der Terrasse mit Waldblick",
   "holidayGreetings": "Frohe Feiertage",
-  "backToTop": "Nach oben"
+  "holidayGreetingsChristmas": "Frohe Weihnachten",
+  "holidayGreetingsNewYear": "Frohes neues Jahr",
+  "holidayGreetingsEaster": "Frohe Ostern",
+  "backToTop": "Nach oben",
+  "bookActivities": "Optionale Aktivitäten",
+  "bookActivitiesLead": "Wählen Sie Extras für Ihren Aufenthalt. Preise sind Richtwerte; Details bestätigen wir per E-Mail.",
+  "bookActivityPerBooking": "pro Buchung",
+  "bookActivityPerPerson": "pro Person",
+  "bookActivityPerNight": "pro Nacht",
+  "bookActivitiesTotal": "Aktivitäten gesamt (Schätzung)",
+  "bookEstimateTotal": "Geschätzte Summe (Unterkunft + Aktivitäten)"
 }

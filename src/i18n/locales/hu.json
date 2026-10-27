@@ -140,7 +140,7 @@
   "bookCheckOut": "Kijelentkezés",
   "bookGuests": "Vendégek",
   "bookSubmit": "Kérelem küldése",
-  "bookSuccess": "A kérelmét elküldtük. Hamarosan jelentkezünk.",
+  "bookSuccess": "A kérésed elküldve, függőben van. Kapni fogsz egy visszaigazoló e-mailt; hamarosan válaszolunk.",
   "bookError": "Nem tudtuk elküldeni a kérelmet. Próbálja újra, vagy hívjon minket.",
   "bookInvalid": "Kérjük, ellenőrizze az űrlap adatait.",
   "bookUnavailable": "Ezek a dátumok nem elérhetők ehhez a szálláshoz.",
@@ -382,5 +382,15 @@
   "foodPhotoPaine": "Friss kenyér hegyi kilátással",
   "foodPhotoCozonacTerasa": "Cozonac a teraszon erdei kilátással",
   "holidayGreetings": "Kellemes ünnepeket",
-  "backToTop": "Vissza a tetejére"
+  "holidayGreetingsChristmas": "Boldog karácsonyt",
+  "holidayGreetingsNewYear": "Boldog új évet",
+  "holidayGreetingsEaster": "Boldog húsvétot",
+  "backToTop": "Vissza a tetejére",
+  "bookActivities": "Opcionális programok",
+  "bookActivitiesLead": "Válassz kiegészítőket. Az árak tájékoztató jellegűek; e-mailben erősítjük meg.",
+  "bookActivityPerBooking": "foglalásonként",
+  "bookActivityPerPerson": "főnként",
+  "bookActivityPerNight": "éjszakánként",
+  "bookActivitiesTotal": "Programok összesen (becslés)",
+  "bookEstimateTotal": "Becsült összesen (szállás + programok)"
 }

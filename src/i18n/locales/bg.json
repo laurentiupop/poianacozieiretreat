@@ -140,7 +140,7 @@
   "bookCheckOut": "Напускане",
   "bookGuests": "Гости",
   "bookSubmit": "Изпрати заявка",
-  "bookSuccess": "Вашата заявка беше изпратена. Ще се свържем скоро.",
+  "bookSuccess": "Заявката е изпратена и е в изчакване. Ще получите имейл за потвърждение; отговорът ни ще последва скоро.",
   "bookError": "Не успяхме да изпратим заявката. Опитайте отново или ни се обадете.",
   "bookInvalid": "Моля, проверете данните във формуляра.",
   "bookUnavailable": "Тези дати не са налични за този престой.",
@@ -382,5 +382,15 @@
   "foodPhotoPaine": "Прясно хляб с планински изглед",
   "foodPhotoCozonacTerasa": "Cozonac на терасата с гледка към гората",
   "holidayGreetings": "Честит празник",
-  "backToTop": "Към началото"
+  "holidayGreetingsChristmas": "Весела Коледа",
+  "holidayGreetingsNewYear": "Честита Нова година",
+  "holidayGreetingsEaster": "Честит Великден",
+  "backToTop": "Към началото",
+  "bookActivities": "Допълнителни дейности",
+  "bookActivitiesLead": "Изберете екстри за престоя. Цените са ориентировъчни; потвърждаваме по имейл.",
+  "bookActivityPerBooking": "на резервация",
+  "bookActivityPerPerson": "на човек",
+  "bookActivityPerNight": "на нощувка",
+  "bookActivitiesTotal": "Общо дейности (оценка)",
+  "bookEstimateTotal": "Общо оценка (настаняване + дейности)"
 }

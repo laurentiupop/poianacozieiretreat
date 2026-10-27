@@ -20,6 +20,7 @@ import HolidayBanner from './components/HolidayBanner.jsx'
 import { galleryForSlug } from './data/cabins.js'
 import { facilityForSlug } from './data/facilities.js'
 import { resolveTheme } from './theme/resolveTheme.js'
+import { resolveHoliday } from './theme/holidays.js'
 import {
   getInitialLang,
   persistLang,
@@ -57,15 +58,19 @@ export default function App() {
   const [selectedStayId, setSelectedStayId] = useState(null)
   const [bookingDates, setBookingDates] = useState({ checkIn: '', checkOut: '' })
   const [seasonTheme, setSeasonTheme] = useState(() => resolveTheme())
+  const [holiday, setHoliday] = useState(() => resolveHoliday())
   const [route, setRoute] = useState(() => parseRoute())
   const [offerModal, setOfferModal] = useState(null)
   const t = translations[lang]
 
   useEffect(() => {
-    const syncTheme = () => setSeasonTheme(resolveTheme())
-    syncTheme()
-    window.addEventListener('popstate', syncTheme)
-    return () => window.removeEventListener('popstate', syncTheme)
+    const syncSeason = () => {
+      setSeasonTheme(resolveTheme())
+      setHoliday(resolveHoliday())
+    }
+    syncSeason()
+    window.addEventListener('popstate', syncSeason)
+    return () => window.removeEventListener('popstate', syncSeason)
   }, [])
 
   useEffect(() => {
@@ -188,7 +193,7 @@ export default function App() {
       <SeasonalAtmosphere theme={seasonTheme} />
       <TopBar lang={lang} onLangChange={changeLang} t={t} />
       <Header t={t} onNavigate={goHome} cabinMode={detailMode} theme={seasonTheme} />
-      <HolidayBanner t={t} />
+      <HolidayBanner t={t} holiday={holiday} />
 
       <div key={contentKey} className="lang-fade">
         {route.view === 'cabin' ? (

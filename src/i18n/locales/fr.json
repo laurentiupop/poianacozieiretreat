@@ -140,7 +140,7 @@
   "bookCheckOut": "Check-out",
   "bookGuests": "Hôtes",
   "bookSubmit": "Envoyer la demande",
-  "bookSuccess": "Votre demande a été envoyée. Nous vous recontacterons bientôt.",
+  "bookSuccess": "Votre demande a été envoyée et est en attente. Vous recevrez un e-mail de confirmation ; notre réponse suivra bientôt.",
   "bookError": "Nous n’avons pas pu envoyer la demande. Réessayez ou appelez-nous.",
   "bookInvalid": "Veuillez vérifier les détails du formulaire.",
   "bookUnavailable": "Ces dates ne sont pas disponibles pour ce séjour.",
@@ -382,5 +382,15 @@
   "foodPhotoPaine": "Pain frais avec vue de montagne",
   "foodPhotoCozonacTerasa": "Cozonac en terrasse avec vue sur la forêt",
   "holidayGreetings": "Joyeuses fêtes",
-  "backToTop": "Haut de page"
+  "holidayGreetingsChristmas": "Joyeux Noël",
+  "holidayGreetingsNewYear": "Bonne année",
+  "holidayGreetingsEaster": "Joyeuses Pâques",
+  "backToTop": "Haut de page",
+  "bookActivities": "Activités optionnelles",
+  "bookActivitiesLead": "Choisissez des extras pour votre séjour. Les prix sont indicatifs ; nous confirmons par e-mail.",
+  "bookActivityPerBooking": "par réservation",
+  "bookActivityPerPerson": "par personne",
+  "bookActivityPerNight": "par nuit",
+  "bookActivitiesTotal": "Total activités (estimation)",
+  "bookEstimateTotal": "Total estimé (hébergement + activités)"
 }

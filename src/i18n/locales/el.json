@@ -140,7 +140,7 @@
   "bookCheckOut": "Αναχώρηση",
   "bookGuests": "Επισκέπτες",
   "bookSubmit": "Αποστολή αιτήματος",
-  "bookSuccess": "Το αίτημά σας στάλθηκε. Θα επικοινωνήσουμε σύντομα.",
+  "bookSuccess": "Το αίτημά σας στάλθηκε και εκκρεμεί. Θα λάβετε email επιβεβαίωσης· η απάντησή μας θα ακολουθήσει σύντομα.",
   "bookError": "Δεν μπορέσαμε να στείλουμε το αίτημα. Δοκιμάστε ξανά ή καλέστε μας.",
   "bookInvalid": "Παρακαλούμε ελέγξτε τα στοιχεία της φόρμας.",
   "bookUnavailable": "Αυτές οι ημερομηνίες δεν είναι διαθέσιμες για αυτή τη διαμονή.",
@@ -382,5 +382,15 @@
   "foodPhotoPaine": "Φρέσκο ψωμί με ορεινή θέα",
   "foodPhotoCozonacTerasa": "Cozonac στη βεράντα με θέα στο δάσος",
   "holidayGreetings": "Καλές γιορτές",
-  "backToTop": "Επιστροφή επάνω"
+  "holidayGreetingsChristmas": "Καλά Χριστούγεννα",
+  "holidayGreetingsNewYear": "Καλή Χρονιά",
+  "holidayGreetingsEaster": "Καλό Πάσχα",
+  "backToTop": "Επιστροφή επάνω",
+  "bookActivities": "Προαιρετικές δραστηριότητες",
+  "bookActivitiesLead": "Επιλέξτε επιπλέον για τη διαμονή σας. Οι τιμές είναι ενδεικτικές· επιβεβαιώνουμε με email.",
+  "bookActivityPerBooking": "ανά κράτηση",
+  "bookActivityPerPerson": "ανά άτομο",
+  "bookActivityPerNight": "ανά διανυκτέρευση",
+  "bookActivitiesTotal": "Σύνολο δραστηριοτήτων (εκτίμηση)",
+  "bookEstimateTotal": "Εκτιμώμενο σύνολο (διαμονή + δραστηριότητες)"
 }

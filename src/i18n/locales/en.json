@@ -140,7 +140,7 @@
   "bookCheckOut": "Check-out",
   "bookGuests": "Guests",
   "bookSubmit": "Send request",
-  "bookSuccess": "Your request was sent. We will get back to you soon.",
+  "bookSuccess": "Your request was sent and is pending. You will get a confirmation email; our reply will follow soon.",
   "bookError": "We could not send the request. Please try again or call us.",
   "bookInvalid": "Please check the form details.",
   "bookUnavailable": "Those dates are not available for this stay.",
@@ -382,5 +382,15 @@
   "foodPhotoPaine": "Fresh bread with mountain view",
   "foodPhotoCozonacTerasa": "Cozonac on the terrace with forest view",
   "holidayGreetings": "Happy holidays",
-  "backToTop": "Back to top"
+  "holidayGreetingsChristmas": "Merry Christmas",
+  "holidayGreetingsNewYear": "Happy New Year",
+  "holidayGreetingsEaster": "Happy Easter",
+  "backToTop": "Back to top",
+  "bookActivities": "Optional activities",
+  "bookActivitiesLead": "Choose extras for your stay. Prices are indicative; we confirm details by email.",
+  "bookActivityPerBooking": "per booking",
+  "bookActivityPerPerson": "per person",
+  "bookActivityPerNight": "per night",
+  "bookActivitiesTotal": "Activities total (estimate)",
+  "bookEstimateTotal": "Estimated total (stay + activities)"
 }
