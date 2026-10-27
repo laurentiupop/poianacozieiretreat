@@ -17,7 +17,10 @@ try {
 
 $templatesMeta = [
     'reservation_guest' => 'Email oaspete (cerere în așteptare)',
-    'reservation_admin' => 'Email contact (notificare cerere nouă)',
+    'reservation_admin' => 'Email contact (notificare cerere nouă + linkuri decizie)',
+    'reservation_guest_accepted' => 'Email oaspete (acceptată)',
+    'reservation_guest_rejected' => 'Email oaspete (respinsă)',
+    'reservation_guest_proposed' => 'Email oaspete (propunere alternativă)',
 ];
 $langs = ['ro' => 'Română', 'en' => 'English'];
 
@@ -111,7 +114,7 @@ pcr_flash_render();
 <div class="panel">
   <h2><?= pcr_h($templatesMeta[$currentKey]) ?> · <?= pcr_h($langs[$currentLang]) ?></h2>
   <p class="hint">
-    Variabile disponibile:
+    Variabile:
     <code>{{guest_name}}</code>,
     <code>{{email}}</code>,
     <code>{{phone}}</code>,
@@ -122,7 +125,16 @@ pcr_flash_render();
     <code>{{activities}}</code>,
     <code>{{message}}</code>,
     <code>{{reservation_id}}</code>,
-    <code>{{site_name}}</code>
+    <code>{{site_name}}</code>,
+    <code>{{link_accept}}</code>,
+    <code>{{link_reject}}</code>,
+    <code>{{link_propose}}</code>,
+    <code>{{link_decide}}</code>,
+    <code>{{proposed_check_in}}</code>,
+    <code>{{proposed_check_out}}</code>,
+    <code>{{proposed_price}}</code>,
+    <code>{{proposed_currency}}</code>,
+    <code>{{proposed_note}}</code>
   </p>
   <form method="post" class="form-grid">
     <input type="hidden" name="action" value="save" />

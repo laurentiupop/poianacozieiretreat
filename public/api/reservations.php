@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 require_once dirname(__DIR__) . '/includes/schema.php';
 require_once dirname(__DIR__) . '/includes/mail.php';
+require_once dirname(__DIR__) . '/includes/reservation-actions.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
@@ -145,12 +146,55 @@ try {
 
     $db->begin_transaction();
 
-    $stmt = $db->prepare(
-        'INSERT INTO reservation_requests
-          (accommodation_id, guest_name, email, phone, check_in, check_out, guests, message, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'pending\')'
-    );
-    $stmt->bind_param('isssssis', $accId, $name, $email, $phone, $checkIn, $checkOut, $guests, $message);
+    $actionToken = pcr_generate_action_token();
+    $hasTokenCol = pcr_column_exists($db, 'reservation_requests', 'action_token');
+    $hasLangCol = pcr_column_exists($db, 'reservation_requests', 'guest_lang');
+
+    if ($hasTokenCol && $hasLangCol) {
+        $stmt = $db->prepare(
+            'INSERT INTO reservation_requests
+              (accommodation_id, guest_name, email, phone, check_in, check_out, guests, message, status, action_token, guest_lang)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'pending\', ?, ?)'
+        );
+        $stmt->bind_param(
+            'isssssisss',
+            $accId,
+            $name,
+            $email,
+            $phone,
+            $checkIn,
+            $checkOut,
+            $guests,
+            $message,
+            $actionToken,
+            $lang
+        );
+    } elseif ($hasTokenCol) {
+        $stmt = $db->prepare(
+            'INSERT INTO reservation_requests
+              (accommodation_id, guest_name, email, phone, check_in, check_out, guests, message, status, action_token)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'pending\', ?)'
+        );
+        $stmt->bind_param(
+            'isssssiss',
+            $accId,
+            $name,
+            $email,
+            $phone,
+            $checkIn,
+            $checkOut,
+            $guests,
+            $message,
+            $actionToken
+        );
+    } else {
+        $stmt = $db->prepare(
+            'INSERT INTO reservation_requests
+              (accommodation_id, guest_name, email, phone, check_in, check_out, guests, message, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'pending\')'
+        );
+        $stmt->bind_param('isssssis', $accId, $name, $email, $phone, $checkIn, $checkOut, $guests, $message);
+    }
     $stmt->execute();
     $id = (int) $stmt->insert_id;
     $stmt->close();
@@ -178,37 +222,27 @@ try {
 
     $db->commit();
 
-    $activityLines = [];
-    if (!$selectedActivities) {
-        $activityLines[] = $lang === 'ro' ? '— (niciuna)' : '— (none)';
-    } else {
-        foreach ($selectedActivities as $a) {
-            $label = $lang === 'ro' ? $a['label_ro'] : $a['label_en'];
-            $activityLines[] = sprintf(
-                '- %s × %d = %s %s',
-                $label,
-                $a['quantity'],
-                number_format($a['line_total'], 2, '.', ''),
-                $a['currency']
-            );
-        }
+    $saved = $db->query('SELECT * FROM reservation_requests WHERE id = ' . $id)->fetch_assoc();
+    if (!$saved) {
+        $saved = [
+            'id' => $id,
+            'accommodation_id' => $accId,
+            'guest_name' => $name,
+            'email' => $email,
+            'phone' => $phone,
+            'check_in' => $checkIn,
+            'check_out' => $checkOut,
+            'guests' => $guests,
+            'message' => $message,
+            'action_token' => $hasTokenCol ? $actionToken : null,
+        ];
     }
 
-    $vars = [
-        'reservation_id' => (string) $id,
-        'guest_name' => $name,
-        'email' => $email,
-        'phone' => $phone ?: '—',
-        'stay' => $stayName,
-        'check_in' => $checkIn,
-        'check_out' => $checkOut,
-        'guests' => (string) $guests,
-        'activities' => implode("\n", $activityLines),
-        'message' => $message ?: '—',
-        'site_name' => PCR_SITE_NAME,
-    ];
+    $vars = pcr_reservation_mail_vars($db, $saved, $lang);
+    // Prefer the stay name already resolved for guest lang
+    $vars['stay'] = $stayName;
 
-    // Notify property
+    // Notify property (RO) with Accept / Reject / Propose links
     pcr_send_templated_mail(
         $db,
         'reservation_admin',

@@ -93,6 +93,38 @@ function pcr_ensure_schema(?mysqli $db = null): void
 
     pcr_seed_activities($db);
     pcr_seed_email_templates($db);
+
+    if (pcr_table_exists($db, 'reservation_requests')) {
+        if (!pcr_column_exists($db, 'reservation_requests', 'action_token')) {
+            $db->query(
+                'ALTER TABLE reservation_requests
+                 ADD COLUMN action_token CHAR(48) NULL AFTER admin_note,
+                 ADD UNIQUE KEY uq_req_action_token (action_token)'
+            );
+        }
+        if (!pcr_column_exists($db, 'reservation_requests', 'proposed_check_in')) {
+            $db->query(
+                'ALTER TABLE reservation_requests
+                 ADD COLUMN proposed_check_in DATE NULL AFTER action_token,
+                 ADD COLUMN proposed_check_out DATE NULL AFTER proposed_check_in,
+                 ADD COLUMN proposed_price DECIMAL(10,2) NULL AFTER proposed_check_out,
+                 ADD COLUMN proposed_currency CHAR(3) NULL AFTER proposed_price,
+                 ADD COLUMN proposed_note TEXT NULL AFTER proposed_currency'
+            );
+        }
+        if (!pcr_column_exists($db, 'reservation_requests', 'guest_lang')) {
+            $db->query(
+                "ALTER TABLE reservation_requests
+                 ADD COLUMN guest_lang CHAR(5) NOT NULL DEFAULT 'ro' AFTER proposed_note"
+            );
+        }
+        // Expand status enum with "proposed"
+        $db->query(
+            "ALTER TABLE reservation_requests
+             MODIFY COLUMN status ENUM('pending','confirmed','rejected','cancelled','proposed')
+             NOT NULL DEFAULT 'pending'"
+        );
+    }
 }
 
 function pcr_seed_activities(mysqli $db): void
@@ -124,7 +156,13 @@ function pcr_seed_activities(mysqli $db): void
 function pcr_seed_email_templates(mysqli $db): void
 {
     require_once __DIR__ . '/mail.php';
-    $keys = ['reservation_guest', 'reservation_admin'];
+    $keys = [
+        'reservation_guest',
+        'reservation_admin',
+        'reservation_guest_accepted',
+        'reservation_guest_rejected',
+        'reservation_guest_proposed',
+    ];
     $langs = ['ro', 'en'];
     $stmt = $db->prepare(
         'INSERT IGNORE INTO email_templates (template_key, lang, subject, body) VALUES (?, ?, ?, ?)'
@@ -139,6 +177,28 @@ function pcr_seed_email_templates(mysqli $db): void
         }
     }
     $stmt->close();
+
+    // Upgrade older contact templates that predate decision links
+    foreach ($langs as $lang) {
+        $safe = $db->real_escape_string($lang);
+        $res = $db->query(
+            "SELECT id, body FROM email_templates
+             WHERE template_key = 'reservation_admin' AND lang = '{$safe}' LIMIT 1"
+        );
+        $row = $res ? $res->fetch_assoc() : null;
+        if ($row && !str_contains((string) $row['body'], '{{link_accept}}')) {
+            $tpl = pcr_default_email_template('reservation_admin', $lang);
+            $upd = $db->prepare(
+                'UPDATE email_templates SET subject = ?, body = ? WHERE id = ?'
+            );
+            $id = (int) $row['id'];
+            $subject = $tpl['subject'];
+            $body = $tpl['body'];
+            $upd->bind_param('ssi', $subject, $body, $id);
+            $upd->execute();
+            $upd->close();
+        }
+    }
 }
 
 function pcr_table_exists(mysqli $db, string $table): bool

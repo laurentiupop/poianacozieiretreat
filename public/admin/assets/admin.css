@@ -113,6 +113,7 @@ textarea { min-height: 5rem; resize: vertical; }
   background: #eee;
 }
 .badge-pending { background: #fff3cd; }
+.badge-proposed { background: #e7f1ff; }
 .badge-confirmed { background: #d4edda; }
 .badge-rejected, .badge-cancelled { background: #f8d7da; }
 

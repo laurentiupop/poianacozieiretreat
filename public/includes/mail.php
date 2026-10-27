@@ -63,6 +63,11 @@ function pcr_default_email_template(string $key, string $lang): array
                     . "Oaspeți: {{guests}}\n"
                     . "Activități:\n{{activities}}\n"
                     . "Mesaj:\n{{message}}\n\n"
+                    . "Răspunde din admin (autentificare automată):\n"
+                    . "• Acceptă: {{link_accept}}\n"
+                    . "• Respinge: {{link_reject}}\n"
+                    . "• Propune altă dată/preț: {{link_propose}}\n"
+                    . "• Panou decizie: {{link_decide}}\n\n"
                     . "— {{site_name}}\n",
             ];
         }
@@ -79,7 +84,95 @@ function pcr_default_email_template(string $key, string $lang): array
                 . "Guests: {{guests}}\n"
                 . "Activities:\n{{activities}}\n"
                 . "Message:\n{{message}}\n\n"
+                . "Respond in admin (auto sign-in):\n"
+                . "• Accept: {{link_accept}}\n"
+                . "• Reject: {{link_reject}}\n"
+                . "• Propose other date/price: {{link_propose}}\n"
+                . "• Decision panel: {{link_decide}}\n\n"
                 . "— {{site_name}}\n",
+        ];
+    }
+
+    if ($key === 'reservation_guest_accepted') {
+        if ($lang === 'ro') {
+            return [
+                'subject' => 'Rezervare confirmată #{{reservation_id}} — {{site_name}}',
+                'body' => "Bună {{guest_name}},\n\n"
+                    . "Cererea ta de rezervare (#{{reservation_id}}) a fost ACCEPTATĂ.\n\n"
+                    . "Cazare: {{stay}}\n"
+                    . "Check-in: {{check_in}}\n"
+                    . "Check-out: {{check_out}}\n"
+                    . "Oaspeți: {{guests}}\n"
+                    . "Activități:\n{{activities}}\n\n"
+                    . "Te așteptăm cu drag!\n{{site_name}}\n",
+            ];
+        }
+        return [
+            'subject' => 'Booking confirmed #{{reservation_id}} — {{site_name}}',
+            'body' => "Hello {{guest_name}},\n\n"
+                . "Your booking request (#{{reservation_id}}) was ACCEPTED.\n\n"
+                . "Stay: {{stay}}\n"
+                . "Check-in: {{check_in}}\n"
+                . "Check-out: {{check_out}}\n"
+                . "Guests: {{guests}}\n"
+                . "Activities:\n{{activities}}\n\n"
+                . "We look forward to welcoming you!\n{{site_name}}\n",
+        ];
+    }
+
+    if ($key === 'reservation_guest_rejected') {
+        if ($lang === 'ro') {
+            return [
+                'subject' => 'Cerere rezervare #{{reservation_id}} — răspuns — {{site_name}}',
+                'body' => "Bună {{guest_name}},\n\n"
+                    . "Din păcate nu putem confirma cererea #{{reservation_id}} pentru perioada solicitată.\n\n"
+                    . "Cazare: {{stay}}\n"
+                    . "Check-in cerut: {{check_in}}\n"
+                    . "Check-out cerut: {{check_out}}\n\n"
+                    . "Ne poți scrie pentru alternative — cu drag te ajutăm.\n\n"
+                    . "{{site_name}}\n",
+            ];
+        }
+        return [
+            'subject' => 'Booking request #{{reservation_id}} — update — {{site_name}}',
+            'body' => "Hello {{guest_name}},\n\n"
+                . "Unfortunately we cannot confirm request #{{reservation_id}} for the dates requested.\n\n"
+                . "Stay: {{stay}}\n"
+                . "Requested check-in: {{check_in}}\n"
+                . "Requested check-out: {{check_out}}\n\n"
+                . "Please reply if you’d like alternative options — we’re happy to help.\n\n"
+                . "{{site_name}}\n",
+        ];
+    }
+
+    if ($key === 'reservation_guest_proposed') {
+        if ($lang === 'ro') {
+            return [
+                'subject' => 'Propunere alternativă pentru rezervarea #{{reservation_id}} — {{site_name}}',
+                'body' => "Bună {{guest_name}},\n\n"
+                    . "Pentru cererea #{{reservation_id}} îți propunem o variantă alternativă:\n\n"
+                    . "Cazare: {{stay}}\n"
+                    . "Perioada cerută: {{check_in}} → {{check_out}}\n"
+                    . "Propunere check-in: {{proposed_check_in}}\n"
+                    . "Propunere check-out: {{proposed_check_out}}\n"
+                    . "Preț propus: {{proposed_price}} {{proposed_currency}}\n"
+                    . "Detalii:\n{{proposed_note}}\n\n"
+                    . "Răspunde la acest email ca să confirmăm împreună.\n\n"
+                    . "Cu drag,\n{{site_name}}\n",
+            ];
+        }
+        return [
+            'subject' => 'Alternative proposal for booking #{{reservation_id}} — {{site_name}}',
+            'body' => "Hello {{guest_name}},\n\n"
+                . "For request #{{reservation_id}} we would like to propose an alternative:\n\n"
+                . "Stay: {{stay}}\n"
+                . "Requested dates: {{check_in}} → {{check_out}}\n"
+                . "Proposed check-in: {{proposed_check_in}}\n"
+                . "Proposed check-out: {{proposed_check_out}}\n"
+                . "Proposed price: {{proposed_price}} {{proposed_currency}}\n"
+                . "Details:\n{{proposed_note}}\n\n"
+                . "Please reply to this email so we can confirm together.\n\n"
+                . "Warm regards,\n{{site_name}}\n",
         ];
     }
 
