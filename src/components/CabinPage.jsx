@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useInView } from '../hooks/useInView.js'
 import { galleryForSlug } from '../data/casaDinPiatra.js'
 
@@ -230,57 +231,60 @@ export default function CabinPage({
         </div>
       </section>
 
-      {lightbox != null && flatPhotos[lightbox] && (
-        <div
-          className="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t.cabinOpenPhoto}
-          onClick={() => setLightbox(null)}
-        >
-          <button
-            type="button"
-            className="lightbox__close"
-            aria-label={t.menuClose}
+      {lightbox != null &&
+        flatPhotos[lightbox] &&
+        createPortal(
+          <div
+            className="lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.cabinOpenPhoto}
             onClick={() => setLightbox(null)}
           >
-            ×
-          </button>
-          <button
-            type="button"
-            className="lightbox__nav lightbox__nav--prev"
-            aria-label="Previous"
-            onClick={(e) => {
-              e.stopPropagation()
-              setLightbox((i) => (i - 1 + flatPhotos.length) % flatPhotos.length)
-            }}
-          >
-            ‹
-          </button>
-          <figure className="lightbox__figure" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={flatPhotos[lightbox].src}
-              alt={t[flatPhotos[lightbox].altKey] || ''}
-            />
-            <figcaption>
-              {catLabels[flatPhotos[lightbox].category]}
-              {' · '}
-              {lightbox + 1}/{flatPhotos.length}
-            </figcaption>
-          </figure>
-          <button
-            type="button"
-            className="lightbox__nav lightbox__nav--next"
-            aria-label="Next"
-            onClick={(e) => {
-              e.stopPropagation()
-              setLightbox((i) => (i + 1) % flatPhotos.length)
-            }}
-          >
-            ›
-          </button>
-        </div>
-      )}
+            <button
+              type="button"
+              className="lightbox__close"
+              aria-label={t.menuClose}
+              onClick={() => setLightbox(null)}
+            >
+              ×
+            </button>
+            <button
+              type="button"
+              className="lightbox__nav lightbox__nav--prev"
+              aria-label="Previous"
+              onClick={(e) => {
+                e.stopPropagation()
+                setLightbox((i) => (i - 1 + flatPhotos.length) % flatPhotos.length)
+              }}
+            >
+              ‹
+            </button>
+            <figure className="lightbox__figure" onClick={(e) => e.stopPropagation()}>
+              <img
+                src={flatPhotos[lightbox].src}
+                alt={t[flatPhotos[lightbox].altKey] || ''}
+              />
+              <figcaption>
+                {catLabels[flatPhotos[lightbox].category]}
+                {' · '}
+                {lightbox + 1}/{flatPhotos.length}
+              </figcaption>
+            </figure>
+            <button
+              type="button"
+              className="lightbox__nav lightbox__nav--next"
+              aria-label="Next"
+              onClick={(e) => {
+                e.stopPropagation()
+                setLightbox((i) => (i + 1) % flatPhotos.length)
+              }}
+            >
+              ›
+            </button>
+          </div>,
+          document.body,
+        )}
     </article>
   )
 }
