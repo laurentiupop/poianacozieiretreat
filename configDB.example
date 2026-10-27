@@ -10,4 +10,6 @@ DB_SOCKET=
 # First admin user (install only)
 ADMIN_USER=admin
 ADMIN_PASS=change-me
+ADMIN_NAME=Administrator
+ADMIN_EMAIL=contact@poianacozieiretreat.ro
 INSTALL_TOKEN=change-me-long-secret
