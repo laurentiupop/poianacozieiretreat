@@ -2787,6 +2787,10 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
     display: none;
   }
 
+  .topbar-email {
+    display: none;
+  }
+
   /* backdrop-filter makes position:fixed children use the header as containing
      block on mobile — menu must paint as a full-screen opaque layer instead. */
   .site-header {

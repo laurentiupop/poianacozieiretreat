@@ -11,7 +11,9 @@ export default function TopBar({ lang, onLangChange, t }) {
       <p className="topbar-welcome">{t.welcomeBar}</p>
       <div className="topbar-meta">
         <a href={`tel:${CONTACT_PHONE_TEL}`}>{CONTACT_PHONE}</a>
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        <a className="topbar-email" href={`mailto:${CONTACT_EMAIL}`}>
+          {CONTACT_EMAIL}
+        </a>
         <label className="topbar-lang">
           <span className="visually-hidden">Language</span>
           <select
