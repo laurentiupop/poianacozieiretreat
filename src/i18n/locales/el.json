@@ -395,5 +395,9 @@
   "bookEstimateTotal": "Εκτιμώμενο σύνολο (διαμονή + δραστηριότητες)",
   "whatsappLabel": "Συνομιλία στο WhatsApp",
   "whatsappShort": "WhatsApp",
-  "whatsappPrefill": "Γεια σας! Θα ήθελα πληροφορίες για διαμονή στο Poiana Coziei Retreat."
+  "whatsappPrefill": "Γεια σας! Θα ήθελα πληροφορίες για διαμονή στο Poiana Coziei Retreat.",
+  "footerSocial": "Κοινωνικά",
+  "socialFacebook": "Facebook",
+  "socialInstagram": "Instagram",
+  "socialTiktok": "TikTok"
 }

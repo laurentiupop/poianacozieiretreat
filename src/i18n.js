@@ -15,6 +15,11 @@ export const CONTACT_PHONE_TEL = '+40737017806'
 /** WhatsApp number in international format, digits only (no +). */
 export const CONTACT_WHATSAPP = '40737017806'
 
+/** Public social profiles — update if handles change. */
+export const SOCIAL_FACEBOOK = 'https://www.facebook.com/poianacozieiretreat'
+export const SOCIAL_INSTAGRAM = 'https://www.instagram.com/poianacozieiretreat'
+export const SOCIAL_TIKTOK = 'https://www.tiktok.com/@poianacozieiretreat'
+
 /** Supported UI languages (code → label in native script where helpful). */
 export const LANGUAGES = [
   { code: 'ro', label: 'RO', name: 'Română', locale: 'ro-RO' },

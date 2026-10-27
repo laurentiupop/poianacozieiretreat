@@ -395,5 +395,9 @@
   "bookEstimateTotal": "Общо оценка (настаняване + дейности)",
   "whatsappLabel": "Чат във WhatsApp",
   "whatsappShort": "WhatsApp",
-  "whatsappPrefill": "Здравейте! Искам информация за настаняване в Poiana Coziei Retreat."
+  "whatsappPrefill": "Здравейте! Искам информация за настаняване в Poiana Coziei Retreat.",
+  "footerSocial": "Социални",
+  "socialFacebook": "Facebook",
+  "socialInstagram": "Instagram",
+  "socialTiktok": "TikTok"
 }

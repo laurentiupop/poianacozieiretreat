@@ -1,0 +1,2 @@
+Facebook & Instagram glyphs extracted from konsav/social-icons (MIT, Konstantin Savchenko, 2016).
+TikTok icon drawn to match the same circular frame style (not in original pack).

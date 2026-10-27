@@ -395,5 +395,9 @@
   "bookEstimateTotal": "Becsült összesen (szállás + programok)",
   "whatsappLabel": "Chat WhatsApp-on",
   "whatsappShort": "WhatsApp",
-  "whatsappPrefill": "Szia! Érdeklődnék a Poiana Coziei Retreat szállásáról."
+  "whatsappPrefill": "Szia! Érdeklődnék a Poiana Coziei Retreat szállásáról.",
+  "footerSocial": "Közösségi",
+  "socialFacebook": "Facebook",
+  "socialInstagram": "Instagram",
+  "socialTiktok": "TikTok"
 }

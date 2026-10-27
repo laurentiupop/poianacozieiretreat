@@ -2641,6 +2641,52 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   font-weight: 300;
 }
 
+.footer-social {
+  margin-top: 1.35rem;
+}
+
+.footer-social h3 {
+  margin-bottom: 0.75rem;
+}
+
+.footer-social__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.footer-social__list a {
+  display: grid;
+  place-items: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 999px;
+  color: rgba(247, 244, 239, 0.88);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition:
+    color 0.25s var(--ease),
+    background 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+
+.footer-social__list a:hover,
+.footer-social__list a:focus-visible {
+  color: #fff;
+  background: rgba(196, 165, 116, 0.28);
+  border-color: rgba(196, 165, 116, 0.55);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.footer-social__list svg {
+  width: 1.45rem;
+  height: 1.45rem;
+  display: block;
+}
+
 .site-footer h3 {
   margin: 0 0 1rem;
   font-family: var(--font-body);

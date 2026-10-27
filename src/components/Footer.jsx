@@ -1,5 +1,6 @@
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../i18n.js'
 import Logo from './Logo.jsx'
+import SocialIcons from './SocialIcons.jsx'
 import { SeasonalFooterDecor } from './SeasonalDecor.jsx'
 
 export default function Footer({ t, theme = null }) {
@@ -13,6 +14,7 @@ export default function Footer({ t, theme = null }) {
             <span>{t.brandShort}</span>
           </div>
           <p>{t.footerAbout}</p>
+          <SocialIcons t={t} />
         </div>
 
         <div>

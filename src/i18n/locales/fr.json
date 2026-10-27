@@ -395,5 +395,9 @@
   "bookEstimateTotal": "Total estimé (hébergement + activités)",
   "whatsappLabel": "Discuter sur WhatsApp",
   "whatsappShort": "WhatsApp",
-  "whatsappPrefill": "Bonjour ! Je souhaite des infos pour un séjour à Poiana Coziei Retreat."
+  "whatsappPrefill": "Bonjour ! Je souhaite des infos pour un séjour à Poiana Coziei Retreat.",
+  "footerSocial": "Réseaux",
+  "socialFacebook": "Facebook",
+  "socialInstagram": "Instagram",
+  "socialTiktok": "TikTok"
 }
