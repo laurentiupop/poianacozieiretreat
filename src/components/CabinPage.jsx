@@ -12,12 +12,35 @@ function withBaseUrl(src) {
   return src
 }
 
+function stemName(filename) {
+  return String(filename || '')
+    .split('/')
+    .pop()
+    .replace(/\.[^.]+$/, '')
+}
+
+function isPlaceholderAlt(alt, filename) {
+  if (!alt) return true
+  const stem = stemName(filename)
+  const base = String(filename || '').split('/').pop()
+  return alt === stem || alt === base || alt === filename
+}
+
 function mapRemotePhotos(photos) {
   return (photos || []).map((photo) => ({
     src: withBaseUrl(photo.src),
     altKey: null,
-    altText: photo.alt || '',
+    // Ignore DB placeholders that are just the filename
+    altText: isPlaceholderAlt(photo.alt, photo.filename || photo.src)
+      ? ''
+      : photo.alt || '',
   }))
+}
+
+function photoLabel(photo, t) {
+  if (photo.altKey && t[photo.altKey]) return t[photo.altKey]
+  if (photo.altText) return photo.altText
+  return t.cabinOpenPhoto
 }
 
 function mergeGallery(base, remote) {
@@ -45,7 +68,9 @@ function mergeGallery(base, remote) {
       return {
         ...photo,
         src: remotePhoto.src || photo.src,
-        altText: remotePhoto.altText || photo.altText,
+        // Keep curated i18n altKey; only adopt real custom DB captions
+        altText: remotePhoto.altText || photo.altText || null,
+        altKey: photo.altKey,
       }
     }),
   }))
@@ -164,9 +189,11 @@ export default function CabinPage({
       }
     }
     document.body.style.overflow = 'hidden'
+    document.body.classList.add('lightbox-open')
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = ''
+      document.body.classList.remove('lightbox-open')
       window.removeEventListener('keydown', onKey)
     }
   }, [lightbox, flatPhotos.length])
@@ -320,15 +347,12 @@ export default function CabinPage({
               key={`${photoItem.src}-${index}`}
               type="button"
               className="gallery-item"
-              style={{ '--delay': `${(index % 8) * 40}ms` }}
               onClick={() => setLightbox(index)}
-              aria-label={
-                photoItem.altText || t[photoItem.altKey] || t.cabinOpenPhoto
-              }
+              aria-label={photoLabel(photoItem, t)}
             >
               <img
                 src={photoItem.src}
-                alt={photoItem.altText || t[photoItem.altKey] || ''}
+                alt={photoLabel(photoItem, t)}
                 loading="lazy"
                 decoding="async"
               />
@@ -373,7 +397,7 @@ export default function CabinPage({
             <button
               type="button"
               className="lightbox__close"
-              aria-label={t.menuClose}
+              aria-label={t.lightboxClose}
               onClick={() => setLightbox(null)}
             >
               ×
@@ -392,11 +416,7 @@ export default function CabinPage({
             <figure className="lightbox__figure" onClick={(e) => e.stopPropagation()}>
               <img
                 src={flatPhotos[lightbox].src}
-                alt={
-                  flatPhotos[lightbox].altText ||
-                  t[flatPhotos[lightbox].altKey] ||
-                  ''
-                }
+                alt={photoLabel(flatPhotos[lightbox], t)}
               />
               <figcaption>
                 {catLabels[flatPhotos[lightbox].category]}
