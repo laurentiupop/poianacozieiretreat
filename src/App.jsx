@@ -6,6 +6,8 @@ import Hero from './components/Hero.jsx'
 import About from './components/About.jsx'
 import Accommodations from './components/Accommodations.jsx'
 import Offers from './components/Offers.jsx'
+import CabinOfferTags from './components/CabinOfferTags.jsx'
+import OfferModal from './components/OfferModal.jsx'
 import AvailabilityCalendar from './components/AvailabilityCalendar.jsx'
 import BookingRequest from './components/BookingRequest.jsx'
 import Services from './components/Services.jsx'
@@ -57,6 +59,7 @@ export default function App() {
   const [bookingDates, setBookingDates] = useState({ checkIn: '', checkOut: '' })
   const [seasonTheme, setSeasonTheme] = useState(() => resolveTheme())
   const [route, setRoute] = useState(() => parseRoute())
+  const [offerModal, setOfferModal] = useState(null)
   const t = translations[lang]
 
   useEffect(() => {
@@ -160,6 +163,11 @@ export default function App() {
     goHome('booking')
   }
 
+  function openOffer(stay, offer) {
+    if (!stay || !offer) return
+    setOfferModal({ stay, offer })
+  }
+
   const cabinGallery = route.view === 'cabin' ? galleryForSlug(route.slug) : null
   const cabinStay =
     route.view === 'cabin'
@@ -192,6 +200,7 @@ export default function App() {
             lang={lang}
             onBack={() => goHome('stays')}
             onBook={bookStay}
+            onOpenOffer={openOffer}
           />
         ) : route.view === 'facility' ? (
           <FacilityPage
@@ -210,6 +219,7 @@ export default function App() {
               stays={stays}
               onBookStay={setSelectedStayId}
               onOpenStay={openCabin}
+              onOpenOffer={openOffer}
             />
             <Offers
               t={t}
@@ -217,6 +227,7 @@ export default function App() {
               stays={stays}
               onBookStay={bookStay}
               onOpenStay={openCabin}
+              onOpenOffer={openOffer}
             />
             <FacilityTeaser t={t} onOpen={openFacility} />
             <AvailabilityCalendar
@@ -241,10 +252,27 @@ export default function App() {
             />
             <Services t={t} onOpenFacility={openFacility} />
             <Contact lang={lang} t={t} />
+            <CabinOfferTags
+              t={t}
+              lang={lang}
+              stays={stays}
+              onOpenOffer={openOffer}
+            />
           </main>
         )}
         <Footer t={t} theme={seasonTheme} />
       </div>
+
+      <OfferModal
+        open={Boolean(offerModal)}
+        stay={offerModal?.stay}
+        offer={offerModal?.offer}
+        t={t}
+        lang={lang}
+        onClose={() => setOfferModal(null)}
+        onBook={bookStay}
+        onOpenStay={openCabin}
+      />
     </div>
   )
 }

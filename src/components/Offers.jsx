@@ -1,39 +1,12 @@
 import { useInView } from '../hooks/useInView.js'
 import { galleryForSlug } from '../data/cabins.js'
-import { localeForLang } from '../i18n.js'
+import { formatOfferDate, formatOfferPrice, offersForStay } from '../lib/offers.js'
 
-function formatPrice(price, currency, lang) {
-  try {
-    return new Intl.NumberFormat(localeForLang(lang), {
-      style: 'currency',
-      currency: currency || 'RON',
-      maximumFractionDigits: 0,
-    }).format(price)
-  } catch {
-    return `${price} ${currency || 'RON'}`
-  }
-}
-
-function formatDate(iso, lang) {
-  if (!iso) return null
-  try {
-    return new Intl.DateTimeFormat(localeForLang(lang), {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date(`${iso}T12:00:00`))
-  } catch {
-    return iso
-  }
-}
-
-export default function Offers({ t, lang, stays, onBookStay, onOpenStay }) {
+export default function Offers({ t, lang, stays, onBookStay, onOpenStay, onOpenOffer }) {
   const [ref, visible] = useInView({ threshold: 0.12 })
 
   const items = (stays || []).flatMap((stay) => {
-    const offers = stay.offers?.length
-      ? stay.offers
-      : (stay.prices || []).filter((p) => p.is_offer)
+    const offers = offersForStay(stay)
     return offers.map((offer) => ({
       stay,
       offer,
@@ -58,7 +31,7 @@ export default function Offers({ t, lang, stays, onBookStay, onOpenStay }) {
 
       <div className="offers-grid">
         {items.map(({ stay, offer, cover }, index) => {
-          const until = formatDate(offer.valid_to, lang)
+          const until = formatOfferDate(offer.valid_to, lang)
           return (
             <article
               key={`${stay.slug}-${offer.id}`}
@@ -66,30 +39,33 @@ export default function Offers({ t, lang, stays, onBookStay, onOpenStay }) {
               style={{ '--delay': `${index * 80}ms` }}
             >
               {cover && (
-                <a
+                <button
+                  type="button"
                   className="offer-cover"
-                  href={`#stay/${stay.slug}`}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    onOpenStay?.(stay.slug)
-                  }}
+                  onClick={() => onOpenOffer?.(stay, offer)}
                 >
                   <img src={cover} alt="" loading="lazy" decoding="async" />
                   <span className="offer-cover-badge">{t.offerBadge}</span>
-                </a>
+                </button>
               )}
               <div className="offer-card__body">
                 {!cover && <span className="stay-offer-badge">{t.offerBadge}</span>}
                 <h3>{stay.name}</h3>
-                <p className="offer-label">{offer.label}</p>
+                <button
+                  type="button"
+                  className="offer-label offer-label--btn"
+                  onClick={() => onOpenOffer?.(stay, offer)}
+                >
+                  {offer.label}
+                </button>
                 <p className="offer-price">
                   <strong>
-                    {formatPrice(offer.price_per_night, offer.currency, lang)}
+                    {formatOfferPrice(offer.price_per_night, offer.currency, lang)}
                   </strong>
                   {offer.compare_at_price != null &&
                     offer.compare_at_price > offer.price_per_night && (
                       <span className="stay-price-was">
-                        {formatPrice(offer.compare_at_price, offer.currency, lang)}
+                        {formatOfferPrice(offer.compare_at_price, offer.currency, lang)}
                       </span>
                     )}
                   <span>
@@ -107,6 +83,13 @@ export default function Offers({ t, lang, stays, onBookStay, onOpenStay }) {
                 )}
                 {offer.notes ? <p className="offer-notes">{offer.notes}</p> : null}
                 <div className="offer-actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => onOpenOffer?.(stay, offer)}
+                  >
+                    {t.offerDetails}
+                  </button>
                   <a
                     className="btn btn-ghost"
                     href={`#stay/${stay.slug}`}

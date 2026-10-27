@@ -1,6 +1,6 @@
 import { useInView } from '../hooks/useInView.js'
 import { galleryForSlug } from '../data/cabins.js'
-import { localeForLang } from '../i18n.js'
+import { formatOfferPrice, offersForStay } from '../lib/offers.js'
 
 const CONTENT = {
   'casa-din-piatra': {
@@ -26,19 +26,14 @@ const CONTENT = {
   },
 }
 
-function formatPrice(price, currency, lang) {
-  try {
-    return new Intl.NumberFormat(localeForLang(lang), {
-      style: 'currency',
-      currency: currency || 'RON',
-      maximumFractionDigits: 0,
-    }).format(price)
-  } catch {
-    return `${price} ${currency || 'RON'}`
-  }
-}
-
-export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay }) {
+export default function Accommodations({
+  t,
+  lang,
+  stays,
+  onBookStay,
+  onOpenStay,
+  onOpenOffer,
+}) {
   const [ref, visible] = useInView({ threshold: 0.12 })
 
   const cards = (stays?.length
@@ -48,11 +43,13 @@ export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay 
         slug,
         name: t[CONTENT[slug].title],
         prices: [],
+        offers: [],
       }))
   ).map((stay) => {
     const meta = CONTENT[stay.slug] || CONTENT['casa-din-piatra']
     const gallery = galleryForSlug(stay.slug)
-    return { ...stay, meta, cover: gallery?.cover || null }
+    const offers = offersForStay(stay)
+    return { ...stay, meta, cover: gallery?.cover || null, offers }
   })
 
   return (
@@ -73,6 +70,7 @@ export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay 
         {cards.map((stay, index) => {
           const topPrice = stay.prices?.[0]
           const hasGallery = Boolean(stay.cover)
+          const offers = stay.offers || []
           return (
             <article
               key={stay.id || stay.slug}
@@ -89,7 +87,7 @@ export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay 
                   }}
                 >
                   <img src={stay.cover} alt="" loading="lazy" decoding="async" />
-                  {stay.has_offer && (
+                  {offers.length > 0 && (
                     <span className="stay-cover-offer">{t.offerBadge}</span>
                   )}
                 </a>
@@ -98,7 +96,7 @@ export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay 
                 <p className="stay-index">0{stay.meta.key}</p>
                 <h3>
                   {stay.name || t[stay.meta.title]}
-                  {stay.has_offer && !hasGallery && (
+                  {offers.length > 0 && !hasGallery && (
                     <span className="stay-offer-badge stay-offer-badge--inline">
                       {t.offerBadge}
                     </span>
@@ -107,14 +105,20 @@ export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay 
                 <p className="stay-lead">{t[stay.meta.lead]}</p>
                 {topPrice ? (
                   <p className={`stay-price${topPrice.is_offer ? ' stay-price--offer' : ''}`}>
-                    {topPrice.is_offer && <span className="stay-offer-badge">{t.offerBadge}</span>}
+                    {topPrice.is_offer && (
+                      <span className="stay-offer-badge">{t.offerBadge}</span>
+                    )}
                     <strong>
-                      {formatPrice(topPrice.price_per_night, topPrice.currency, lang)}
+                      {formatOfferPrice(topPrice.price_per_night, topPrice.currency, lang)}
                     </strong>
                     {topPrice.compare_at_price != null &&
                       topPrice.compare_at_price > topPrice.price_per_night && (
                         <span className="stay-price-was">
-                          {formatPrice(topPrice.compare_at_price, topPrice.currency, lang)}
+                          {formatOfferPrice(
+                            topPrice.compare_at_price,
+                            topPrice.currency,
+                            lang,
+                          )}
                         </span>
                       )}
                     <span>
@@ -128,22 +132,26 @@ export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay 
                 ) : (
                   <p className="stay-price stay-price--muted">{t.priceOnRequest}</p>
                 )}
-                {stay.has_offer && stay.offers?.length > 0 && !topPrice?.is_offer && (
-                  <p className="stay-price stay-price--offer">
-                    <span className="stay-offer-badge">{t.offerBadge}</span>
-                    <strong>
-                      {formatPrice(
-                        stay.offers[0].price_per_night,
-                        stay.offers[0].currency,
-                        lang,
-                      )}
-                    </strong>
-                    <span>
-                      {' '}
-                      / {t.priceNight}
-                    </span>
-                  </p>
+
+                {offers.length > 0 && (
+                  <div className="stay-offer-chips" aria-label={t.offersTitle}>
+                    {offers.map((offer) => (
+                      <button
+                        key={offer.id}
+                        type="button"
+                        className="offer-chip"
+                        onClick={() => onOpenOffer?.(stay, offer)}
+                      >
+                        <span className="offer-chip__badge">{t.offerBadge}</span>
+                        <span className="offer-chip__label">{offer.label}</span>
+                        <span className="offer-chip__price">
+                          {formatOfferPrice(offer.price_per_night, offer.currency, lang)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 )}
+
                 <p className="stay-body">{t[stay.meta.body]}</p>
                 <ul className="stay-features">
                   {t[stay.meta.features].map((item) => (
@@ -154,7 +162,21 @@ export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay 
                   <ul className="stay-price-list">
                     {stay.prices.map((p) => (
                       <li key={p.id}>
-                        {p.label}: {formatPrice(p.price_per_night, p.currency, lang)}
+                        {p.is_offer ? (
+                          <button
+                            type="button"
+                            className="stay-price-list__offer"
+                            onClick={() => onOpenOffer?.(stay, p)}
+                          >
+                            {p.label}:{' '}
+                            {formatOfferPrice(p.price_per_night, p.currency, lang)}
+                          </button>
+                        ) : (
+                          <>
+                            {p.label}:{' '}
+                            {formatOfferPrice(p.price_per_night, p.currency, lang)}
+                          </>
+                        )}
                       </li>
                     ))}
                   </ul>

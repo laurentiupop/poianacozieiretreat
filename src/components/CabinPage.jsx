@@ -2,19 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useInView } from '../hooks/useInView.js'
 import { galleryForSlug } from '../data/cabins.js'
-import { localeForLang } from '../i18n.js'
-
-function formatPrice(price, currency, lang) {
-  try {
-    return new Intl.NumberFormat(localeForLang(lang), {
-      style: 'currency',
-      currency: currency || 'RON',
-      maximumFractionDigits: 0,
-    }).format(price)
-  } catch {
-    return `${price} ${currency || 'RON'}`
-  }
-}
+import { formatOfferPrice, offersForStay } from '../lib/offers.js'
 
 function withBaseUrl(src) {
   if (!src || typeof src !== 'string') return src
@@ -96,6 +84,7 @@ export default function CabinPage({
   lang,
   onBack,
   onBook,
+  onOpenOffer,
 }) {
   const [gallery, setGallery] = useState(() => galleryForSlug(slug))
   const categories = gallery?.categories || []
@@ -198,6 +187,7 @@ export default function CabinPage({
   const body = t[copy.body]
   const features = t[copy.features]
   const topPrice = stay?.prices?.[0]
+  const cabinOffers = offersForStay(stay)
 
   return (
     <article className="cabin-page">
@@ -247,12 +237,16 @@ export default function CabinPage({
                   <span className="stay-offer-badge">{t.offerBadge}</span>
                 )}
                 <strong>
-                  {formatPrice(topPrice.price_per_night, topPrice.currency, lang)}
+                  {formatOfferPrice(topPrice.price_per_night, topPrice.currency, lang)}
                 </strong>
                 {topPrice.compare_at_price != null &&
                   topPrice.compare_at_price > topPrice.price_per_night && (
                     <span className="stay-price-was">
-                      {formatPrice(topPrice.compare_at_price, topPrice.currency, lang)}
+                      {formatOfferPrice(
+                        topPrice.compare_at_price,
+                        topPrice.currency,
+                        lang,
+                      )}
                     </span>
                   )}
                 <span>
@@ -266,11 +260,23 @@ export default function CabinPage({
             ) : (
               <p className="cabin-price cabin-price--muted">{t.priceOnRequest}</p>
             )}
-            {stay?.has_offer && (
-              <p className="cabin-offer-hint">
-                <span className="stay-offer-badge">{t.offerBadge}</span>
-                {t.offersLead}
-              </p>
+            {cabinOffers.length > 0 && (
+              <div className="stay-offer-chips cabin-offer-chips" aria-label={t.offersTitle}>
+                {cabinOffers.map((offer) => (
+                  <button
+                    key={offer.id}
+                    type="button"
+                    className="offer-chip"
+                    onClick={() => onOpenOffer?.(stay, offer)}
+                  >
+                    <span className="offer-chip__badge">{t.offerBadge}</span>
+                    <span className="offer-chip__label">{offer.label}</span>
+                    <span className="offer-chip__price">
+                      {formatOfferPrice(offer.price_per_night, offer.currency, lang)}
+                    </span>
+                  </button>
+                ))}
+              </div>
             )}
           </div>
           <ul className="cabin-features">
