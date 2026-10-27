@@ -24,6 +24,10 @@ $recent = $db->query(
 pcr_admin_header('Dashboard', 'dashboard');
 pcr_flash_render();
 ?>
+<p class="hint" style="margin:-0.25rem 0 1.1rem">
+  Ghid de folosire (client + admin):
+  <a href="<?= pcr_h(pcr_admin_url('docs.php')) ?>"><strong>Documentație →</strong></a>
+</p>
 <div class="cards">
   <div class="card"><strong><?= $pending ?></strong><span>Cereri în așteptare</span></div>
   <div class="card"><strong><?= $confirmed ?></strong><span>Confirmate</span></div>

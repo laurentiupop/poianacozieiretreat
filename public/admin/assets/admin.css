@@ -154,3 +154,46 @@ textarea { min-height: 5rem; resize: vertical; }
 .cal-day.is-booked { background: #cce5ff; }
 .cal-day.is-hold { background: #fff3cd; }
 .cal-day strong { display: block; }
+
+/* —— Documentație —— */
+.docs-intro { margin: 0 0 1.25rem; max-width: 52rem; line-height: 1.55; }
+.docs-toc ol { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.35rem; }
+.docs-toc a { font-weight: 600; }
+.docs h3 {
+  margin: 1.35rem 0 0.55rem;
+  font-size: 0.98rem;
+  color: var(--forest);
+}
+.docs .panel > h2 { scroll-margin-top: 1rem; }
+.docs-steps {
+  margin: 0.35rem 0 0.75rem;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.45rem;
+  line-height: 1.5;
+}
+.docs-steps ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.docs-steps--flow li { padding: 0.35rem 0; }
+.docs-tips {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.65rem;
+  line-height: 1.5;
+}
+.docs code {
+  font-size: 0.86em;
+  background: rgba(26, 51, 38, 0.06);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+}
+.docs .table-wrap { margin: 0.5rem 0 1rem; }
+.docs table td:first-child { white-space: nowrap; font-weight: 600; color: var(--forest); }
+@media (max-width: 720px) {
+  .docs table td:first-child { white-space: normal; }
+}
