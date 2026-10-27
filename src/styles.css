@@ -1562,6 +1562,9 @@ textarea {
 }
 
 .stay-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   padding: 1.75rem 1.45rem 1.6rem;
   background: var(--ivory);
   border: 1px solid var(--line);
@@ -1667,7 +1670,8 @@ textarea {
 }
 
 .stay-actions {
-  margin-top: 1.25rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
@@ -1723,6 +1727,9 @@ textarea {
 }
 
 .stay-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
   padding: 1.45rem 1.45rem 1.5rem;
 }
 
