@@ -1,2 +1,13 @@
 DirectoryIndex index.php app.html index.html
 Options -Indexes
+
+RewriteEngine On
+RewriteBase /
+
+# Existing files and directories (assets, media, api, admin, robots, sitemap)
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# SPA deep links for cabins & facilities
+RewriteRule ^(stay|facility)(/.*)?$ index.php [L,QSA]

@@ -4,6 +4,7 @@ import {
   GASTRONOMIE_SLUG,
   ZONA_RELAXARE_SLUG,
 } from '../data/facilities.js'
+import { pathHref } from '../seo.js'
 
 const items = [
   { title: 'service1Title', body: 'service1Body', icon: 'leaf' },
@@ -126,7 +127,7 @@ export default function Services({ t, onOpenFacility }) {
           const Tag = isLink ? 'a' : 'article'
           const linkProps = isLink
             ? {
-                href: `#facility/${item.facilitySlug}`,
+                href: pathHref(`/facility/${item.facilitySlug}`),
                 onClick: (e) => {
                   e.preventDefault()
                   onOpenFacility?.(item.facilitySlug)

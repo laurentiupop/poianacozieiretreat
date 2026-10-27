@@ -1,5 +1,6 @@
 import { useInView } from '../hooks/useInView.js'
 import { allFacilities } from '../data/facilities.js'
+import { pathHref } from '../seo.js'
 
 export default function FacilityTeaser({ t, onOpen }) {
   const [ref, visible] = useInView({ threshold: 0.1 })
@@ -29,13 +30,13 @@ export default function FacilityTeaser({ t, onOpen }) {
           >
             <a
               className="facility-teaser__media"
-              href={`#facility/${facility.slug}`}
+              href={pathHref(`/facility/${facility.slug}`)}
               onClick={(e) => {
                 e.preventDefault()
                 onOpen?.(facility.slug)
               }}
             >
-              <img src={facility.cover} alt="" loading="lazy" decoding="async" />
+              <img src={facility.cover} alt={t[facility.copy.title]} loading="lazy" decoding="async" />
             </a>
             <div className="facility-teaser__copy">
               <p className="eyebrow">{t[facility.copy.aboutEyebrow]}</p>
@@ -49,7 +50,7 @@ export default function FacilityTeaser({ t, onOpen }) {
               </ul>
               <a
                 className="btn btn-primary"
-                href={`#facility/${facility.slug}`}
+                href={pathHref(`/facility/${facility.slug}`)}
                 onClick={(e) => {
                   e.preventDefault()
                   onOpen?.(facility.slug)

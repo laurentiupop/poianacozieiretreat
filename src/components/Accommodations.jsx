@@ -1,6 +1,7 @@
 import { useInView } from '../hooks/useInView.js'
 import { galleryForSlug } from '../data/cabins.js'
 import { formatOfferPrice, offersForStay } from '../lib/offers.js'
+import { pathHref } from '../seo.js'
 
 const CONTENT = {
   'casa-din-piatra': {
@@ -80,13 +81,13 @@ export default function Accommodations({
               {hasGallery && (
                 <a
                   className="stay-cover"
-                  href={`#stay/${stay.slug}`}
+                  href={pathHref(`/stay/${stay.slug}`)}
                   onClick={(e) => {
                     e.preventDefault()
                     onOpenStay?.(stay.slug)
                   }}
                 >
-                  <img src={stay.cover} alt="" loading="lazy" decoding="async" />
+                  <img src={stay.cover} alt={stay.name || t[stay.meta.title]} loading="lazy" decoding="async" />
                   {offers.length > 0 && (
                     <span className="stay-cover-offer">{t.offerBadge}</span>
                   )}
@@ -185,7 +186,7 @@ export default function Accommodations({
                   {hasGallery && (
                     <a
                       className="btn btn-ghost stay-book"
-                      href={`#stay/${stay.slug}`}
+                      href={pathHref(`/stay/${stay.slug}`)}
                       onClick={(e) => {
                         e.preventDefault()
                         onOpenStay?.(stay.slug)

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /test/
+Disallow: /includes/
+
+Sitemap: https://poianacozieiretreat.ro/sitemap.xml

@@ -12,7 +12,6 @@ if (isset($_GET['test']) && (string) $_GET['test'] === 'true') {
 
 $app = __DIR__ . '/app.html';
 if (!is_file($app)) {
-    // Fallback if prepare step was skipped
     $app = __DIR__ . '/index.html';
 }
 
@@ -23,5 +22,5 @@ if (!is_file($app)) {
     exit;
 }
 
-header('Content-Type: text/html; charset=UTF-8');
-readfile($app);
+require_once __DIR__ . '/includes/seo.php';
+pcr_seo_render_app($app, 'ro');

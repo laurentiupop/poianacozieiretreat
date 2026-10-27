@@ -28,6 +28,6 @@ if (!is_file($app)) {
     exit;
 }
 
-header('Content-Type: text/html; charset=UTF-8');
+require_once __DIR__ . '/includes/seo.php';
 header('Cache-Control: no-store');
-readfile($app);
+pcr_seo_render_app($app, 'ro');

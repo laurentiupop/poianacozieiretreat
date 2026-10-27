@@ -4,3 +4,12 @@ Options -Indexes
 <Files "app.html">
   Require all denied
 </Files>
+
+RewriteEngine On
+RewriteBase /test/
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^(stay|facility)(/.*)?$ index.php [L,QSA]

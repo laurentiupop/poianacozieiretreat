@@ -26,6 +26,7 @@ import {
   persistLang,
   translations,
 } from './i18n.js'
+import { appBasePath, applySeo, pathHref } from './seo.js'
 
 const fallbackStays = (t) => [
   { id: 1, slug: 'casa-din-piatra', name: t.stay1Title, prices: [] },
@@ -33,21 +34,54 @@ const fallbackStays = (t) => [
   { id: 3, slug: 'casuta-de-hobbit', name: t.stay3Title, prices: [] },
 ]
 
-function parseRoute(hash = window.location.hash) {
-  const raw = (hash || '').replace(/^#/, '').replace(/^\/+/, '')
-  const stayMatch = raw.match(/^stay\/([\w-]+)/)
+function stripBasePath(pathname) {
+  const base = appBasePath()
+  let path = pathname || '/'
+  if (base && path.startsWith(base)) {
+    path = path.slice(base.length) || '/'
+  }
+  return path.replace(/\/+$/, '') || '/'
+}
+
+function parseRouteFromPath(pathname = window.location.pathname, hash = window.location.hash) {
+  const hashRaw = (hash || '').replace(/^#/, '').replace(/^\/+/, '')
+  // Legacy hash deep-links → treated as routes (then migrated to paths)
+  if (hashRaw.startsWith('stay/') || hashRaw.startsWith('facility/')) {
+    const stayMatch = hashRaw.match(/^stay\/([\w-]+)/)
+    if (stayMatch && galleryForSlug(stayMatch[1])) {
+      return { view: 'cabin', slug: stayMatch[1], section: null, legacyHash: true }
+    }
+    const facilityMatch = hashRaw.match(/^facility\/([\w-]+)/)
+    if (facilityMatch && facilityForSlug(facilityMatch[1])) {
+      return { view: 'facility', slug: facilityMatch[1], section: null, legacyHash: true }
+    }
+  }
+
+  const path = stripBasePath(pathname).replace(/^\//, '')
+  const stayMatch = path.match(/^stay\/([\w-]+)/)
   if (stayMatch && galleryForSlug(stayMatch[1])) {
     return { view: 'cabin', slug: stayMatch[1], section: null }
   }
-  const facilityMatch = raw.match(/^facility\/([\w-]+)/)
+  const facilityMatch = path.match(/^facility\/([\w-]+)/)
   if (facilityMatch && facilityForSlug(facilityMatch[1])) {
     return { view: 'facility', slug: facilityMatch[1], section: null }
   }
-  const section =
-    raw && !raw.startsWith('stay/') && !raw.startsWith('facility/')
-      ? raw.split(/[/?]/)[0]
-      : null
-  return { view: 'home', slug: null, section: section || null }
+
+  const sectionHash = hashRaw && !hashRaw.startsWith('stay/') && !hashRaw.startsWith('facility/')
+    ? hashRaw.split(/[/?]/)[0]
+    : null
+  return { view: 'home', slug: null, section: sectionHash || null }
+}
+
+function navigatePath(path, { replace = false } = {}) {
+  const href = pathHref(path)
+  const search = window.location.search || ''
+  const next = `${href}${search}`
+  if (replace) {
+    window.history.replaceState(null, '', next)
+  } else {
+    window.history.pushState(null, '', next)
+  }
 }
 
 export default function App() {
@@ -59,7 +93,7 @@ export default function App() {
   const [bookingDates, setBookingDates] = useState({ checkIn: '', checkOut: '' })
   const [seasonTheme, setSeasonTheme] = useState(() => resolveTheme())
   const [holiday, setHoliday] = useState(() => resolveHoliday())
-  const [route, setRoute] = useState(() => parseRoute())
+  const [route, setRoute] = useState(() => parseRouteFromPath())
   const [offerModal, setOfferModal] = useState(null)
   const t = translations[lang]
 
@@ -75,17 +109,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang
-    const cabinGallery = route.view === 'cabin' ? galleryForSlug(route.slug) : null
-    const facilityGallery =
-      route.view === 'facility' ? facilityForSlug(route.slug) : null
-    const pageTitle = cabinGallery
-      ? t[cabinGallery.copy.title]
-      : facilityGallery
-        ? t[facilityGallery.copy.title]
-        : null
-    document.title = pageTitle ? `${pageTitle} · ${t.brand}` : t.brand
-    const meta = document.querySelector('meta[name="description"]')
-    if (meta) meta.setAttribute('content', t.metaDescription)
+    applySeo(route, lang === 'en' ? 'en' : 'ro')
     persistLang(lang)
   }, [lang, t, route])
 
@@ -95,9 +119,25 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const onHash = () => setRoute(parseRoute())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    // Migrate legacy #stay/… and #facility/… to crawlable paths
+    if (!route.legacyHash) return
+    if (route.view === 'cabin') {
+      navigatePath(`/stay/${route.slug}`, { replace: true })
+      setRoute(parseRouteFromPath())
+    } else if (route.view === 'facility') {
+      navigatePath(`/facility/${route.slug}`, { replace: true })
+      setRoute(parseRouteFromPath())
+    }
+  }, [route])
+
+  useEffect(() => {
+    const onNav = () => setRoute(parseRouteFromPath())
+    window.addEventListener('popstate', onNav)
+    window.addEventListener('hashchange', onNav)
+    return () => {
+      window.removeEventListener('popstate', onNav)
+      window.removeEventListener('hashchange', onNav)
+    }
   }, [])
 
   useEffect(() => {
@@ -141,25 +181,42 @@ export default function App() {
   }
 
   function goHome(section) {
-    const hash = section ? `#${section}` : '#top'
-    if (window.location.hash === hash) {
-      setRoute(parseRoute(hash))
-      if (section) {
-        document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' })
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      }
-    } else {
-      window.location.hash = hash
+    const base = pathHref('/')
+    const search = window.location.search || ''
+    const hash = section ? `#${section}` : ''
+    const next = `${base}${search}${hash}`
+    const onHome =
+      stripBasePath(window.location.pathname) === '/' ||
+      stripBasePath(window.location.pathname) === ''
+    if (onHome && section) {
+      window.history.replaceState(null, '', next)
+      setRoute(parseRouteFromPath())
+      document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' })
+      return
+    }
+    if (onHome && !section) {
+      window.history.replaceState(null, '', `${base}${search}`)
+      setRoute({ view: 'home', slug: null, section: null })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    window.history.pushState(null, '', next)
+    setRoute(parseRouteFromPath())
+    if (!section) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }
 
   function openCabin(slug) {
-    window.location.hash = `stay/${slug}`
+    navigatePath(`/stay/${slug}`)
+    setRoute({ view: 'cabin', slug, section: null })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function openFacility(slug) {
-    window.location.hash = `facility/${slug}`
+    navigatePath(`/facility/${slug}`)
+    setRoute({ view: 'facility', slug, section: null })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function bookStay(stayId) {
@@ -271,8 +328,12 @@ export default function App() {
             return
           }
           window.scrollTo({ top: 0, behavior: 'smooth' })
-          if (window.location.hash && window.location.hash !== '#top') {
-            window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#top`)
+          if (window.location.hash) {
+            window.history.replaceState(
+              null,
+              '',
+              `${window.location.pathname}${window.location.search}`,
+            )
           }
         }}
       />
