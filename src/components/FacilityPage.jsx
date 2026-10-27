@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useInView } from '../hooks/useInView.js'
+import { useLightboxSwipe } from '../hooks/useLightboxSwipe.js'
 import { facilityForSlug } from '../data/facilities.js'
 
 export default function FacilityPage({ slug, t, onBack, onBook }) {
@@ -47,25 +48,42 @@ export default function FacilityPage({ slug, t, onBack, onBook }) {
     setLightbox(null)
   }, [activeCat])
 
+  const goNextPhoto = useCallback(() => {
+    setLightbox((i) =>
+      i == null || !flatPhotos.length ? i : (i + 1) % flatPhotos.length,
+    )
+  }, [flatPhotos.length])
+
+  const goPrevPhoto = useCallback(() => {
+    setLightbox((i) =>
+      i == null || !flatPhotos.length
+        ? i
+        : (i - 1 + flatPhotos.length) % flatPhotos.length,
+    )
+  }, [flatPhotos.length])
+
+  const swipeHandlers = useLightboxSwipe({
+    enabled: lightbox != null && flatPhotos.length > 1,
+    onNext: goNextPhoto,
+    onPrev: goPrevPhoto,
+  })
+
   useEffect(() => {
     if (lightbox == null) return undefined
-    const total = flatPhotos.length
     const onKey = (e) => {
       if (e.key === 'Escape') setLightbox(null)
-      if (e.key === 'ArrowRight' && total) {
-        setLightbox((i) => (i == null ? i : (i + 1) % total))
-      }
-      if (e.key === 'ArrowLeft' && total) {
-        setLightbox((i) => (i == null ? i : (i - 1 + total) % total))
-      }
+      if (e.key === 'ArrowRight') goNextPhoto()
+      if (e.key === 'ArrowLeft') goPrevPhoto()
     }
     document.body.style.overflow = 'hidden'
+    document.body.classList.add('lightbox-open')
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = ''
+      document.body.classList.remove('lightbox-open')
       window.removeEventListener('keydown', onKey)
     }
-  }, [lightbox, flatPhotos.length])
+  }, [lightbox, goNextPhoto, goPrevPhoto])
 
   if (!gallery || !copy) {
     return (
@@ -217,6 +235,7 @@ export default function FacilityPage({ slug, t, onBack, onBook }) {
             aria-modal="true"
             aria-label={t.cabinOpenPhoto}
             onClick={() => setLightbox(null)}
+            {...swipeHandlers}
           >
             <button
               type="button"
@@ -232,7 +251,7 @@ export default function FacilityPage({ slug, t, onBack, onBook }) {
               aria-label="Previous"
               onClick={(e) => {
                 e.stopPropagation()
-                setLightbox((i) => (i - 1 + flatPhotos.length) % flatPhotos.length)
+                goPrevPhoto()
               }}
             >
               ‹
@@ -241,6 +260,7 @@ export default function FacilityPage({ slug, t, onBack, onBook }) {
               <img
                 src={flatPhotos[lightbox].src}
                 alt={t[flatPhotos[lightbox].altKey] || ''}
+                draggable={false}
               />
               <figcaption>
                 {catLabels[flatPhotos[lightbox].category]}
@@ -254,7 +274,7 @@ export default function FacilityPage({ slug, t, onBack, onBook }) {
               aria-label="Next"
               onClick={(e) => {
                 e.stopPropagation()
-                setLightbox((i) => (i + 1) % flatPhotos.length)
+                goNextPhoto()
               }}
             >
               ›

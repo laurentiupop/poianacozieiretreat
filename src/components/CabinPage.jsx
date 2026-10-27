@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useInView } from '../hooks/useInView.js'
+import { useLightboxSwipe } from '../hooks/useLightboxSwipe.js'
 import { galleryForSlug } from '../data/cabins.js'
 import { formatOfferPrice, offersForStay } from '../lib/offers.js'
 
@@ -176,17 +177,32 @@ export default function CabinPage({
     setLightbox(null)
   }, [activeCat])
 
+  const goNextPhoto = useCallback(() => {
+    setLightbox((i) =>
+      i == null || !flatPhotos.length ? i : (i + 1) % flatPhotos.length,
+    )
+  }, [flatPhotos.length])
+
+  const goPrevPhoto = useCallback(() => {
+    setLightbox((i) =>
+      i == null || !flatPhotos.length
+        ? i
+        : (i - 1 + flatPhotos.length) % flatPhotos.length,
+    )
+  }, [flatPhotos.length])
+
+  const swipeHandlers = useLightboxSwipe({
+    enabled: lightbox != null && flatPhotos.length > 1,
+    onNext: goNextPhoto,
+    onPrev: goPrevPhoto,
+  })
+
   useEffect(() => {
     if (lightbox == null) return undefined
-    const total = flatPhotos.length
     const onKey = (e) => {
       if (e.key === 'Escape') setLightbox(null)
-      if (e.key === 'ArrowRight' && total) {
-        setLightbox((i) => (i == null ? i : (i + 1) % total))
-      }
-      if (e.key === 'ArrowLeft' && total) {
-        setLightbox((i) => (i == null ? i : (i - 1 + total) % total))
-      }
+      if (e.key === 'ArrowRight') goNextPhoto()
+      if (e.key === 'ArrowLeft') goPrevPhoto()
     }
     document.body.style.overflow = 'hidden'
     document.body.classList.add('lightbox-open')
@@ -196,7 +212,7 @@ export default function CabinPage({
       document.body.classList.remove('lightbox-open')
       window.removeEventListener('keydown', onKey)
     }
-  }, [lightbox, flatPhotos.length])
+  }, [lightbox, goNextPhoto, goPrevPhoto])
 
   if (!gallery || !copy) {
     return (
@@ -393,6 +409,7 @@ export default function CabinPage({
             aria-modal="true"
             aria-label={t.cabinOpenPhoto}
             onClick={() => setLightbox(null)}
+            {...swipeHandlers}
           >
             <button
               type="button"
@@ -408,7 +425,7 @@ export default function CabinPage({
               aria-label="Previous"
               onClick={(e) => {
                 e.stopPropagation()
-                setLightbox((i) => (i - 1 + flatPhotos.length) % flatPhotos.length)
+                goPrevPhoto()
               }}
             >
               ‹
@@ -417,6 +434,7 @@ export default function CabinPage({
               <img
                 src={flatPhotos[lightbox].src}
                 alt={photoLabel(flatPhotos[lightbox], t)}
+                draggable={false}
               />
               <figcaption>
                 {catLabels[flatPhotos[lightbox].category]}
@@ -430,7 +448,7 @@ export default function CabinPage({
               aria-label="Next"
               onClick={(e) => {
                 e.stopPropagation()
-                setLightbox((i) => (i + 1) % flatPhotos.length)
+                goNextPhoto()
               }}
             >
               ›

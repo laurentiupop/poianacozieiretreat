@@ -3300,6 +3300,9 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   padding: max(1rem, env(safe-area-inset-top)) max(4.5rem, env(safe-area-inset-right))
     max(1rem, env(safe-area-inset-bottom)) max(4.5rem, env(safe-area-inset-left));
   animation: lightbox-in 0.28s var(--ease);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 body.lightbox-open .whatsapp-float,
@@ -3379,6 +3382,8 @@ body.lightbox-open .back-to-top {
   max-height: calc(100dvh - 4.75rem);
   object-fit: contain;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 .lightbox__figure figcaption {
