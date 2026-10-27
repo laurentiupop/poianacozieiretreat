@@ -172,7 +172,7 @@ pcr_flash_render();
     <ol class="docs-steps">
       <li>Deschid site-ul (production sau test cu <code>?test=true</code>).</li>
       <li>În header aleg limba (RO, EN, IT, HU, DE, FR, ZH, BG, EL, SR).</li>
-      <li>Meniu: Despre, Cazări, Experiențe, Disponibilitate, Rezervare, Contact.</li>
+      <li>Meniu: Acasă, Cazări, Disponibilitate, Rezervare, Servicii, Contact.</li>
       <li>Butonul verde WhatsApp (jos-dreapta) deschide chat cu numărul retreat-ului.</li>
     </ol>
 

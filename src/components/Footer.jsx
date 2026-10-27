@@ -21,9 +21,6 @@ export default function Footer({ t, theme = null }) {
           <h3>{t.footerLinks}</h3>
           <ul>
             <li>
-              <a href="#about">{t.navAbout}</a>
-            </li>
-            <li>
               <a href="#stays">{t.navStay}</a>
             </li>
             <li>

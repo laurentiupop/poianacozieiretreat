@@ -3,7 +3,6 @@ import Preloader from './components/Preloader.jsx'
 import TopBar from './components/TopBar.jsx'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
-import About from './components/About.jsx'
 import Accommodations from './components/Accommodations.jsx'
 import OfferModal from './components/OfferModal.jsx'
 import BackToTop from './components/BackToTop.jsx'
@@ -274,7 +273,6 @@ export default function App() {
         ) : (
           <main>
             <Hero t={t} season={seasonTheme} />
-            <About t={t} />
             <Accommodations
               t={t}
               lang={lang}

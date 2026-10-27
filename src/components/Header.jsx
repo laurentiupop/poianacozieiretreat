@@ -56,15 +56,6 @@ export default function Header({ t, onNavigate, cabinMode = false, theme = null 
           {t.navHome}
         </a>
         <a
-          href="#about"
-          onClick={(e) => {
-            e.preventDefault()
-            go('about')
-          }}
-        >
-          {t.navAbout}
-        </a>
-        <a
           href="#stays"
           onClick={(e) => {
             e.preventDefault()

@@ -81,7 +81,7 @@ export default function Hero({ t, season }) {
         </div>
       )}
 
-      <a className="hero-scroll" href="#about" aria-label={t.ctaExplore}>
+      <a className="hero-scroll" href="#stays" aria-label={t.ctaExplore}>
         <span />
       </a>
     </section>
