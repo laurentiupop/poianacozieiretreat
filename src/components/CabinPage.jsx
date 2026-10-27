@@ -16,21 +16,76 @@ function formatPrice(price, currency, lang) {
   }
 }
 
+function withBaseUrl(src) {
+  if (!src || typeof src !== 'string') return src
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
+  // API under /test used to emit /media/... without the /test prefix
+  if (base && src.startsWith('/media/')) return `${base}${src}`
+  return src
+}
+
+function mapRemotePhotos(photos) {
+  return (photos || []).map((photo) => ({
+    src: withBaseUrl(photo.src),
+    altKey: null,
+    altText: photo.alt || '',
+  }))
+}
+
 function mergeGallery(base, remote) {
   if (!base) return null
   if (!remote?.categories?.length) return base
-  return {
-    ...base,
-    hero: remote.hero || base.hero,
-    cover: remote.cover || base.cover,
-    categories: remote.categories.map((cat) => ({
-      id: cat.id,
-      photos: (cat.photos || []).map((photo) => ({
+
+  // Keep curated static gallery; overlay matching DB files and append new ones.
+  // Sync must never blank the public gallery.
+  const byFile = new Map()
+  for (const cat of remote.categories) {
+    for (const photo of mapRemotePhotos(cat.photos)) {
+      const name = (photo.src || '').split('/').pop()
+      if (!name) continue
+      byFile.set(name, { ...photo, category: cat.id })
+    }
+  }
+
+  const categories = (base.categories || []).map((cat) => ({
+    ...cat,
+    photos: cat.photos.map((photo) => {
+      const name = (photo.src || '').split('/').pop()
+      const remotePhoto = name ? byFile.get(name) : null
+      if (!remotePhoto) return photo
+      byFile.delete(name)
+      return {
+        ...photo,
+        src: remotePhoto.src || photo.src,
+        altText: remotePhoto.altText || photo.altText,
+      }
+    }),
+  }))
+
+  const leftovers = [...byFile.values()]
+  if (leftovers.length) {
+    const grouped = new Map()
+    for (const photo of leftovers) {
+      const id = photo.category || 'extra'
+      if (!grouped.has(id)) grouped.set(id, [])
+      grouped.get(id).push({
         src: photo.src,
         altKey: null,
-        altText: photo.alt || '',
-      })),
-    })),
+        altText: photo.altText || '',
+      })
+    }
+    for (const [id, photos] of grouped) {
+      const existing = categories.find((c) => c.id === id)
+      if (existing) existing.photos.push(...photos)
+      else categories.push({ id, photos })
+    }
+  }
+
+  return {
+    ...base,
+    hero: base.hero || withBaseUrl(remote.hero),
+    cover: base.cover || withBaseUrl(remote.cover),
+    categories,
   }
 }
 
@@ -187,10 +242,19 @@ export default function CabinPage({
             <h2>{t[copy.aboutTitle]}</h2>
             <p className="section-lead">{body}</p>
             {topPrice ? (
-              <p className="cabin-price">
+              <p className={`cabin-price${topPrice.is_offer ? ' cabin-price--offer' : ''}`}>
+                {topPrice.is_offer && (
+                  <span className="stay-offer-badge">{t.offerBadge}</span>
+                )}
                 <strong>
                   {formatPrice(topPrice.price_per_night, topPrice.currency, lang)}
                 </strong>
+                {topPrice.compare_at_price != null &&
+                  topPrice.compare_at_price > topPrice.price_per_night && (
+                    <span className="stay-price-was">
+                      {formatPrice(topPrice.compare_at_price, topPrice.currency, lang)}
+                    </span>
+                  )}
                 <span>
                   {' '}
                   / {t.priceNight}
@@ -201,6 +265,12 @@ export default function CabinPage({
               </p>
             ) : (
               <p className="cabin-price cabin-price--muted">{t.priceOnRequest}</p>
+            )}
+            {stay?.has_offer && (
+              <p className="cabin-offer-hint">
+                <span className="stay-offer-badge">{t.offerBadge}</span>
+                {t.offersLead}
+              </p>
             )}
           </div>
           <ul className="cabin-features">

@@ -168,17 +168,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $current) {
         if ($action === 'sync') {
             $dir = pcr_cabin_media_dir((string) $current['slug']);
             $added = 0;
+            $guessCategory = static function (string $file): string {
+                $base = strtolower(pathinfo($file, PATHINFO_FILENAME));
+                if (str_starts_with($base, 'exterior') || str_starts_with($base, 'facade')) {
+                    return 'exterior';
+                }
+                if (
+                    str_starts_with($base, 'terrace')
+                    || str_starts_with($base, 'garden')
+                    || str_starts_with($base, 'lounge')
+                ) {
+                    return 'terrace';
+                }
+                if (
+                    str_starts_with($base, 'living')
+                    || str_starts_with($base, 'interior')
+                ) {
+                    return 'interior';
+                }
+                if (str_starts_with($base, 'kitchen')) {
+                    return 'kitchen';
+                }
+                if (str_starts_with($base, 'bathroom') || str_starts_with($base, 'bath')) {
+                    return 'bathroom';
+                }
+                if (str_starts_with($base, 'bedroom') || str_starts_with($base, 'bed')) {
+                    return 'bedroom';
+                }
+                if (str_starts_with($base, 'view')) {
+                    return 'views';
+                }
+                return 'extra';
+            };
             if (is_dir($dir)) {
+                $sort = 0;
                 foreach (scandir($dir) ?: [] as $file) {
                     if (!preg_match('/\.(jpe?g|png|webp)$/i', $file)) {
                         continue;
                     }
-                    $stmt = $db->prepare(
-                        'INSERT IGNORE INTO cabin_photos (accommodation_id, filename, category, alt_ro, alt_en, sort_order, is_active)
-                         VALUES (?, ?, \'extra\', ?, ?, 0, 1)'
-                    );
+                    $category = $guessCategory($file);
                     $alt = pathinfo($file, PATHINFO_FILENAME);
-                    $stmt->bind_param('isss', $accId, $file, $alt, $alt);
+                    $sort += 10;
+                    $stmt = $db->prepare(
+                        'INSERT INTO cabin_photos (accommodation_id, filename, category, alt_ro, alt_en, sort_order, is_active)
+                         VALUES (?, ?, ?, ?, ?, ?, 1)
+                         ON DUPLICATE KEY UPDATE
+                           category = IF(category = \'extra\', VALUES(category), category),
+                           is_active = 1'
+                    );
+                    $stmt->bind_param('issssi', $accId, $file, $category, $alt, $alt, $sort);
                     $stmt->execute();
                     if ($stmt->affected_rows > 0) {
                         $added++;
@@ -186,7 +224,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $current) {
                     $stmt->close();
                 }
             }
-            pcr_flash("Sincronizare: {$added} fișiere noi din folder.");
+            pcr_flash("Sincronizare: {$added} fișiere actualizate din folder (categorii după nume).");
         }
     } catch (Throwable $e) {
         pcr_flash($e->getMessage(), 'err');

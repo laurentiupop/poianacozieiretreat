@@ -89,11 +89,21 @@ export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay 
                   }}
                 >
                   <img src={stay.cover} alt="" loading="lazy" decoding="async" />
+                  {stay.has_offer && (
+                    <span className="stay-cover-offer">{t.offerBadge}</span>
+                  )}
                 </a>
               )}
               <div className="stay-card__body">
                 <p className="stay-index">0{stay.meta.key}</p>
-                <h3>{stay.name || t[stay.meta.title]}</h3>
+                <h3>
+                  {stay.name || t[stay.meta.title]}
+                  {stay.has_offer && !hasGallery && (
+                    <span className="stay-offer-badge stay-offer-badge--inline">
+                      {t.offerBadge}
+                    </span>
+                  )}
+                </h3>
                 <p className="stay-lead">{t[stay.meta.lead]}</p>
                 {topPrice ? (
                   <p className={`stay-price${topPrice.is_offer ? ' stay-price--offer' : ''}`}>
@@ -117,6 +127,22 @@ export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay 
                   </p>
                 ) : (
                   <p className="stay-price stay-price--muted">{t.priceOnRequest}</p>
+                )}
+                {stay.has_offer && stay.offers?.length > 0 && !topPrice?.is_offer && (
+                  <p className="stay-price stay-price--offer">
+                    <span className="stay-offer-badge">{t.offerBadge}</span>
+                    <strong>
+                      {formatPrice(
+                        stay.offers[0].price_per_night,
+                        stay.offers[0].currency,
+                        lang,
+                      )}
+                    </strong>
+                    <span>
+                      {' '}
+                      / {t.priceNight}
+                    </span>
+                  </p>
                 )}
                 <p className="stay-body">{t[stay.meta.body]}</p>
                 <ul className="stay-features">

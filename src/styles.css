@@ -1323,6 +1323,27 @@ textarea {
   transition: transform 0.7s var(--ease-out);
 }
 
+.stay-cover-offer {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 1;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(26, 51, 38, 0.92);
+  color: #f7f1e6;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.stay-offer-badge--inline {
+  margin-left: 0.55rem;
+  vertical-align: middle;
+}
+
 .stay-card--photo:hover .stay-cover img {
   transform: scale(1.04);
 }
@@ -1501,6 +1522,111 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   vertical-align: middle;
+}
+
+.offers {
+  background: linear-gradient(180deg, rgba(196, 165, 116, 0.12), transparent 55%);
+}
+
+.offers-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.offer-card {
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--ivory, #fff);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.55s var(--ease-out),
+    transform 0.55s var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+}
+
+.offers.is-visible .offer-card {
+  opacity: 1;
+  transform: none;
+}
+
+.offer-card--photo {
+  padding: 0;
+}
+
+.offer-cover {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--forest-deep);
+}
+
+.offer-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.offer-cover-badge {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(26, 51, 38, 0.92);
+  color: #f7f1e6;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.offer-card__body {
+  padding: 1.2rem 1.3rem 1.35rem;
+}
+
+.offer-card__body h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.2rem;
+}
+
+.offer-label {
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.offer-price {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+}
+
+.offer-valid,
+.offer-notes {
+  margin: 0 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.cabin-price--offer strong {
+  color: var(--forest, #1a3326);
+}
+
+.cabin-offer-hint {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 
 .stay-price-was {

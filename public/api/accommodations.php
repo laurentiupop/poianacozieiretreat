@@ -93,11 +93,14 @@ try {
             $all->close();
         }
 
+        $offers = array_values(array_filter($prices, static fn(array $p): bool => !empty($p['is_offer'])));
         $list[] = [
             'id' => $id,
             'slug' => $row['slug'],
             'name' => $row['name'],
             'prices' => $prices,
+            'offers' => $offers,
+            'has_offer' => count($offers) > 0,
         ];
     }
     pcr_json(['ok' => true, 'items' => $list ?: $fallback]);

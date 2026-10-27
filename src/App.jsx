@@ -5,6 +5,7 @@ import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import About from './components/About.jsx'
 import Accommodations from './components/Accommodations.jsx'
+import Offers from './components/Offers.jsx'
 import AvailabilityCalendar from './components/AvailabilityCalendar.jsx'
 import BookingRequest from './components/BookingRequest.jsx'
 import Services from './components/Services.jsx'
@@ -208,6 +209,13 @@ export default function App() {
               lang={lang}
               stays={stays}
               onBookStay={setSelectedStayId}
+              onOpenStay={openCabin}
+            />
+            <Offers
+              t={t}
+              lang={lang}
+              stays={stays}
+              onBookStay={bookStay}
               onOpenStay={openCabin}
             />
             <FacilityTeaser t={t} onOpen={openFacility} />

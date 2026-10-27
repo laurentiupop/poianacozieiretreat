@@ -36,9 +36,9 @@ function pcr_json(array $payload, int $status = 200): never
 
 function pcr_base_path(): string
 {
-    // When admin lives under /test/admin, SCRIPT_NAME is /test/admin/...
+    // /test/admin/..., /test/api/..., /admin/..., /api/...
     $script = $_SERVER['SCRIPT_NAME'] ?? '';
-    if (preg_match('#^(.*?)/admin(?:/|$)#', $script, $m)) {
+    if (preg_match('#^(.*?)/(?:admin|api)(?:/|$)#', $script, $m)) {
         return rtrim($m[1], '/');
     }
     return '';
