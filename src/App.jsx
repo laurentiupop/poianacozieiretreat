@@ -8,10 +8,13 @@ import Accommodations from './components/Accommodations.jsx'
 import AvailabilityCalendar from './components/AvailabilityCalendar.jsx'
 import BookingRequest from './components/BookingRequest.jsx'
 import Services from './components/Services.jsx'
+import FacilityTeaser from './components/FacilityTeaser.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
 import CabinPage from './components/CabinPage.jsx'
+import FacilityPage from './components/FacilityPage.jsx'
 import { galleryForSlug } from './data/cabins.js'
+import { facilityForSlug } from './data/facilities.js'
 import {
   getInitialLang,
   persistLang,
@@ -30,7 +33,14 @@ function parseRoute(hash = window.location.hash) {
   if (stayMatch && galleryForSlug(stayMatch[1])) {
     return { view: 'cabin', slug: stayMatch[1], section: null }
   }
-  const section = raw && !raw.startsWith('stay/') ? raw.split(/[/?]/)[0] : null
+  const facilityMatch = raw.match(/^facility\/([\w-]+)/)
+  if (facilityMatch && facilityForSlug(facilityMatch[1])) {
+    return { view: 'facility', slug: facilityMatch[1], section: null }
+  }
+  const section =
+    raw && !raw.startsWith('stay/') && !raw.startsWith('facility/')
+      ? raw.split(/[/?]/)[0]
+      : null
   return { view: 'home', slug: null, section: section || null }
 }
 
@@ -46,8 +56,14 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang
     const cabinGallery = route.view === 'cabin' ? galleryForSlug(route.slug) : null
-    const cabinTitle = cabinGallery ? t[cabinGallery.copy.title] : null
-    document.title = cabinTitle ? `${cabinTitle} · ${t.brand}` : t.brand
+    const facilityGallery =
+      route.view === 'facility' ? facilityForSlug(route.slug) : null
+    const pageTitle = cabinGallery
+      ? t[cabinGallery.copy.title]
+      : facilityGallery
+        ? t[facilityGallery.copy.title]
+        : null
+    document.title = pageTitle ? `${pageTitle} · ${t.brand}` : t.brand
     const meta = document.querySelector('meta[name="description"]')
     if (meta) meta.setAttribute('content', t.metaDescription)
     persistLang(lang)
@@ -122,6 +138,10 @@ export default function App() {
     window.location.hash = `stay/${slug}`
   }
 
+  function openFacility(slug) {
+    window.location.hash = `facility/${slug}`
+  }
+
   function bookStay(stayId) {
     setSelectedStayId(stayId)
     goHome('booking')
@@ -138,11 +158,13 @@ export default function App() {
         }
       : null
 
+  const detailMode = route.view === 'cabin' || route.view === 'facility'
+
   return (
     <div className={ready ? 'app is-ready' : 'app'}>
       <Preloader brand={t.brand} />
       <TopBar lang={lang} onLangChange={changeLang} t={t} />
-      <Header t={t} onNavigate={goHome} cabinMode={route.view === 'cabin'} />
+      <Header t={t} onNavigate={goHome} cabinMode={detailMode} />
 
       <div key={contentKey} className="lang-fade">
         {route.view === 'cabin' ? (
@@ -153,6 +175,13 @@ export default function App() {
             lang={lang}
             onBack={() => goHome('stays')}
             onBook={bookStay}
+          />
+        ) : route.view === 'facility' ? (
+          <FacilityPage
+            slug={route.slug}
+            t={t}
+            onBack={() => goHome('relax')}
+            onBook={() => bookStay(selectedStayId)}
           />
         ) : (
           <main>
@@ -165,6 +194,7 @@ export default function App() {
               onBookStay={setSelectedStayId}
               onOpenStay={openCabin}
             />
+            <FacilityTeaser t={t} onOpen={openFacility} />
             <AvailabilityCalendar
               t={t}
               lang={lang}
@@ -179,7 +209,7 @@ export default function App() {
               selectedId={selectedStayId}
               onSelectStay={setSelectedStayId}
             />
-            <Services t={t} />
+            <Services t={t} onOpenFacility={openFacility} />
             <Contact lang={lang} t={t} />
           </main>
         )}

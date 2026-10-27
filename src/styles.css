@@ -770,6 +770,98 @@ textarea {
   font-weight: 300;
 }
 
+.service-card--link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.service-card__cta {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent, #6b4f2a);
+}
+
+.facility-teaser {
+  padding-block: clamp(3rem, 8vw, 5.5rem);
+}
+
+.facility-teaser__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+
+.facility-teaser__media {
+  display: block;
+  overflow: hidden;
+  min-height: clamp(240px, 42vw, 420px);
+  background: var(--ink);
+}
+
+.facility-teaser__media img {
+  width: 100%;
+  height: 100%;
+  min-height: clamp(240px, 42vw, 420px);
+  object-fit: cover;
+  transition: transform 0.8s var(--ease-out, ease);
+}
+
+.facility-teaser.is-visible .facility-teaser__media img {
+  animation: reveal-up 0.8s var(--ease-out, ease) both;
+}
+
+.facility-teaser__media:hover img {
+  transform: scale(1.04);
+}
+
+.facility-teaser__copy {
+  max-width: 34rem;
+}
+
+.facility-teaser__copy h2 {
+  margin: 0.35rem 0 0.75rem;
+}
+
+.facility-teaser__copy > p:not(.eyebrow):not(.section-lead) {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  font-weight: 300;
+  line-height: 1.65;
+}
+
+.facility-teaser__features {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.facility-teaser__features li {
+  position: relative;
+  padding-left: 1.15rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.facility-teaser__features li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent, #6b4f2a);
+}
+
 /* —— Stays / accommodations —— */
 .stays {
   background: var(--paper);
@@ -1380,6 +1472,10 @@ textarea {
 @media (max-width: 980px) {
   .services-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .facility-teaser__grid {
+    grid-template-columns: 1fr;
   }
 
   .stays-grid {

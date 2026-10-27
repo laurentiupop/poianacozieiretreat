@@ -1,10 +1,16 @@
 import { useInView } from '../hooks/useInView.js'
+import { ZONA_RELAXARE_SLUG } from '../data/facilities.js'
 
 const items = [
   { title: 'service1Title', body: 'service1Body', icon: 'leaf' },
   { title: 'service2Title', body: 'service2Body', icon: 'home' },
   { title: 'service3Title', body: 'service3Body', icon: 'cup' },
-  { title: 'service4Title', body: 'service4Body', icon: 'wave' },
+  {
+    title: 'service4Title',
+    body: 'service4Body',
+    icon: 'wave',
+    facilitySlug: ZONA_RELAXARE_SLUG,
+  },
 ]
 
 function Icon({ name }) {
@@ -68,7 +74,7 @@ function Icon({ name }) {
   )
 }
 
-export default function Services({ t }) {
+export default function Services({ t, onOpenFacility }) {
   const [ref, visible] = useInView({ threshold: 0.15 })
 
   return (
@@ -85,19 +91,34 @@ export default function Services({ t }) {
       </div>
 
       <div className="services-grid">
-        {items.map((item, index) => (
-          <article
-            key={item.title}
-            className="service-card"
-            style={{ '--delay': `${index * 80}ms` }}
-          >
-            <div className="service-icon">
-              <Icon name={item.icon} />
-            </div>
-            <h3>{t[item.title]}</h3>
-            <p>{t[item.body]}</p>
-          </article>
-        ))}
+        {items.map((item, index) => {
+          const isLink = Boolean(item.facilitySlug)
+          const Tag = isLink ? 'a' : 'article'
+          const linkProps = isLink
+            ? {
+                href: `#facility/${item.facilitySlug}`,
+                onClick: (e) => {
+                  e.preventDefault()
+                  onOpenFacility?.(item.facilitySlug)
+                },
+              }
+            : {}
+          return (
+            <Tag
+              key={item.title}
+              className={`service-card${isLink ? ' service-card--link' : ''}`}
+              style={{ '--delay': `${index * 80}ms` }}
+              {...linkProps}
+            >
+              <div className="service-icon">
+                <Icon name={item.icon} />
+              </div>
+              <h3>{t[item.title]}</h3>
+              <p>{t[item.body]}</p>
+              {isLink && <span className="service-card__cta">{t.facilityViewPhotos}</span>}
+            </Tag>
+          )
+        })}
       </div>
     </section>
   )

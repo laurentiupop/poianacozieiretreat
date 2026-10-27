@@ -10,6 +10,7 @@ function photo(slug, name, altKey) {
 
 export const CASA_DIN_PIATRA_SLUG = 'casa-din-piatra'
 export const CASUTA_DIN_POIANA_SLUG = 'casuta-din-poiana'
+export const CASUTA_DE_HOBBIT_SLUG = 'casuta-de-hobbit'
 
 const casaDinPiatra = {
   slug: CASA_DIN_PIATRA_SLUG,
@@ -160,9 +161,78 @@ const casutaDinPoiana = {
   ],
 }
 
+const casutaDeHobbit = {
+  slug: CASUTA_DE_HOBBIT_SLUG,
+  hero: `${mediaBase(CASUTA_DE_HOBBIT_SLUG)}/exterior-day.jpg`,
+  cover: `${mediaBase(CASUTA_DE_HOBBIT_SLUG)}/exterior-day.jpg`,
+  copy: {
+    title: 'stay3Title',
+    lead: 'stay3Lead',
+    body: 'stay3Body',
+    features: 'stay3Features',
+    aboutEyebrow: 'cabin3AboutEyebrow',
+    aboutTitle: 'cabin3AboutTitle',
+    galleryLead: 'cabin3GalleryLead',
+    ctaTitle: 'cabin3CtaTitle',
+    ctaLead: 'cabin3CtaLead',
+  },
+  categories: [
+    {
+      id: 'exterior',
+      photos: [
+        photo(CASUTA_DE_HOBBIT_SLUG, 'exterior-day', 'hobbitPhotoExteriorDay'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'exterior-front', 'hobbitPhotoExteriorFront'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'exterior-facade', 'hobbitPhotoExteriorFacade'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'exterior-entrance', 'hobbitPhotoExteriorEntrance'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'exterior-path', 'hobbitPhotoExteriorPath'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'exterior-warrior', 'hobbitPhotoExteriorWarrior'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'exterior-steps', 'hobbitPhotoExteriorSteps'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'exterior-night', 'hobbitPhotoExteriorNight'),
+      ],
+    },
+    {
+      id: 'terrace',
+      photos: [
+        photo(CASUTA_DE_HOBBIT_SLUG, 'terrace-bbq', 'hobbitPhotoTerraceBbq'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'terrace-dining', 'hobbitPhotoTerraceDining'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'terrace-winter', 'hobbitPhotoTerraceWinter'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'garden-hammocks', 'hobbitPhotoGardenHammocks'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'garden-swing', 'hobbitPhotoGardenSwing'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'garden-autumn', 'hobbitPhotoGardenAutumn'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'garden-path', 'hobbitPhotoGardenPath'),
+      ],
+    },
+    {
+      id: 'interior',
+      photos: [
+        photo(CASUTA_DE_HOBBIT_SLUG, 'interior-fireplace', 'hobbitPhotoInteriorFireplace'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'interior-door', 'hobbitPhotoInteriorDoor'),
+      ],
+    },
+    {
+      id: 'bedroom',
+      photos: [
+        photo(CASUTA_DE_HOBBIT_SLUG, 'bedroom-folk', 'hobbitPhotoBedroomFolk'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'bedroom-bunks', 'hobbitPhotoBedroomBunks'),
+      ],
+    },
+    {
+      id: 'views',
+      photos: [
+        photo(CASUTA_DE_HOBBIT_SLUG, 'view-sunset-roses', 'hobbitPhotoViewSunsetRoses'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'view-sunset-lantern', 'hobbitPhotoViewSunsetLantern'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'view-night-lights', 'hobbitPhotoViewNightLights'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'view-meadow', 'hobbitPhotoViewMeadow'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'view-winter', 'hobbitPhotoViewWinter'),
+      ],
+    },
+  ],
+}
+
 const GALLERIES = {
   [CASA_DIN_PIATRA_SLUG]: casaDinPiatra,
   [CASUTA_DIN_POIANA_SLUG]: casutaDinPoiana,
+  [CASUTA_DE_HOBBIT_SLUG]: casutaDeHobbit,
 }
 
 export function galleryForSlug(slug) {
