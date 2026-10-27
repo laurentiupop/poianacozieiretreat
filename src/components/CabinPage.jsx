@@ -44,9 +44,33 @@ function photoLabel(photo, t) {
   return t.cabinOpenPhoto
 }
 
+function galleryFromRemote(remote) {
+  if (!remote?.ok) return null
+  const categories = (remote.categories || []).map((cat) => ({
+    id: cat.id,
+    photos: mapRemotePhotos(cat.photos),
+  }))
+  if (!remote.copy && !categories.length) return null
+  return {
+    slug: remote.slug,
+    hero: withBaseUrl(remote.hero) || '',
+    cover: withBaseUrl(remote.cover) || '',
+    copy: remote.copy || null,
+    categories,
+  }
+}
+
 function mergeGallery(base, remote) {
-  if (!base) return null
-  if (!remote?.categories?.length) return base
+  if (!base) return galleryFromRemote(remote)
+  if (!remote?.categories?.length) {
+    // Keep static base; still adopt DB copy extras if present for hero/cover
+    if (!remote) return base
+    return {
+      ...base,
+      hero: base.hero || withBaseUrl(remote.hero),
+      cover: base.cover || withBaseUrl(remote.cover),
+    }
+  }
 
   // Keep curated static gallery; overlay matching DB files and append new ones.
   // Sync must never blank the public gallery.
@@ -103,6 +127,34 @@ function mergeGallery(base, remote) {
   }
 }
 
+function resolveCabinCopy(copy, t, stay) {
+  if (!copy) return null
+  if (copy.resolved) {
+    return {
+      title: copy.title || stay?.name || '',
+      lead: copy.lead || '',
+      body: copy.body || '',
+      features: Array.isArray(copy.features) ? copy.features : [],
+      aboutEyebrow: copy.aboutEyebrow || t.stayEyebrow,
+      aboutTitle: copy.aboutTitle || copy.title || stay?.name || '',
+      galleryLead: copy.galleryLead || '',
+      ctaTitle: copy.ctaTitle || t.bookCta,
+      ctaLead: copy.ctaLead || '',
+    }
+  }
+  return {
+    title: t[copy.title] || stay?.name || '',
+    lead: t[copy.lead] || '',
+    body: t[copy.body] || '',
+    features: t[copy.features] || [],
+    aboutEyebrow: t[copy.aboutEyebrow] || t.stayEyebrow,
+    aboutTitle: t[copy.aboutTitle] || '',
+    galleryLead: t[copy.galleryLead] || '',
+    ctaTitle: t[copy.ctaTitle] || t.bookCta,
+    ctaLead: t[copy.ctaLead] || '',
+  }
+}
+
 export default function CabinPage({
   slug,
   stay,
@@ -133,7 +185,8 @@ export default function CabinPage({
     fetch(url, { signal: controller.signal })
       .then((r) => r.json())
       .then((data) => {
-        if (data?.ok && data.source === 'db') {
+        if (!data?.ok) return
+        if (data.source === 'db' || data.source === 'db-empty' || data.copy) {
           setGallery(mergeGallery(base, data))
         }
       })
@@ -214,7 +267,9 @@ export default function CabinPage({
     }
   }, [lightbox, goNextPhoto, goPrevPhoto])
 
-  if (!gallery || !copy) {
+  const text = resolveCabinCopy(copy, t, stay)
+
+  if (!gallery || !text) {
     return (
       <div className="cabin-missing">
         <p>{t.cabinMissing}</p>
@@ -225,10 +280,7 @@ export default function CabinPage({
     )
   }
 
-  const title = t[copy.title]
-  const lead = t[copy.lead]
-  const body = t[copy.body]
-  const features = t[copy.features]
+  const { title, lead, body, features } = text
   const topPrice = stay?.prices?.[0]
   const cabinOffers = offersForStay(stay)
 
@@ -236,7 +288,11 @@ export default function CabinPage({
     <article className="cabin-page">
       <section
         className="cabin-hero"
-        style={{ '--cabin-hero': `url(${gallery.hero})` }}
+        style={
+          gallery.hero
+            ? { '--cabin-hero': `url(${gallery.hero})` }
+            : { background: 'linear-gradient(160deg, #0e1f17, #1a3326)' }
+        }
         aria-label={title}
       >
         <div className="cabin-hero__veil" />
@@ -271,8 +327,8 @@ export default function CabinPage({
       >
         <div className="cabin-intro__grid">
           <div>
-            <p className="eyebrow">{t[copy.aboutEyebrow]}</p>
-            <h2>{t[copy.aboutTitle]}</h2>
+            <p className="eyebrow">{text.aboutEyebrow}</p>
+            <h2>{text.aboutTitle}</h2>
             <p className="section-lead">{body}</p>
             {topPrice ? (
               <p className={`cabin-price${topPrice.is_offer ? ' cabin-price--offer' : ''}`}>
@@ -322,11 +378,13 @@ export default function CabinPage({
               </div>
             )}
           </div>
-          <ul className="cabin-features">
-            {features.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          {features.length > 0 && (
+            <ul className="cabin-features">
+              {features.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
@@ -339,7 +397,7 @@ export default function CabinPage({
         <div className="section-heading">
           <p className="eyebrow">{t.cabinGalleryEyebrow}</p>
           <h2 id="cabin-gallery-title">{t.cabinGalleryTitle}</h2>
-          <p className="section-lead">{t[copy.galleryLead]}</p>
+          <p className="section-lead">{text.galleryLead}</p>
         </div>
 
         <div className="gallery-filters" role="tablist" aria-label={t.cabinGalleryTitle}>
@@ -380,8 +438,8 @@ export default function CabinPage({
 
       <section className="section cabin-cta">
         <div className="cabin-cta__inner">
-          <h2>{t[copy.ctaTitle]}</h2>
-          <p>{t[copy.ctaLead]}</p>
+          <h2>{text.ctaTitle}</h2>
+          <p>{text.ctaLead}</p>
           <div className="cabin-cta__actions">
             <a
               className="btn btn-primary"

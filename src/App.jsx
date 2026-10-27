@@ -235,7 +235,11 @@ export default function App() {
       ? stays.find((s) => s.slug === route.slug) || {
           id: selectedStayId,
           slug: route.slug,
-          name: cabinGallery ? t[cabinGallery.copy.title] : route.slug,
+          name: cabinGallery?.copy?.resolved
+            ? cabinGallery.copy.title
+            : cabinGallery
+              ? t[cabinGallery.copy.title]
+              : route.slug,
           prices: [],
         }
       : null

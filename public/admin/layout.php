@@ -21,6 +21,7 @@ function pcr_admin_header(string $title, string $active = ''): void
     <a class="admin-brand" href="<?= pcr_h(pcr_admin_url('index.php')) ?>">Poiana Admin</a>
     <nav class="admin-nav">
       <a class="<?= $active === 'dashboard' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('index.php')) ?>">Dashboard</a>
+      <a class="<?= $active === 'accommodations' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('accommodations.php')) ?>">Cazări</a>
       <a class="<?= $active === 'prices' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('prices.php')) ?>">Prețuri / Oferte</a>
       <a class="<?= $active === 'activities' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('activities.php')) ?>">Activități</a>
       <a class="<?= $active === 'photos' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('photos.php')) ?>">Fotografii</a>

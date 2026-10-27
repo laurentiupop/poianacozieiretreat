@@ -139,6 +139,24 @@ function pcr_ensure_schema(?mysqli $db = null): void
         }
     }
 
+    if (pcr_table_exists($db, 'accommodations')) {
+        $accCopyCols = [
+            'lead_ro' => "ALTER TABLE accommodations ADD COLUMN lead_ro TEXT NULL AFTER name_en",
+            'lead_en' => "ALTER TABLE accommodations ADD COLUMN lead_en TEXT NULL AFTER lead_ro",
+            'body_ro' => "ALTER TABLE accommodations ADD COLUMN body_ro TEXT NULL AFTER lead_en",
+            'body_en' => "ALTER TABLE accommodations ADD COLUMN body_en TEXT NULL AFTER body_ro",
+            'features_ro' => "ALTER TABLE accommodations ADD COLUMN features_ro TEXT NULL AFTER body_en",
+            'features_en' => "ALTER TABLE accommodations ADD COLUMN features_en TEXT NULL AFTER features_ro",
+            'about_title_ro' => "ALTER TABLE accommodations ADD COLUMN about_title_ro VARCHAR(160) NOT NULL DEFAULT '' AFTER features_en",
+            'about_title_en' => "ALTER TABLE accommodations ADD COLUMN about_title_en VARCHAR(160) NOT NULL DEFAULT '' AFTER about_title_ro",
+        ];
+        foreach ($accCopyCols as $col => $sql) {
+            if (!pcr_column_exists($db, 'accommodations', $col)) {
+                $db->query($sql);
+            }
+        }
+    }
+
     if (pcr_table_exists($db, 'reservation_requests')) {
         if (!pcr_column_exists($db, 'reservation_requests', 'action_token')) {
             $db->query(

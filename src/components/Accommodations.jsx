@@ -46,11 +46,25 @@ export default function Accommodations({
         prices: [],
         offers: [],
       }))
-  ).map((stay) => {
-    const meta = CONTENT[stay.slug] || CONTENT['casa-din-piatra']
+  ).map((stay, index) => {
+    const meta = CONTENT[stay.slug] || null
     const gallery = galleryForSlug(stay.slug)
     const offers = offersForStay(stay)
-    return { ...stay, meta, cover: gallery?.cover || null, offers }
+    const features = Array.isArray(stay.features)
+      ? stay.features
+      : meta
+        ? t[meta.features] || []
+        : []
+    return {
+      ...stay,
+      meta,
+      indexKey: meta?.key || String(index + 1),
+      displayLead: stay.lead || (meta ? t[meta.lead] : ''),
+      displayBody: stay.body || (meta ? t[meta.body] : ''),
+      displayFeatures: features,
+      cover: stay.cover || gallery?.cover || null,
+      offers,
+    }
   })
 
   return (
@@ -94,16 +108,16 @@ export default function Accommodations({
                 </a>
               )}
               <div className="stay-card__body">
-                <p className="stay-index">0{stay.meta.key}</p>
+                <p className="stay-index">0{stay.indexKey}</p>
                 <h3>
-                  {stay.name || t[stay.meta.title]}
+                  {stay.name || (stay.meta ? t[stay.meta.title] : stay.slug)}
                   {offers.length > 0 && !hasGallery && (
                     <span className="stay-offer-badge stay-offer-badge--inline">
                       {t.offerBadge}
                     </span>
                   )}
                 </h3>
-                <p className="stay-lead">{t[stay.meta.lead]}</p>
+                {stay.displayLead ? <p className="stay-lead">{stay.displayLead}</p> : null}
                 {topPrice ? (
                   <p className={`stay-price${topPrice.is_offer ? ' stay-price--offer' : ''}`}>
                     {topPrice.is_offer && (
@@ -153,12 +167,14 @@ export default function Accommodations({
                   </div>
                 )}
 
-                <p className="stay-body">{t[stay.meta.body]}</p>
-                <ul className="stay-features">
-                  {t[stay.meta.features].map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
+                {stay.displayBody ? <p className="stay-body">{stay.displayBody}</p> : null}
+                {stay.displayFeatures.length > 0 && (
+                  <ul className="stay-features">
+                    {stay.displayFeatures.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                )}
                 {stay.prices?.length > 1 && (
                   <ul className="stay-price-list">
                     {stay.prices.map((p) => (

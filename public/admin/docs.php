@@ -121,6 +121,10 @@ pcr_flash_render();
             <td><a href="<?= pcr_h(pcr_admin_url('index.php')) ?>"><?= pcr_h($siteRoot . '/admin/') ?></a></td>
           </tr>
           <tr>
+            <td>Cazări</td>
+            <td><a href="<?= pcr_h(pcr_admin_url('accommodations.php')) ?>"><?= pcr_h($siteRoot . '/admin/accommodations.php') ?></a></td>
+          </tr>
+          <tr>
             <td>Prețuri / Oferte</td>
             <td><a href="<?= pcr_h(pcr_admin_url('prices.php')) ?>"><?= pcr_h($siteRoot . '/admin/prices.php') ?></a></td>
           </tr>
@@ -232,7 +236,16 @@ pcr_flash_render();
       <li>Tabelul „Ultimele cereri” — click pe Cereri pentru detalii și acțiuni.</li>
     </ol>
 
-    <h3>3.3. Prețuri / Oferte</h3>
+    <h3>3.3. Cazări (cabane / pensiuni)</h3>
+    <ol class="docs-steps">
+      <li>Deschide <a href="<?= pcr_h(pcr_admin_url('accommodations.php')) ?>">Cazări</a>.</li>
+      <li>Completează nume RO/EN, slug (URL), lead, descriere, dotări (câte una pe linie), ordine.</li>
+      <li>Opțional: preț inițial / noapte la creare.</li>
+      <li>Salvează → cazarea apare pe site dacă e bifată „Activă”.</li>
+      <li>Continuă cu fotografii și prețuri din linkurile din listă.</li>
+    </ol>
+
+    <h3>3.4. Prețuri / Oferte</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('prices.php')) ?>">Prețuri / Oferte</a>.</li>
       <li>Alege cazarea → adaugă sau editează un preț: etichetă RO/EN, preț/noapte, monedă, min. nopți, perioadă validitate, note.</li>
@@ -240,14 +253,14 @@ pcr_flash_render();
       <li>Salvează; verifică pe site la <a href="<?= pcr_h($siteRoot . '/#stays') ?>" target="_blank" rel="noopener">#stays</a>.</li>
     </ol>
 
-    <h3>3.4. Activități (extra la rezervare)</h3>
+    <h3>3.5. Activități (extra la rezervare)</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('activities.php')) ?>">Activități</a>.</li>
       <li>Adaugă: slug, nume/descriere RO+EN, preț, unitate (per rezervare / persoană / noapte), ordine, activ/inactiv.</li>
       <li>Activitățile active apar în formularul public de rezervare.</li>
     </ol>
 
-    <h3>3.5. Fotografii (galerii cabane)</h3>
+    <h3>3.6. Fotografii (galerii cabane)</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('photos.php')) ?>">Fotografii</a>.</li>
       <li>Selectează cabana (slug).</li>
@@ -256,7 +269,7 @@ pcr_flash_render();
       <li>Verifică pe pagina publică <code>/stay/…</code> — galerie + lightbox.</li>
     </ol>
 
-    <h3>3.6. Calendar (disponibilitate)</h3>
+    <h3>3.7. Calendar (disponibilitate)</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('calendar.php')) ?>">Calendar</a>.</li>
       <li>Alege cazarea și luna.</li>
@@ -265,7 +278,7 @@ pcr_flash_render();
       <li>Aceste date apar pe site la <a href="<?= pcr_h($siteRoot . '/#availability') ?>" target="_blank" rel="noopener">#availability</a>.</li>
     </ol>
 
-    <h3>3.7. Cereri de rezervare</h3>
+    <h3>3.8. Cereri de rezervare</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('reservations.php')) ?>">Cereri</a>.</li>
       <li>Filtrează după status (pending, confirmed, rejected, proposed…).</li>
@@ -281,14 +294,14 @@ pcr_flash_render();
       <li>Aceleași acțiuni pot veni din linkurile din emailul de notificare admin (pagina de decizie cu token).</li>
     </ol>
 
-    <h3>3.8. Șabloane email</h3>
+    <h3>3.9. Șabloane email</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email</a>.</li>
       <li>Editează textele RO/EN pentru: cerere înregistrată (oaspete), notificare admin, acceptat, respins, propunere.</li>
       <li>Poți reseta un șablon la versiunea implicită.</li>
     </ol>
 
-    <h3>3.9. Utilizatori admin</h3>
+    <h3>3.10. Utilizatori admin</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('users.php')) ?>">Utilizatori</a>.</li>
       <li>Adaugă: username, parolă, nume, email, telefon, note.</li>
@@ -296,7 +309,7 @@ pcr_flash_render();
       <li>La accept/reject/propose, sistemul memorează cine a decis (vizibil la Cereri).</li>
     </ol>
 
-    <h3>3.10. Setări — „În construcție”</h3>
+    <h3>3.11. Setări — „În construcție”</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a>.</li>
       <li>Activează poarta pe production → vizitatorii văd pagina „În construcție”.</li>

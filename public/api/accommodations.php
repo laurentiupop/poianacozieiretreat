@@ -47,8 +47,17 @@ function pcr_map_price(array $p): array
 try {
     $db = pcr_db();
     $today = date('Y-m-d');
+    $hasCopy = pcr_column_exists($db, 'accommodations', 'lead_ro');
+    $leadCol = $lang === 'en' ? 'lead_en' : 'lead_ro';
+    $bodyCol = $lang === 'en' ? 'body_en' : 'body_ro';
+    $featCol = $lang === 'en' ? 'features_en' : 'features_ro';
+    $copySelect = $hasCopy
+        ? ", {$leadCol} AS lead_text, {$bodyCol} AS body_text, {$featCol} AS features_text"
+        : ', NULL AS lead_text, NULL AS body_text, NULL AS features_text';
+
     $rows = $db->query(
-        "SELECT id, slug, {$nameCol} AS name FROM accommodations WHERE is_active = 1 ORDER BY sort_order"
+        "SELECT id, slug, {$nameCol} AS name{$copySelect}
+         FROM accommodations WHERE is_active = 1 ORDER BY sort_order"
     );
     $list = [];
     $hasOfferCols = pcr_column_exists($db, 'prices', 'is_offer');
@@ -128,10 +137,40 @@ try {
         );
 
         $offers = array_values(array_filter($prices, static fn(array $p): bool => !empty($p['is_offer'])));
+
+        $features = [];
+        $featRaw = trim((string) ($row['features_text'] ?? ''));
+        if ($featRaw !== '') {
+            foreach (preg_split('/\r\n|\r|\n|;/', $featRaw) ?: [] as $part) {
+                $part = trim($part);
+                if ($part !== '') {
+                    $features[] = $part;
+                }
+            }
+        }
+
+        $cover = null;
+        $coverStmt = $db->prepare(
+            'SELECT filename FROM cabin_photos
+             WHERE accommodation_id = ? AND is_active = 1
+             ORDER BY sort_order ASC, id ASC LIMIT 1'
+        );
+        $coverStmt->bind_param('i', $id);
+        $coverStmt->execute();
+        $coverRow = $coverStmt->get_result()->fetch_assoc();
+        $coverStmt->close();
+        if ($coverRow) {
+            $cover = pcr_url('media/' . $row['slug'] . '/' . $coverRow['filename']);
+        }
+
         $list[] = [
             'id' => $id,
             'slug' => $row['slug'],
             'name' => $row['name'],
+            'lead' => (string) ($row['lead_text'] ?? ''),
+            'body' => (string) ($row['body_text'] ?? ''),
+            'features' => $features,
+            'cover' => $cover,
             'prices' => $prices,
             'offers' => $offers,
             'has_offer' => count($offers) > 0,

@@ -18,7 +18,7 @@ $categories = [
     'extra' => 'Altele',
 ];
 
-$accRows = $db->query('SELECT id, slug, name_ro FROM accommodations WHERE is_active = 1 ORDER BY sort_order');
+$accRows = $db->query('SELECT id, slug, name_ro, is_active FROM accommodations ORDER BY sort_order, id');
 $accommodations = [];
 while ($row = $accRows->fetch_assoc()) {
     $accommodations[] = $row;
@@ -257,7 +257,7 @@ pcr_flash_render();
       <select name="acc" onchange="this.form.submit()">
         <?php foreach ($accommodations as $a): ?>
           <option value="<?= (int) $a['id'] ?>" <?= (int) $a['id'] === $accId ? 'selected' : '' ?>>
-            <?= pcr_h($a['name_ro']) ?>
+            <?= pcr_h($a['name_ro']) ?><?= isset($a['is_active']) && (int) $a['is_active'] !== 1 ? ' (inactivă)' : '' ?>
           </option>
         <?php endforeach; ?>
       </select>
