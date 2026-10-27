@@ -31,10 +31,28 @@ CREATE TABLE IF NOT EXISTS prices (
   valid_from DATE NULL,
   valid_to DATE NULL,
   notes TEXT NULL,
+  is_offer TINYINT(1) NOT NULL DEFAULT 0,
+  compare_at_price DECIMAL(10,2) NULL,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_prices_acc (accommodation_id),
   CONSTRAINT fk_prices_acc FOREIGN KEY (accommodation_id) REFERENCES accommodations (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS cabin_photos (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  accommodation_id INT UNSIGNED NOT NULL,
+  filename VARCHAR(190) NOT NULL,
+  category VARCHAR(40) NOT NULL DEFAULT 'extra',
+  alt_ro VARCHAR(255) NOT NULL DEFAULT '',
+  alt_en VARCHAR(255) NOT NULL DEFAULT '',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_cabin_photo (accommodation_id, filename),
+  KEY idx_cabin_photos_acc (accommodation_id, category, sort_order),
+  CONSTRAINT fk_cabin_photos_acc FOREIGN KEY (accommodation_id) REFERENCES accommodations (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS calendar_blocks (

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/schema.php';
 
 function pcr_admin_logged_in(): bool
 {
@@ -13,6 +14,11 @@ function pcr_require_admin(): void
 {
     if (!pcr_admin_logged_in()) {
         pcr_redirect(pcr_admin_url('login.php'));
+    }
+    try {
+        pcr_ensure_schema();
+    } catch (Throwable $e) {
+        // Schema upgrade best-effort; pages may still work for core features.
     }
 }
 

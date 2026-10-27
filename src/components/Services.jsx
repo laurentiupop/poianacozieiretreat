@@ -1,10 +1,24 @@
 import { useInView } from '../hooks/useInView.js'
-import { ZONA_RELAXARE_SLUG } from '../data/facilities.js'
+import {
+  ATV_SLUG,
+  GASTRONOMIE_SLUG,
+  ZONA_RELAXARE_SLUG,
+} from '../data/facilities.js'
 
 const items = [
   { title: 'service1Title', body: 'service1Body', icon: 'leaf' },
-  { title: 'service2Title', body: 'service2Body', icon: 'home' },
-  { title: 'service3Title', body: 'service3Body', icon: 'cup' },
+  {
+    title: 'serviceAtvTitle',
+    body: 'serviceAtvBody',
+    icon: 'atv',
+    facilitySlug: ATV_SLUG,
+  },
+  {
+    title: 'service3Title',
+    body: 'service3Body',
+    icon: 'cup',
+    facilitySlug: GASTRONOMIE_SLUG,
+  },
   {
     title: 'service4Title',
     body: 'service4Body',
@@ -51,6 +65,22 @@ function Icon({ name }) {
         />
         <path d="M15 9H17.5C18.9 9 20 10.1 20 11.5S18.9 14 17.5 14H15" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <path d="M8 20H14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    )
+  }
+  if (name === 'atv') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="7" cy="16" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="17" cy="16" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <path
+          d="M4.5 16H3.5L5 11H10L11.5 8H15L16.5 11H19.5L20.5 16H19.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <path d="M10 11H14.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
       </svg>
     )
   }
@@ -115,7 +145,15 @@ export default function Services({ t, onOpenFacility }) {
               </div>
               <h3>{t[item.title]}</h3>
               <p>{t[item.body]}</p>
-              {isLink && <span className="service-card__cta">{t.facilityViewPhotos}</span>}
+              {isLink && (
+                <span className="service-card__cta">
+                  {item.facilitySlug === ATV_SLUG
+                    ? t.facilityAtvViewPhotos
+                    : item.facilitySlug === GASTRONOMIE_SLUG
+                      ? t.facilityFoodViewPhotos
+                      : t.facilityViewPhotos}
+                </span>
+              )}
             </Tag>
           )
         })}

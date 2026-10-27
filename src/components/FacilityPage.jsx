@@ -17,6 +17,10 @@ export default function FacilityPage({ slug, t, onBack, onBook }) {
     jacuzzi: t.galleryJacuzzi,
     salt: t.gallerySalt,
     lounge: t.galleryLounge,
+    tours: t.galleryTours,
+    trails: t.galleryTrails,
+    dishes: t.galleryDishes,
+    table: t.galleryTable,
   }
 
   const flatPhotos = useMemo(() => {
@@ -121,7 +125,9 @@ export default function FacilityPage({ slug, t, onBack, onBook }) {
             <p className="eyebrow">{t[copy.aboutEyebrow]}</p>
             <h2>{t[copy.aboutTitle]}</h2>
             <p className="section-lead">{body}</p>
-            <p className="cabin-price cabin-price--muted">{t.facilitySharedNote}</p>
+            {copy.sharedNote && (
+              <p className="cabin-price cabin-price--muted">{t[copy.sharedNote]}</p>
+            )}
           </div>
           <ul className="cabin-features">
             {features.map((item) => (

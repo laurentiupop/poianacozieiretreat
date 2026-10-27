@@ -15,6 +15,24 @@ function formatPrice(price, currency, lang) {
   }
 }
 
+function mergeGallery(base, remote) {
+  if (!base) return null
+  if (!remote?.categories?.length) return base
+  return {
+    ...base,
+    hero: remote.hero || base.hero,
+    cover: remote.cover || base.cover,
+    categories: remote.categories.map((cat) => ({
+      id: cat.id,
+      photos: (cat.photos || []).map((photo) => ({
+        src: photo.src,
+        altKey: null,
+        altText: photo.alt || '',
+      })),
+    })),
+  }
+}
+
 export default function CabinPage({
   slug,
   stay,
@@ -23,13 +41,34 @@ export default function CabinPage({
   onBack,
   onBook,
 }) {
-  const gallery = galleryForSlug(slug)
+  const [gallery, setGallery] = useState(() => galleryForSlug(slug))
   const categories = gallery?.categories || []
   const copy = gallery?.copy
   const [activeCat, setActiveCat] = useState('all')
   const [lightbox, setLightbox] = useState(null)
   const [introRef, introVisible] = useInView({ threshold: 0.12 })
   const [galRef, galVisible] = useInView({ threshold: 0.08 })
+
+  useEffect(() => {
+    const base = galleryForSlug(slug)
+    setGallery(base)
+    if (!slug) return undefined
+    const controller = new AbortController()
+    const url =
+      `${import.meta.env.BASE_URL}api/gallery.php?slug=${encodeURIComponent(slug)}&lang=${lang}`.replace(
+        /\/{2,}/g,
+        '/',
+      )
+    fetch(url, { signal: controller.signal })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.ok && data.source === 'db') {
+          setGallery(mergeGallery(base, data))
+        }
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [slug, lang])
 
   const catLabels = {
     all: t.galleryAll,
@@ -40,6 +79,7 @@ export default function CabinPage({
     bathroom: t.galleryBathroom,
     bedroom: t.galleryBedroom,
     views: t.galleryViews,
+    extra: t.galleryExtra,
   }
 
   const flatPhotos = useMemo(() => {
@@ -205,11 +245,13 @@ export default function CabinPage({
               className="gallery-item"
               style={{ '--delay': `${(index % 8) * 40}ms` }}
               onClick={() => setLightbox(index)}
-              aria-label={t[photoItem.altKey] || t.cabinOpenPhoto}
+              aria-label={
+                photoItem.altText || t[photoItem.altKey] || t.cabinOpenPhoto
+              }
             >
               <img
                 src={photoItem.src}
-                alt={t[photoItem.altKey] || ''}
+                alt={photoItem.altText || t[photoItem.altKey] || ''}
                 loading="lazy"
                 decoding="async"
               />
@@ -273,7 +315,11 @@ export default function CabinPage({
             <figure className="lightbox__figure" onClick={(e) => e.stopPropagation()}>
               <img
                 src={flatPhotos[lightbox].src}
-                alt={t[flatPhotos[lightbox].altKey] || ''}
+                alt={
+                  flatPhotos[lightbox].altText ||
+                  t[flatPhotos[lightbox].altKey] ||
+                  ''
+                }
               />
               <figcaption>
                 {catLabels[flatPhotos[lightbox].category]}

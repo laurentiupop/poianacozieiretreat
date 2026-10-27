@@ -3,12 +3,19 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
+require_once dirname(__DIR__) . '/includes/schema.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 
 $lang = ($_GET['lang'] ?? 'ro') === 'en' ? 'en' : 'ro';
 $nameCol = $lang === 'en' ? 'name_en' : 'name_ro';
 $labelCol = $lang === 'en' ? 'label_en' : 'label_ro';
+
+try {
+    pcr_ensure_schema();
+} catch (Throwable $e) {
+    // continue with best effort
+}
 
 $fallback = [
     ['id' => 1, 'slug' => 'casa-din-piatra', 'name' => $lang === 'en' ? 'Casa din Piatră Guesthouse' : 'Pensiunea Casa din Piatră', 'prices' => []],
@@ -26,13 +33,18 @@ try {
     while ($row = $rows->fetch_assoc()) {
         $id = (int) $row['id'];
         $prices = [];
+        $hasOfferCols = pcr_column_exists($db, 'prices', 'is_offer');
+        $offerSelect = $hasOfferCols
+            ? ', is_offer, compare_at_price'
+            : ', 0 AS is_offer, NULL AS compare_at_price';
+
         $stmt = $db->prepare(
-            "SELECT id, {$labelCol} AS label, price_per_night, currency, min_nights, valid_from, valid_to, notes
+            "SELECT id, {$labelCol} AS label, price_per_night, currency, min_nights, valid_from, valid_to, notes{$offerSelect}
              FROM prices
              WHERE accommodation_id = ?
                AND (valid_from IS NULL OR valid_from <= ?)
                AND (valid_to IS NULL OR valid_to >= ?)
-             ORDER BY valid_from IS NOT NULL, valid_from DESC, id ASC"
+             ORDER BY is_offer DESC, valid_from IS NOT NULL, valid_from DESC, id ASC"
         );
         $stmt->bind_param('iss', $id, $today, $today);
         $stmt->execute();
@@ -47,6 +59,8 @@ try {
                 'valid_from' => $p['valid_from'],
                 'valid_to' => $p['valid_to'],
                 'notes' => $p['notes'],
+                'is_offer' => (bool) ($p['is_offer'] ?? 0),
+                'compare_at_price' => $p['compare_at_price'] !== null ? (float) $p['compare_at_price'] : null,
             ];
         }
         $stmt->close();
@@ -54,8 +68,8 @@ try {
         // If no currently valid price, show latest configured ones
         if (!$prices) {
             $all = $db->prepare(
-                "SELECT id, {$labelCol} AS label, price_per_night, currency, min_nights, valid_from, valid_to, notes
-                 FROM prices WHERE accommodation_id = ? ORDER BY id DESC LIMIT 3"
+                "SELECT id, {$labelCol} AS label, price_per_night, currency, min_nights, valid_from, valid_to, notes{$offerSelect}
+                 FROM prices WHERE accommodation_id = ? ORDER BY is_offer DESC, id DESC LIMIT 3"
             );
             $all->bind_param('i', $id);
             $all->execute();
@@ -70,6 +84,8 @@ try {
                     'valid_from' => $p['valid_from'],
                     'valid_to' => $p['valid_to'],
                     'notes' => $p['notes'],
+                    'is_offer' => (bool) ($p['is_offer'] ?? 0),
+                    'compare_at_price' => $p['compare_at_price'] !== null ? (float) $p['compare_at_price'] : null,
                 ];
             }
             $all->close();

@@ -13,8 +13,10 @@ import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
 import CabinPage from './components/CabinPage.jsx'
 import FacilityPage from './components/FacilityPage.jsx'
+import SeasonalAtmosphere from './components/SeasonalAtmosphere.jsx'
 import { galleryForSlug } from './data/cabins.js'
 import { facilityForSlug } from './data/facilities.js'
+import { resolveTheme } from './theme/resolveTheme.js'
 import {
   getInitialLang,
   persistLang,
@@ -50,8 +52,17 @@ export default function App() {
   const [contentKey, setContentKey] = useState(0)
   const [stays, setStays] = useState(() => fallbackStays(translations[getInitialLang()]))
   const [selectedStayId, setSelectedStayId] = useState(null)
+  const [bookingDates, setBookingDates] = useState({ checkIn: '', checkOut: '' })
+  const [seasonTheme, setSeasonTheme] = useState(() => resolveTheme())
   const [route, setRoute] = useState(() => parseRoute())
   const t = translations[lang]
+
+  useEffect(() => {
+    const syncTheme = () => setSeasonTheme(resolveTheme())
+    syncTheme()
+    window.addEventListener('popstate', syncTheme)
+    return () => window.removeEventListener('popstate', syncTheme)
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = lang
@@ -161,8 +172,11 @@ export default function App() {
   const detailMode = route.view === 'cabin' || route.view === 'facility'
 
   return (
-    <div className={ready ? 'app is-ready' : 'app'}>
+    <div
+      className={`app${ready ? ' is-ready' : ''}${seasonTheme ? ` theme-${seasonTheme}` : ''}`}
+    >
       <Preloader brand={t.brand} />
+      <SeasonalAtmosphere theme={seasonTheme} />
       <TopBar lang={lang} onLangChange={changeLang} t={t} />
       <Header t={t} onNavigate={goHome} cabinMode={detailMode} />
 
@@ -180,12 +194,12 @@ export default function App() {
           <FacilityPage
             slug={route.slug}
             t={t}
-            onBack={() => goHome('relax')}
+            onBack={() => goHome('experiences')}
             onBook={() => bookStay(selectedStayId)}
           />
         ) : (
           <main>
-            <Hero t={t} />
+            <Hero t={t} season={seasonTheme} />
             <About t={t} />
             <Accommodations
               t={t}
@@ -201,6 +215,9 @@ export default function App() {
               stays={stays}
               selectedId={selectedStayId}
               onSelectStay={setSelectedStayId}
+              checkIn={bookingDates.checkIn}
+              checkOut={bookingDates.checkOut}
+              onDatesChange={setBookingDates}
             />
             <BookingRequest
               t={t}
@@ -208,6 +225,9 @@ export default function App() {
               stays={stays}
               selectedId={selectedStayId}
               onSelectStay={setSelectedStayId}
+              checkIn={bookingDates.checkIn}
+              checkOut={bookingDates.checkOut}
+              onDatesChange={setBookingDates}
             />
             <Services t={t} onOpenFacility={openFacility} />
             <Contact lang={lang} t={t} />

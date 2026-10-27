@@ -32,7 +32,16 @@ function formatPrice(price, currency, lang) {
   }
 }
 
-export default function BookingRequest({ t, lang, stays, selectedId, onSelectStay }) {
+export default function BookingRequest({
+  t,
+  lang,
+  stays,
+  selectedId,
+  onSelectStay,
+  checkIn = '',
+  checkOut = '',
+  onDatesChange,
+}) {
   const [form, setForm] = useState(initial)
   const [status, setStatus] = useState(null)
   const [sending, setSending] = useState(false)
@@ -46,6 +55,13 @@ export default function BookingRequest({ t, lang, stays, selectedId, onSelectSta
       accommodation_id: String(nextId),
     }))
   }, [stays, selectedId])
+
+  useEffect(() => {
+    setForm((prev) => {
+      if (prev.check_in === checkIn && prev.check_out === checkOut) return prev
+      return { ...prev, check_in: checkIn || '', check_out: checkOut || '' }
+    })
+  }, [checkIn, checkOut])
 
   const selectedStay = stays.find((s) => String(s.id) === String(form.accommodation_id))
   const topPrice = selectedStay?.prices?.[0]
@@ -86,6 +102,12 @@ export default function BookingRequest({ t, lang, stays, selectedId, onSelectSta
       const value = event.target.value
       setForm((prev) => ({ ...prev, [field]: value }))
       if (field === 'accommodation_id') onSelectStay?.(Number(value))
+      if (field === 'check_in') {
+        onDatesChange?.({ checkIn: value, checkOut: form.check_out })
+      }
+      if (field === 'check_out') {
+        onDatesChange?.({ checkIn: form.check_in, checkOut: value })
+      }
     }
   }
 

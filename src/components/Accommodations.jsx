@@ -95,10 +95,17 @@ export default function Accommodations({ t, lang, stays, onBookStay, onOpenStay 
                 <h3>{stay.name || t[stay.meta.title]}</h3>
                 <p className="stay-lead">{t[stay.meta.lead]}</p>
                 {topPrice ? (
-                  <p className="stay-price">
+                  <p className={`stay-price${topPrice.is_offer ? ' stay-price--offer' : ''}`}>
+                    {topPrice.is_offer && <span className="stay-offer-badge">{t.offerBadge}</span>}
                     <strong>
                       {formatPrice(topPrice.price_per_night, topPrice.currency, lang)}
                     </strong>
+                    {topPrice.compare_at_price != null &&
+                      topPrice.compare_at_price > topPrice.price_per_night && (
+                        <span className="stay-price-was">
+                          {formatPrice(topPrice.compare_at_price, topPrice.currency, lang)}
+                        </span>
+                      )}
                     <span>
                       {' '}
                       / {t.priceNight}
