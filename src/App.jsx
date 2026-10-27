@@ -12,6 +12,7 @@ import BookingRequest from './components/BookingRequest.jsx'
 import Services from './components/Services.jsx'
 import FacilityTeaser from './components/FacilityTeaser.jsx'
 import Contact from './components/Contact.jsx'
+import Location from './components/Location.jsx'
 import Footer from './components/Footer.jsx'
 import CabinPage from './components/CabinPage.jsx'
 import FacilityPage from './components/FacilityPage.jsx'
@@ -308,6 +309,7 @@ export default function App() {
             />
             <Services t={t} onOpenFacility={openFacility} />
             <Contact lang={lang} t={t} />
+            <Location lang={lang} t={t} />
           </main>
         )}
         <Footer t={t} theme={seasonTheme} />

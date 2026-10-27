@@ -400,5 +400,14 @@
   "footerSocial": "Social",
   "socialFacebook": "Facebook",
   "socialInstagram": "Instagram",
-  "socialTiktok": "TikTok"
+  "socialTiktok": "TikTok",
+  "locationEyebrow": "Unde ne găsești",
+  "locationTitle": "Pe hartă & pe Google",
+  "locationLead": "Suntem în Poiana, Perișani (Vâlcea), în Parcul Național Cozia. Vezi locația pe hartă și recenziile oaspeților pe Google.",
+  "locationMapTitle": "Hartă Poiana Coziei Retreat",
+  "locationReviewsCount": "{n} de recenzii pe Google",
+  "locationReviewsNote": "Recenziile complete se deschid pe Google Maps — ratingul de mai sus vine din listarea oficială a pensiunii.",
+  "locationSeeReviews": "Vezi recenziile pe Google",
+  "locationOpenMaps": "Deschide în Maps",
+  "locationWriteReview": "Lasă o recenzie"
 }

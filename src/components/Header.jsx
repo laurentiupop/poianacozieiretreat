@@ -101,6 +101,15 @@ export default function Header({ t, onNavigate, cabinMode = false, theme = null 
           {t.navContact}
         </a>
         <a
+          href="#location"
+          onClick={(e) => {
+            e.preventDefault()
+            go('location')
+          }}
+        >
+          {t.locationEyebrow}
+        </a>
+        <a
           className="nav-cta"
           href="#booking"
           onClick={(e) => {

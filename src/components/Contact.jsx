@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../i18n.js'
+import { GOOGLE_PLACE } from '../data/location.js'
 import { useInView } from '../hooks/useInView.js'
 
 const initial = { name: '', email: '', message: '', website: '' }
@@ -62,7 +63,9 @@ export default function Contact({ lang, t }) {
             </span>
             <div>
               <strong>{t.addressLabel}</strong>
-              <span>{t.addressValue}</span>
+              <a href={GOOGLE_PLACE.mapsUrl} target="_blank" rel="noopener noreferrer">
+                {t.addressValue}
+              </a>
             </div>
           </li>
           <li>

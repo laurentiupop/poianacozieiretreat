@@ -400,5 +400,14 @@
   "footerSocial": "Réseaux",
   "socialFacebook": "Facebook",
   "socialInstagram": "Instagram",
-  "socialTiktok": "TikTok"
+  "socialTiktok": "TikTok",
+  "locationEyebrow": "Où nous trouver",
+  "locationTitle": "Sur la carte & sur Google",
+  "locationLead": "Nous sommes à Poiana, Perișani (Vâlcea), dans le parc national de Cozia. Carte et avis Google.",
+  "locationMapTitle": "Carte Poiana Coziei Retreat",
+  "locationReviewsCount": "{n} avis Google",
+  "locationReviewsNote": "Les avis complets s’ouvrent sur Google Maps — la note ci-dessus vient de la fiche officielle.",
+  "locationSeeReviews": "Voir les avis sur Google",
+  "locationOpenMaps": "Ouvrir dans Maps",
+  "locationWriteReview": "Écrire un avis"
 }

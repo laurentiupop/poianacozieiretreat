@@ -400,5 +400,14 @@
   "footerSocial": "Društvene mreže",
   "socialFacebook": "Facebook",
   "socialInstagram": "Instagram",
-  "socialTiktok": "TikTok"
+  "socialTiktok": "TikTok",
+  "locationEyebrow": "Gde nas naći",
+  "locationTitle": "Na mapi i na Google-u",
+  "locationLead": "Nalazimo se u Poiani, Perișani (Vâlcea), u Nacionalnom parku Cozia. Pogledajte mapu i Google recenzije.",
+  "locationMapTitle": "Mapa Poiana Coziei Retreat",
+  "locationReviewsCount": "{n} Google recenzija",
+  "locationReviewsNote": "Celokupne recenzije se otvaraju na Google Maps — ocena iznad dolazi sa zvanične liste.",
+  "locationSeeReviews": "Pogledaj recenzije na Google-u",
+  "locationOpenMaps": "Otvori u Maps",
+  "locationWriteReview": "Napiši recenziju"
 }

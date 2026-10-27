@@ -400,5 +400,14 @@
   "footerSocial": "Közösségi",
   "socialFacebook": "Facebook",
   "socialInstagram": "Instagram",
-  "socialTiktok": "TikTok"
+  "socialTiktok": "TikTok",
+  "locationEyebrow": "Hol vagyunk",
+  "locationTitle": "A térképen és a Google-on",
+  "locationLead": "Poianában vagyunk, Perișani (Vâlcea), a Cozia Nemzeti Parkban. Nézd meg a térképet és a Google-értékeléseket.",
+  "locationMapTitle": "Poiana Coziei Retreat térkép",
+  "locationReviewsCount": "{n} Google-értékelés",
+  "locationReviewsNote": "A teljes értékelések a Google Maps-en nyílnak meg — a fenti értékelés a hivatalos listából származik.",
+  "locationSeeReviews": "Értékelések a Google-on",
+  "locationOpenMaps": "Megnyitás Maps-ben",
+  "locationWriteReview": "Értékelés írása"
 }

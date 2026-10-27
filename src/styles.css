@@ -2498,6 +2498,130 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   }
 }
 
+/* —— Location / map + Google reviews —— */
+.location {
+  background: var(--paper);
+  padding-bottom: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.location-heading {
+  max-width: 40rem;
+}
+
+.location-grid {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 900px) {
+  .location-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(16rem, 0.85fr);
+    gap: 1.75rem;
+    align-items: stretch;
+  }
+}
+
+.location-map {
+  position: relative;
+  min-height: clamp(260px, 42vw, 420px);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #d8e0d9;
+}
+
+.location-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: clamp(260px, 42vw, 420px);
+  border: 0;
+}
+
+.location-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.35rem 1.4rem 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--ivory);
+}
+
+.location-place {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--forest-deep);
+  line-height: 1.2;
+}
+
+.location-address {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.location-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.location-score {
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--forest-deep);
+  font-weight: 700;
+}
+
+.location-stars {
+  display: inline-flex;
+  gap: 0.12rem;
+  letter-spacing: 0.02em;
+  color: rgba(26, 51, 38, 0.22);
+  font-size: 1.15rem;
+}
+
+.location-stars .is-on {
+  color: #c4a574;
+}
+
+.location-count {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.location-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.location-btn-dark {
+  background: transparent;
+  border-color: rgba(26, 51, 38, 0.22);
+  color: var(--forest);
+}
+
+.location-btn-dark:hover:not(:disabled) {
+  background: rgba(26, 51, 38, 0.05);
+  color: var(--forest-deep);
+}
+
 /* —— Contact —— */
 .contact {
   display: grid;

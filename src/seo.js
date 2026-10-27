@@ -226,8 +226,15 @@ export function applySeo(route, lang = 'ro') {
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 45.3167,
-      longitude: 24.3167,
+      latitude: 45.337031,
+      longitude: 24.45951,
+    },
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: 5,
+      reviewCount: 383,
+      bestRating: 5,
+      worstRating: 1,
     },
     priceRange: '$$',
     knowsLanguage: ['ro', 'en'],

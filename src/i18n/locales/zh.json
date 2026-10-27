@@ -400,5 +400,14 @@
   "footerSocial": "社交",
   "socialFacebook": "Facebook",
   "socialInstagram": "Instagram",
-  "socialTiktok": "TikTok"
+  "socialTiktok": "TikTok",
+  "locationEyebrow": "如何找到我们",
+  "locationTitle": "地图与 Google 评价",
+  "locationLead": "我们位于 Vâlcea 县 Perișani 的 Poiana，在 Cozia 国家公园内。查看地图与 Google 评价。",
+  "locationMapTitle": "Poiana Coziei Retreat 地图",
+  "locationReviewsCount": "{n} 条 Google 评价",
+  "locationReviewsNote": "完整评价在 Google 地图打开——上方评分来自官方商家信息。",
+  "locationSeeReviews": "在 Google 查看评价",
+  "locationOpenMaps": "在地图中打开",
+  "locationWriteReview": "写评价"
 }

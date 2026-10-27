@@ -29,6 +29,12 @@ export default function Footer({ t, theme = null }) {
             <li>
               <a href="#contact">{t.navContact}</a>
             </li>
+            <li>
+              <a href="#location">{t.locationEyebrow}</a>
+            </li>
+            <li>
+              <a href="#location">{t.locationEyebrow}</a>
+            </li>
           </ul>
         </div>
 
