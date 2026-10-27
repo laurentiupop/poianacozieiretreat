@@ -92,8 +92,8 @@ const atv = {
 const gastronomie = {
   slug: GASTRONOMIE_SLUG,
   sectionId: 'food',
-  hero: `${mediaBase(GASTRONOMIE_SLUG)}/grill-platou-mix.jpg`,
-  cover: `${mediaBase(GASTRONOMIE_SLUG)}/grill-platou-mix.jpg`,
+  hero: `${mediaBase(GASTRONOMIE_SLUG)}/aperitiv-masa-mosaic.jpg`,
+  cover: `${mediaBase(GASTRONOMIE_SLUG)}/aperitiv-masa-mosaic.jpg`,
   copy: {
     title: 'facilityFoodTitle',
     lead: 'facilityFoodLead',
@@ -124,13 +124,13 @@ const gastronomie = {
     {
       id: 'table',
       photos: [
-        photo(GASTRONOMIE_SLUG, 'grill-platou-mix', 'foodPhotoGrill'),
-        photo(GASTRONOMIE_SLUG, 'platou-taranesc', 'foodPhotoPlatouTaranesc'),
-        photo(GASTRONOMIE_SLUG, 'platou-mic-dejun', 'foodPhotoPlatouMicDejun'),
         photo(GASTRONOMIE_SLUG, 'aperitiv-masa-mosaic', 'foodPhotoAperitivMosaic'),
+        photo(GASTRONOMIE_SLUG, 'platou-taranesc', 'foodPhotoPlatouTaranesc'),
+        photo(GASTRONOMIE_SLUG, 'aperitiv-textile', 'foodPhotoAperitivTextile'),
         photo(GASTRONOMIE_SLUG, 'aperitiv-platou-lemn', 'foodPhotoAperitivLemn'),
         photo(GASTRONOMIE_SLUG, 'platou-aperitiv-afumat', 'foodPhotoAperitivAfumat'),
-        photo(GASTRONOMIE_SLUG, 'aperitiv-textile', 'foodPhotoAperitivTextile'),
+        photo(GASTRONOMIE_SLUG, 'grill-platou-mix', 'foodPhotoGrill'),
+        photo(GASTRONOMIE_SLUG, 'platou-mic-dejun', 'foodPhotoPlatouMicDejun'),
         photo(GASTRONOMIE_SLUG, 'paine-munte', 'foodPhotoPaine'),
         photo(GASTRONOMIE_SLUG, 'cozonac-terasa', 'foodPhotoCozonacTerasa'),
       ],
