@@ -34,6 +34,9 @@ pcr_flash_render();
     <span>În construcție (production)</span>
     <div style="margin-top:0.55rem">
       <a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări →</a>
+      <?php if ($underConstruction): ?>
+        · <a href="/?site_preview=1" target="_blank" rel="noopener">Previzualizare site</a>
+      <?php endif; ?>
     </div>
   </div>
 </div>

@@ -42,14 +42,15 @@ pcr_flash_render();
 <div class="panel">
   <h2>Mod „în construcție” (production)</h2>
   <p class="hint">
-    Când este activ, vizitatorii pe <strong>poianacozieiretreat.ro</strong> văd o pagină de mentenanță
-    (HTTP 503). Adminul autentificat poate în continuare vedea site-ul complet.
-    Site-ul de test (<code>/test/</code>) nu este afectat.
+    Când este activ, <strong>oricine</strong> pe <strong>poianacozieiretreat.ro</strong> vede pagina
+    „În construcție” (inclusiv dacă ești logat în admin). Panoul <code>/admin</code> rămâne accesibil.
+    Pentru a vedea site-ul real cât timp poarta e activă, folosește linkul de previzualizare de mai jos
+    (necesită login admin). Site-ul de test (<code>/test/</code>) nu este afectat.
   </p>
   <p>
     Status actual:
     <?php if ($enabled): ?>
-      <span class="badge badge-rejected">ACTIV — site public ascuns</span>
+      <span class="badge badge-rejected">ACTIV — site public = pagină în construcție</span>
     <?php else: ?>
       <span class="badge badge-confirmed">Dezactivat — site public deschis</span>
     <?php endif; ?>
@@ -67,7 +68,7 @@ pcr_flash_render();
       <button class="btn" type="submit">Salvează</button>
       <a class="btn btn-ghost" href="/" target="_blank" rel="noopener">Deschide site-ul public</a>
       <?php if ($enabled): ?>
-        <a class="btn btn-ghost" href="/?force_construction=1" target="_blank" rel="noopener">Previzualizează poarta</a>
+        <a class="btn btn-ghost" href="/?site_preview=1" target="_blank" rel="noopener">Previzualizează site-ul (admin)</a>
       <?php endif; ?>
     </div>
   </form>

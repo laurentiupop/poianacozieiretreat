@@ -66,15 +66,20 @@ function pcr_under_construction_message(): string
 
 /**
  * True when the public production site should show the construction gate.
- * Admin session can still browse the live site.
+ * Always shown when enabled — including for logged-in admins — unless
+ * they explicitly open ?site_preview=1 while authenticated.
  */
 function pcr_should_show_under_construction(): bool
 {
     if (!pcr_under_construction_enabled()) {
         return false;
     }
-    // Logged-in admins still see the full site
-    if (function_exists('pcr_admin_logged_in') && pcr_admin_logged_in()) {
+    $preview = isset($_GET['site_preview']) && (string) $_GET['site_preview'] === '1';
+    if (
+        $preview
+        && function_exists('pcr_admin_logged_in')
+        && pcr_admin_logged_in()
+    ) {
         return false;
     }
     return true;

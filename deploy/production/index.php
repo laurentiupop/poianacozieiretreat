@@ -21,15 +21,6 @@ try {
     // continue — construction check fails open if DB is down
 }
 
-// Admin preview of the construction gate (even when logged in)
-if (
-    isset($_GET['force_construction'])
-    && (string) $_GET['force_construction'] === '1'
-    && pcr_under_construction_enabled()
-) {
-    pcr_render_under_construction();
-}
-
 if (pcr_should_show_under_construction()) {
     pcr_render_under_construction();
 }
