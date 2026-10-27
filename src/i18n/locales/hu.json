@@ -392,5 +392,8 @@
   "bookActivityPerPerson": "főnként",
   "bookActivityPerNight": "éjszakánként",
   "bookActivitiesTotal": "Programok összesen (becslés)",
-  "bookEstimateTotal": "Becsült összesen (szállás + programok)"
+  "bookEstimateTotal": "Becsült összesen (szállás + programok)",
+  "whatsappLabel": "Chat WhatsApp-on",
+  "whatsappShort": "WhatsApp",
+  "whatsappPrefill": "Szia! Érdeklődnék a Poiana Coziei Retreat szállásáról."
 }

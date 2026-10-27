@@ -7,6 +7,7 @@ import About from './components/About.jsx'
 import Accommodations from './components/Accommodations.jsx'
 import OfferModal from './components/OfferModal.jsx'
 import BackToTop from './components/BackToTop.jsx'
+import WhatsAppFloat from './components/WhatsAppFloat.jsx'
 import AvailabilityCalendar from './components/AvailabilityCalendar.jsx'
 import BookingRequest from './components/BookingRequest.jsx'
 import Services from './components/Services.jsx'
@@ -320,6 +321,7 @@ export default function App() {
         onBook={bookStay}
         onOpenStay={openCabin}
       />
+      <WhatsAppFloat t={t} />
       <BackToTop
         t={t}
         onGoTop={() => {

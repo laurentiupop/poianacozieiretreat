@@ -392,5 +392,8 @@
   "bookActivityPerPerson": "par personne",
   "bookActivityPerNight": "par nuit",
   "bookActivitiesTotal": "Total activités (estimation)",
-  "bookEstimateTotal": "Total estimé (hébergement + activités)"
+  "bookEstimateTotal": "Total estimé (hébergement + activités)",
+  "whatsappLabel": "Discuter sur WhatsApp",
+  "whatsappShort": "WhatsApp",
+  "whatsappPrefill": "Bonjour ! Je souhaite des infos pour un séjour à Poiana Coziei Retreat."
 }

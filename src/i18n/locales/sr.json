@@ -392,5 +392,8 @@
   "bookActivityPerPerson": "po osobi",
   "bookActivityPerNight": "po noći",
   "bookActivitiesTotal": "Ukupno aktivnosti (procena)",
-  "bookEstimateTotal": "Ukupna procena (smeštaj + aktivnosti)"
+  "bookEstimateTotal": "Ukupna procena (smeštaj + aktivnosti)",
+  "whatsappLabel": "Ćaskanje na WhatsApp-u",
+  "whatsappShort": "WhatsApp",
+  "whatsappPrefill": "Zdravo! Želeo/la bih informacije o smeštaju u Poiana Coziei Retreat."
 }

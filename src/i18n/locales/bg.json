@@ -392,5 +392,8 @@
   "bookActivityPerPerson": "на човек",
   "bookActivityPerNight": "на нощувка",
   "bookActivitiesTotal": "Общо дейности (оценка)",
-  "bookEstimateTotal": "Общо оценка (настаняване + дейности)"
+  "bookEstimateTotal": "Общо оценка (настаняване + дейности)",
+  "whatsappLabel": "Чат във WhatsApp",
+  "whatsappShort": "WhatsApp",
+  "whatsappPrefill": "Здравейте! Искам информация за настаняване в Poiana Coziei Retreat."
 }

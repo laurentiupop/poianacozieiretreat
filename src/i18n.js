@@ -12,6 +12,8 @@ import zh from './i18n/locales/zh.json'
 export const CONTACT_EMAIL = 'contact@poianacozieiretreat.ro'
 export const CONTACT_PHONE = '0737017806'
 export const CONTACT_PHONE_TEL = '+40737017806'
+/** WhatsApp number in international format, digits only (no +). */
+export const CONTACT_WHATSAPP = '40737017806'
 
 /** Supported UI languages (code → label in native script where helpful). */
 export const LANGUAGES = [

@@ -392,5 +392,8 @@
   "bookActivityPerPerson": "每人",
   "bookActivityPerNight": "每晚",
   "bookActivitiesTotal": "活动合计（估算）",
-  "bookEstimateTotal": "预计总计（住宿 + 活动）"
+  "bookEstimateTotal": "预计总计（住宿 + 活动）",
+  "whatsappLabel": "通过 WhatsApp 聊天",
+  "whatsappShort": "WhatsApp",
+  "whatsappPrefill": "您好！我想了解 Poiana Coziei Retreat 的住宿信息。"
 }

@@ -392,5 +392,8 @@
   "bookActivityPerPerson": "pe persoană",
   "bookActivityPerNight": "pe noapte",
   "bookActivitiesTotal": "Total activități (estimat)",
-  "bookEstimateTotal": "Total estimat (cazare + activități)"
+  "bookEstimateTotal": "Total estimat (cazare + activități)",
+  "whatsappLabel": "Chat pe WhatsApp",
+  "whatsappShort": "WhatsApp",
+  "whatsappPrefill": "Bună! Aș dori detalii despre cazare la Poiana Coziei Retreat."
 }
