@@ -96,9 +96,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $filter = (string) ($_GET['status'] ?? 'all');
-$sql = 'SELECT r.*, a.name_ro AS acc_name
+$sql = 'SELECT r.*, a.name_ro AS acc_name,
+               d.name AS decided_by_name, d.username AS decided_by_user, d.email AS decided_by_email
         FROM reservation_requests r
-        LEFT JOIN accommodations a ON a.id = r.accommodation_id';
+        LEFT JOIN accommodations a ON a.id = r.accommodation_id
+        LEFT JOIN admins d ON d.id = r.decided_by';
 if (in_array($filter, ['pending', 'confirmed', 'rejected', 'cancelled', 'proposed'], true)) {
     $sql .= " WHERE r.status = '" . $db->real_escape_string($filter) . "'";
 }
@@ -221,6 +223,24 @@ pcr_flash_render();
       <button class="btn btn-danger" type="submit">Șterge</button>
     </form>
     <p class="muted">Primită: <?= pcr_h($r['created_at']) ?></p>
+    <?php if (!empty($r['decided_by']) || !empty($r['decided_at'])): ?>
+      <p class="muted">
+        Decizie:
+        <?php
+          $who = trim((string) ($r['decided_by_name'] ?? ''));
+          if ($who === '') {
+              $who = (string) ($r['decided_by_user'] ?? '');
+          }
+          echo $who !== '' ? pcr_h($who) : 'admin #' . (int) $r['decided_by'];
+          if (!empty($r['decided_by_email'])) {
+              echo ' · ' . pcr_h($r['decided_by_email']);
+          }
+          if (!empty($r['decided_at'])) {
+              echo ' · ' . pcr_h($r['decided_at']);
+          }
+        ?>
+      </p>
+    <?php endif; ?>
   </div>
 <?php endwhile; ?>
 <?php pcr_admin_footer(); ?>

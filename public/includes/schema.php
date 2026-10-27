@@ -97,6 +97,48 @@ function pcr_ensure_schema(?mysqli $db = null): void
     require_once __DIR__ . '/settings.php';
     pcr_ensure_site_settings($db);
 
+    if (pcr_table_exists($db, 'admins')) {
+        if (!pcr_column_exists($db, 'admins', 'name')) {
+            $db->query(
+                "ALTER TABLE admins
+                 ADD COLUMN name VARCHAR(120) NOT NULL DEFAULT '' AFTER username"
+            );
+        }
+        if (!pcr_column_exists($db, 'admins', 'email')) {
+            $db->query(
+                'ALTER TABLE admins
+                 ADD COLUMN email VARCHAR(180) NULL AFTER name'
+            );
+            // Unique allows multiple NULLs
+            @$db->query('ALTER TABLE admins ADD UNIQUE KEY uq_admins_email (email)');
+        }
+        if (!pcr_column_exists($db, 'admins', 'phone')) {
+            $db->query(
+                'ALTER TABLE admins
+                 ADD COLUMN phone VARCHAR(40) NULL AFTER email'
+            );
+        }
+        if (!pcr_column_exists($db, 'admins', 'notes')) {
+            $db->query(
+                'ALTER TABLE admins
+                 ADD COLUMN notes TEXT NULL AFTER phone'
+            );
+        }
+        if (!pcr_column_exists($db, 'admins', 'is_active')) {
+            $db->query(
+                'ALTER TABLE admins
+                 ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1 AFTER notes'
+            );
+        }
+        if (!pcr_column_exists($db, 'admins', 'updated_at')) {
+            $db->query(
+                'ALTER TABLE admins
+                 ADD COLUMN updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                 ON UPDATE CURRENT_TIMESTAMP AFTER created_at'
+            );
+        }
+    }
+
     if (pcr_table_exists($db, 'reservation_requests')) {
         if (!pcr_column_exists($db, 'reservation_requests', 'action_token')) {
             $db->query(
@@ -119,6 +161,20 @@ function pcr_ensure_schema(?mysqli $db = null): void
             $db->query(
                 "ALTER TABLE reservation_requests
                  ADD COLUMN guest_lang CHAR(5) NOT NULL DEFAULT 'ro' AFTER proposed_note"
+            );
+        }
+        if (!pcr_column_exists($db, 'reservation_requests', 'decided_by')) {
+            $db->query(
+                'ALTER TABLE reservation_requests
+                 ADD COLUMN decided_by INT UNSIGNED NULL AFTER admin_note,
+                 ADD COLUMN decided_at TIMESTAMP NULL DEFAULT NULL AFTER decided_by,
+                 ADD KEY idx_req_decided_by (decided_by)'
+            );
+            // Best-effort FK (ignore if it fails on older MySQL)
+            @$db->query(
+                'ALTER TABLE reservation_requests
+                 ADD CONSTRAINT fk_req_decided_by
+                 FOREIGN KEY (decided_by) REFERENCES admins (id) ON DELETE SET NULL'
             );
         }
         // Expand status enum with "proposed"

@@ -83,11 +83,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new RuntimeException('ADMIN_PASS missing in config');
         }
         $hash = password_hash($adminPass, PASSWORD_DEFAULT);
-        $insAdmin = $db->prepare(
-            'INSERT INTO admins (username, password_hash) VALUES (?, ?)
-             ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash)'
-        );
-        $insAdmin->bind_param('ss', $adminUser, $hash);
+        $adminEmail = (string) ($cfg['admin_email'] ?? '');
+        if ($adminEmail === '' || !filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+            $adminEmail = null;
+        }
+        $adminName = (string) ($cfg['admin_name'] ?? 'Administrator');
+        // Prefer extended columns when present (after schema.sql / ensure_schema)
+        $hasName = false;
+        try {
+            $chk = $db->query("SHOW COLUMNS FROM admins LIKE 'name'");
+            $hasName = $chk && $chk->num_rows > 0;
+        } catch (Throwable $e) {
+            $hasName = false;
+        }
+        if ($hasName) {
+            $insAdmin = $db->prepare(
+                'INSERT INTO admins (username, password_hash, name, email, is_active)
+                 VALUES (?, ?, ?, ?, 1)
+                 ON DUPLICATE KEY UPDATE
+                   password_hash = VALUES(password_hash),
+                   name = IF(name = \'\' OR name IS NULL, VALUES(name), name),
+                   email = COALESCE(email, VALUES(email)),
+                   is_active = 1'
+            );
+            $insAdmin->bind_param('ssss', $adminUser, $hash, $adminName, $adminEmail);
+        } else {
+            $insAdmin = $db->prepare(
+                'INSERT INTO admins (username, password_hash) VALUES (?, ?)
+                 ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash)'
+            );
+            $insAdmin->bind_param('ss', $adminUser, $hash);
+        }
         $insAdmin->execute();
         $insAdmin->close();
 

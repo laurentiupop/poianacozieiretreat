@@ -27,25 +27,44 @@ function pcr_generate_action_token(): string
 
 /**
  * Log in as the primary admin account (for email magic links).
+ * Uses the currently logged-in admin when present so decisions are attributed correctly.
  */
 function pcr_admin_auto_login(): bool
 {
+    require_once __DIR__ . '/auth.php';
+
     if (pcr_admin_logged_in()) {
         return true;
     }
 
     $db = pcr_db();
+    try {
+        pcr_ensure_schema($db);
+    } catch (Throwable $e) {
+        // continue
+    }
     $cfg = pcr_load_db_config();
     $preferred = (string) ($cfg['admin_user'] ?? 'admin');
+    $hasActive = pcr_column_exists($db, 'admins', 'is_active');
+    $hasName = pcr_column_exists($db, 'admins', 'name');
+    $cols = 'id, username';
+    if ($hasName) {
+        $cols .= ', name, email';
+    }
+    if ($hasActive) {
+        $cols .= ', is_active';
+    }
+    $activeSql = $hasActive ? ' AND is_active = 1' : '';
 
-    $stmt = $db->prepare('SELECT id, username FROM admins WHERE username = ? LIMIT 1');
+    $stmt = $db->prepare("SELECT {$cols} FROM admins WHERE username = ?{$activeSql} LIMIT 1");
     $stmt->bind_param('s', $preferred);
     $stmt->execute();
     $row = $stmt->get_result()->fetch_assoc();
     $stmt->close();
 
     if (!$row) {
-        $res = $db->query('SELECT id, username FROM admins ORDER BY id ASC LIMIT 1');
+        $where = $hasActive ? 'WHERE is_active = 1' : '';
+        $res = $db->query("SELECT {$cols} FROM admins {$where} ORDER BY id ASC LIMIT 1");
         $row = $res ? $res->fetch_assoc() : null;
     }
 
@@ -53,11 +72,28 @@ function pcr_admin_auto_login(): bool
         return false;
     }
 
-    session_regenerate_id(true);
-    $_SESSION['admin_id'] = (int) $row['id'];
-    $_SESSION['admin_user'] = $row['username'];
+    pcr_admin_session_from_row($row);
     $_SESSION['admin_via_email'] = 1;
     return true;
+}
+
+function pcr_reservation_mark_decided(mysqli $db, int $id): void
+{
+    if ($id <= 0 || !pcr_column_exists($db, 'reservation_requests', 'decided_by')) {
+        return;
+    }
+    $adminId = function_exists('pcr_current_admin_id')
+        ? pcr_current_admin_id()
+        : (int) ($_SESSION['admin_id'] ?? 0);
+    if ($adminId <= 0) {
+        return;
+    }
+    $stmt = $db->prepare(
+        'UPDATE reservation_requests SET decided_by = ?, decided_at = NOW() WHERE id = ?'
+    );
+    $stmt->bind_param('ii', $adminId, $id);
+    $stmt->execute();
+    $stmt->close();
 }
 
 /**
@@ -275,6 +311,7 @@ function pcr_reservation_accept(mysqli $db, array $row, ?string $adminNote = nul
     $stmt->bind_param('sssi', $note, $checkIn, $checkOut, $id);
     $stmt->execute();
     $stmt->close();
+    pcr_reservation_mark_decided($db, $id);
 
     $row['check_in'] = $checkIn;
     $row['check_out'] = $checkOut;
@@ -292,6 +329,7 @@ function pcr_reservation_reject(mysqli $db, array $row, ?string $adminNote = nul
     $stmt->bind_param('si', $note, $id);
     $stmt->execute();
     $stmt->close();
+    pcr_reservation_mark_decided($db, $id);
 }
 
 function pcr_reservation_propose(
@@ -336,4 +374,5 @@ function pcr_reservation_propose(
     }
     $stmt->execute();
     $stmt->close();
+    pcr_reservation_mark_decided($db, $id);
 }

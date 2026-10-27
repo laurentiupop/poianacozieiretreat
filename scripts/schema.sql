@@ -4,9 +4,16 @@ CREATE TABLE IF NOT EXISTS admins (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   username VARCHAR(64) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
+  name VARCHAR(120) NOT NULL DEFAULT '',
+  email VARCHAR(180) NULL,
+  phone VARCHAR(40) NULL,
+  notes TEXT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_admins_username (username)
+  UNIQUE KEY uq_admins_username (username),
+  UNIQUE KEY uq_admins_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS accommodations (
@@ -80,12 +87,16 @@ CREATE TABLE IF NOT EXISTS reservation_requests (
   message TEXT NULL,
   status ENUM('pending','confirmed','rejected','cancelled') NOT NULL DEFAULT 'pending',
   admin_note TEXT NULL,
+  decided_by INT UNSIGNED NULL,
+  decided_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_req_status (status, created_at),
   KEY idx_req_acc (accommodation_id),
-  CONSTRAINT fk_req_acc FOREIGN KEY (accommodation_id) REFERENCES accommodations (id) ON DELETE SET NULL
+  KEY idx_req_decided_by (decided_by),
+  CONSTRAINT fk_req_acc FOREIGN KEY (accommodation_id) REFERENCES accommodations (id) ON DELETE SET NULL,
+  CONSTRAINT fk_req_decided_by FOREIGN KEY (decided_by) REFERENCES admins (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS activities (
