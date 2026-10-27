@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 
-/** Soft full-page particles only for winter snow & autumn leaves (no Easter figures). */
+/** Full-page falling snow (winter) and drifting leaves (autumn). */
 
 const COUNTS = {
-  christmas: 22,
-  autumn: 14,
+  christmas: 36,
+  autumn: 24,
 }
 
 function rand(min, max) {
@@ -16,25 +16,45 @@ function makeParticle(theme, w, h) {
     return {
       x: rand(0, w),
       y: rand(-h * 0.2, h),
-      r: rand(1.1, 3.2),
-      vy: rand(0.22, 0.75),
-      vx: rand(-0.22, 0.22),
-      o: rand(0.22, 0.48),
+      r: rand(1.4, 3.8),
+      vy: rand(0.28, 0.95),
+      vx: rand(-0.28, 0.28),
+      o: rand(0.35, 0.7),
       wobble: rand(0, Math.PI * 2),
-      wobbleSpeed: rand(0.01, 0.03),
+      wobbleSpeed: rand(0.01, 0.035),
     }
   }
   return {
     x: rand(0, w),
     y: rand(-h * 0.15, h),
-    s: rand(6, 12),
-    vy: rand(0.3, 0.95),
-    vx: rand(-0.85, -0.12),
+    s: rand(8, 16),
+    vy: rand(0.4, 1.15),
+    vx: rand(-1.05, -0.2),
     rot: rand(0, Math.PI * 2),
-    vr: rand(-0.03, 0.03),
+    vr: rand(-0.04, 0.04),
     hue: rand(18, 42),
-    o: rand(0.22, 0.42),
+    o: rand(0.4, 0.72),
   }
+}
+
+function drawSnowflake(ctx, p) {
+  ctx.beginPath()
+  ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+  ctx.fillStyle = `rgba(255,255,255,${p.o})`
+  ctx.fill()
+}
+
+function drawLeaf(ctx, p) {
+  ctx.save()
+  ctx.translate(p.x, p.y)
+  ctx.rotate(p.rot)
+  ctx.beginPath()
+  ctx.moveTo(0, -p.s * 0.55)
+  ctx.quadraticCurveTo(p.s * 0.55, 0, 0, p.s * 0.55)
+  ctx.quadraticCurveTo(-p.s * 0.55, 0, 0, -p.s * 0.55)
+  ctx.fillStyle = `hsla(${p.hue}, 70%, 46%, ${p.o})`
+  ctx.fill()
+  ctx.restore()
 }
 
 export default function SeasonalAtmosphere({ theme }) {
@@ -68,7 +88,7 @@ export default function SeasonalAtmosphere({ theme }) {
       canvas.style.width = `${w}px`
       canvas.style.height = `${h}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const n = reduced ? Math.max(1, Math.floor(COUNTS[theme] / 3)) : COUNTS[theme]
+      const n = reduced ? Math.max(4, Math.floor(COUNTS[theme] / 3)) : COUNTS[theme]
       particles = Array.from({ length: n }, () => makeParticle(theme, w, h))
     }
 
@@ -76,46 +96,45 @@ export default function SeasonalAtmosphere({ theme }) {
     window.addEventListener('resize', resize)
 
     if (reduced) {
+      ctx.clearRect(0, 0, w, h)
+      for (const p of particles) {
+        if (theme === 'christmas') drawSnowflake(ctx, p)
+        else drawLeaf(ctx, p)
+      }
       return () => window.removeEventListener('resize', resize)
     }
 
+    let t = 0
     const tick = () => {
+      t += 1
       ctx.clearRect(0, 0, w, h)
+
       if (theme === 'christmas') {
         for (const p of particles) {
           p.wobble += p.wobbleSpeed
           p.y += p.vy
-          p.x += p.vx + Math.sin(p.wobble) * 0.3
+          p.x += p.vx + Math.sin(p.wobble) * 0.4
           if (p.y > h + 8) {
             p.y = -8
             p.x = rand(0, w)
           }
-          ctx.beginPath()
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-          ctx.fillStyle = `rgba(255,255,255,${p.o})`
-          ctx.fill()
+          if (p.x < -8) p.x = w + 8
+          if (p.x > w + 8) p.x = -8
+          drawSnowflake(ctx, p)
         }
       } else {
         for (const p of particles) {
           p.y += p.vy
-          p.x += p.vx + Math.sin(p.rot) * 0.35
+          p.x += p.vx + Math.sin(t * 0.02 + p.rot) * 0.45
           p.rot += p.vr
           if (p.y > h + 20 || p.x < -30) {
             p.y = rand(-40, -10)
-            p.x = rand(w * 0.2, w + 40)
+            p.x = rand(w * 0.15, w + 50)
           }
-          ctx.save()
-          ctx.translate(p.x, p.y)
-          ctx.rotate(p.rot)
-          ctx.beginPath()
-          ctx.moveTo(0, -p.s * 0.55)
-          ctx.quadraticCurveTo(p.s * 0.55, 0, 0, p.s * 0.55)
-          ctx.quadraticCurveTo(-p.s * 0.55, 0, 0, -p.s * 0.55)
-          ctx.fillStyle = `hsla(${p.hue}, 65%, 48%, ${p.o})`
-          ctx.fill()
-          ctx.restore()
+          drawLeaf(ctx, p)
         }
       }
+
       rafRef.current = window.requestAnimationFrame(tick)
     }
 
