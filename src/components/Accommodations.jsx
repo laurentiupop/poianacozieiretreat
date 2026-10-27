@@ -1,5 +1,5 @@
 import { useInView } from '../hooks/useInView.js'
-import { galleryForSlug } from '../data/casaDinPiatra.js'
+import { galleryForSlug } from '../data/cabins.js'
 
 const CONTENT = {
   'casa-din-piatra': {

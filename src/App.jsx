@@ -11,7 +11,7 @@ import Services from './components/Services.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
 import CabinPage from './components/CabinPage.jsx'
-import { galleryForSlug } from './data/casaDinPiatra.js'
+import { galleryForSlug } from './data/cabins.js'
 import {
   getInitialLang,
   persistLang,
@@ -45,8 +45,9 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title =
-      route.view === 'cabin' ? `${t.stay1Title} · ${t.brand}` : t.brand
+    const cabinGallery = route.view === 'cabin' ? galleryForSlug(route.slug) : null
+    const cabinTitle = cabinGallery ? t[cabinGallery.copy.title] : null
+    document.title = cabinTitle ? `${cabinTitle} · ${t.brand}` : t.brand
     const meta = document.querySelector('meta[name="description"]')
     if (meta) meta.setAttribute('content', t.metaDescription)
     persistLang(lang)
@@ -126,12 +127,13 @@ export default function App() {
     goHome('booking')
   }
 
+  const cabinGallery = route.view === 'cabin' ? galleryForSlug(route.slug) : null
   const cabinStay =
     route.view === 'cabin'
       ? stays.find((s) => s.slug === route.slug) || {
           id: selectedStayId,
           slug: route.slug,
-          name: t.stay1Title,
+          name: cabinGallery ? t[cabinGallery.copy.title] : route.slug,
           prices: [],
         }
       : null

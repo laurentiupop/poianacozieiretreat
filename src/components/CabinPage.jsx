@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useInView } from '../hooks/useInView.js'
-import { galleryForSlug } from '../data/casaDinPiatra.js'
+import { galleryForSlug } from '../data/cabins.js'
 
 function formatPrice(price, currency, lang) {
   try {
@@ -25,6 +25,7 @@ export default function CabinPage({
 }) {
   const gallery = galleryForSlug(slug)
   const categories = gallery?.categories || []
+  const copy = gallery?.copy
   const [activeCat, setActiveCat] = useState('all')
   const [lightbox, setLightbox] = useState(null)
   const [introRef, introVisible] = useInView({ threshold: 0.12 })
@@ -36,6 +37,7 @@ export default function CabinPage({
     terrace: t.galleryTerrace,
     interior: t.galleryInterior,
     kitchen: t.galleryKitchen,
+    bathroom: t.galleryBathroom,
     bedroom: t.galleryBedroom,
     views: t.galleryViews,
   }
@@ -53,6 +55,11 @@ export default function CabinPage({
 
   useEffect(() => {
     window.scrollTo(0, 0)
+  }, [slug])
+
+  useEffect(() => {
+    setActiveCat('all')
+    setLightbox(null)
   }, [slug])
 
   useEffect(() => {
@@ -79,7 +86,7 @@ export default function CabinPage({
     }
   }, [lightbox, flatPhotos.length])
 
-  if (!gallery) {
+  if (!gallery || !copy) {
     return (
       <div className="cabin-missing">
         <p>{t.cabinMissing}</p>
@@ -90,15 +97,18 @@ export default function CabinPage({
     )
   }
 
+  const title = t[copy.title]
+  const lead = t[copy.lead]
+  const body = t[copy.body]
+  const features = t[copy.features]
   const topPrice = stay?.prices?.[0]
-  const features = t.stay1Features
 
   return (
     <article className="cabin-page">
       <section
         className="cabin-hero"
         style={{ '--cabin-hero': `url(${gallery.hero})` }}
-        aria-label={t.stay1Title}
+        aria-label={title}
       >
         <div className="cabin-hero__veil" />
         <div className="cabin-hero__content">
@@ -106,8 +116,8 @@ export default function CabinPage({
             ← {t.cabinBack}
           </button>
           <p className="eyebrow cabin-hero__eyebrow">{t.stayEyebrow}</p>
-          <h1 className="cabin-hero__title">{t.stay1Title}</h1>
-          <p className="cabin-hero__lead">{t.stay1Lead}</p>
+          <h1 className="cabin-hero__title">{title}</h1>
+          <p className="cabin-hero__lead">{lead}</p>
           <div className="cabin-hero__actions">
             <a
               className="btn btn-primary"
@@ -132,9 +142,9 @@ export default function CabinPage({
       >
         <div className="cabin-intro__grid">
           <div>
-            <p className="eyebrow">{t.cabinAboutEyebrow}</p>
-            <h2>{t.cabinAboutTitle}</h2>
-            <p className="section-lead">{t.stay1Body}</p>
+            <p className="eyebrow">{t[copy.aboutEyebrow]}</p>
+            <h2>{t[copy.aboutTitle]}</h2>
+            <p className="section-lead">{body}</p>
             {topPrice ? (
               <p className="cabin-price">
                 <strong>
@@ -169,7 +179,7 @@ export default function CabinPage({
         <div className="section-heading">
           <p className="eyebrow">{t.cabinGalleryEyebrow}</p>
           <h2 id="cabin-gallery-title">{t.cabinGalleryTitle}</h2>
-          <p className="section-lead">{t.cabinGalleryLead}</p>
+          <p className="section-lead">{t[copy.galleryLead]}</p>
         </div>
 
         <div className="gallery-filters" role="tablist" aria-label={t.cabinGalleryTitle}>
@@ -188,22 +198,22 @@ export default function CabinPage({
         </div>
 
         <div className="gallery-grid">
-          {flatPhotos.map((photo, index) => (
+          {flatPhotos.map((photoItem, index) => (
             <button
-              key={`${photo.src}-${index}`}
+              key={`${photoItem.src}-${index}`}
               type="button"
               className="gallery-item"
               style={{ '--delay': `${(index % 8) * 40}ms` }}
               onClick={() => setLightbox(index)}
-              aria-label={t[photo.altKey] || t.cabinOpenPhoto}
+              aria-label={t[photoItem.altKey] || t.cabinOpenPhoto}
             >
               <img
-                src={photo.src}
-                alt={t[photo.altKey] || ''}
+                src={photoItem.src}
+                alt={t[photoItem.altKey] || ''}
                 loading="lazy"
                 decoding="async"
               />
-              <span className="gallery-item__cat">{catLabels[photo.category]}</span>
+              <span className="gallery-item__cat">{catLabels[photoItem.category]}</span>
             </button>
           ))}
         </div>
@@ -211,8 +221,8 @@ export default function CabinPage({
 
       <section className="section cabin-cta">
         <div className="cabin-cta__inner">
-          <h2>{t.cabinCtaTitle}</h2>
-          <p>{t.cabinCtaLead}</p>
+          <h2>{t[copy.ctaTitle]}</h2>
+          <p>{t[copy.ctaLead]}</p>
           <div className="cabin-cta__actions">
             <a
               className="btn btn-primary"
