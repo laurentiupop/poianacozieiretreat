@@ -2787,40 +2787,49 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
     display: none;
   }
 
+  /* backdrop-filter makes position:fixed children use the header as containing
+     block on mobile — menu must paint as a full-screen opaque layer instead. */
   .site-header {
     z-index: 80;
     background: #f7f4ef;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .menu-toggle {
     display: block;
     position: relative;
-    z-index: 82;
+    z-index: 90;
   }
 
   .site-nav {
     position: fixed;
     inset: 0;
-    z-index: 81;
+    z-index: 85;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
     padding: calc(var(--topbar) + var(--header) + 1rem) 1.5rem 2rem;
     background: #f7f4ef;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: stretch;
-    gap: 0.35rem;
+    gap: 0.15rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
+    pointer-events: none;
+    transform: none;
     transition:
-      opacity 0.35s var(--ease),
-      visibility 0.35s var(--ease),
-      transform 0.35s var(--ease);
+      opacity 0.28s var(--ease),
+      visibility 0.28s var(--ease);
   }
 
   .site-nav.is-open {
     opacity: 1;
     visibility: visible;
-    transform: none;
+    pointer-events: auto;
   }
 
   .site-nav > a {
@@ -2828,8 +2837,9 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
     font-weight: 600;
     letter-spacing: 0.08em;
     color: var(--forest, #1a3326);
-    padding: 0.7rem 0.35rem;
-    border-bottom: 1px solid rgba(26, 51, 38, 0.08);
+    padding: 0.85rem 0.35rem;
+    border-bottom: 1px solid rgba(26, 51, 38, 0.1);
+    background: transparent;
   }
 
   .site-nav > a:hover {
@@ -2838,20 +2848,26 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 
   .nav-cta {
     width: min(16rem, 100%);
-    margin-top: 0.85rem;
+    margin-top: 1rem;
     text-align: center;
     border-bottom: 0 !important;
     align-self: center;
+    background: var(--sand) !important;
+    color: #fff !important;
   }
 
   .header-trailing {
     position: relative;
-    z-index: 82;
+    z-index: 90;
   }
 
   body.nav-open .header-trailing .season-header {
     opacity: 0;
     pointer-events: none;
+  }
+
+  body.nav-open .site-header {
+    background: #f7f4ef;
   }
 }
 
@@ -3117,13 +3133,16 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   aspect-ratio: 4 / 5;
   overflow: hidden;
   cursor: zoom-in;
-  opacity: 0;
-  transform: translateY(16px);
+  /* Always visible — do not gate on IntersectionObserver (unreliable on mobile) */
+  opacity: 1;
+  transform: none;
 }
 
-.cabin-gallery.is-visible .gallery-item {
-  animation: reveal-up 0.7s var(--ease-out) both;
-  animation-delay: var(--delay, 0ms);
+@media (prefers-reduced-motion: no-preference) {
+  .cabin-gallery.is-visible .gallery-item {
+    animation: reveal-up 0.55s var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
 }
 
 .gallery-item:nth-child(3n + 2) {

@@ -92,7 +92,7 @@ export default function CabinPage({
   const [activeCat, setActiveCat] = useState('all')
   const [lightbox, setLightbox] = useState(null)
   const [introRef, introVisible] = useInView({ threshold: 0.12 })
-  const [galRef, galVisible] = useInView({ threshold: 0.08 })
+  const [galRef, galVisible] = useInView({ threshold: 0.01 })
 
   useEffect(() => {
     const base = galleryForSlug(slug)
