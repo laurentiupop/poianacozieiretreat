@@ -1,6 +1,6 @@
 import { CONTACT_WHATSAPP } from '../i18n.js'
 
-const WHATSAPP_ICON = `${import.meta.env.BASE_URL}media/social/whatsapp.svg`
+const WHATSAPP_ICON = `${import.meta.env.BASE_URL}media/social/whatsapp.png`
 
 export default function WhatsAppFloat({ t }) {
   const text = encodeURIComponent(t.whatsappPrefill || '')
