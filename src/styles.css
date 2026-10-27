@@ -30,6 +30,35 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sand-deep) rgba(26, 51, 38, 0.08);
+}
+
+/* WebKit scrollbar — forest / sand to match the brand */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: linear-gradient(180deg, rgba(26, 51, 38, 0.04), rgba(196, 165, 116, 0.1));
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--sand), var(--sand-deep));
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--sand-deep), var(--forest));
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 body {

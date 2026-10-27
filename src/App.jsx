@@ -5,8 +5,6 @@ import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import About from './components/About.jsx'
 import Accommodations from './components/Accommodations.jsx'
-import Offers from './components/Offers.jsx'
-import CabinOfferTags from './components/CabinOfferTags.jsx'
 import OfferModal from './components/OfferModal.jsx'
 import BackToTop from './components/BackToTop.jsx'
 import AvailabilityCalendar from './components/AvailabilityCalendar.jsx'
@@ -222,14 +220,6 @@ export default function App() {
               onOpenStay={openCabin}
               onOpenOffer={openOffer}
             />
-            <Offers
-              t={t}
-              lang={lang}
-              stays={stays}
-              onBookStay={bookStay}
-              onOpenStay={openCabin}
-              onOpenOffer={openOffer}
-            />
             <FacilityTeaser t={t} onOpen={openFacility} />
             <AvailabilityCalendar
               t={t}
@@ -253,12 +243,6 @@ export default function App() {
             />
             <Services t={t} onOpenFacility={openFacility} />
             <Contact lang={lang} t={t} />
-            <CabinOfferTags
-              t={t}
-              lang={lang}
-              stays={stays}
-              onOpenOffer={openOffer}
-            />
           </main>
         )}
         <Footer t={t} theme={seasonTheme} />
