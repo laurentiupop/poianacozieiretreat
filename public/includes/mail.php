@@ -5,13 +5,261 @@ declare(strict_types=1);
 const PCR_CONTACT_EMAIL = 'contact@poianacozieiretreat.ro';
 const PCR_SITE_NAME = 'Poiana Coziei Retreat';
 
+/**
+ * Load SMTP settings (config.mail.php next to config.db.php, or local configMail).
+ *
+ * @return array{
+ *   host: string,
+ *   port: int,
+ *   secure: string,
+ *   user: string,
+ *   pass: string,
+ *   from: string,
+ *   from_name: string
+ * }
+ */
+function pcr_load_mail_config(): array
+{
+    static $cached = null;
+    if (is_array($cached)) {
+        return $cached;
+    }
+
+    $defaults = [
+        'host' => 'mail.poianacozieiretreat.ro',
+        'port' => 465,
+        'secure' => 'ssl',
+        'user' => PCR_CONTACT_EMAIL,
+        'pass' => '',
+        'from' => PCR_CONTACT_EMAIL,
+        'from_name' => PCR_SITE_NAME,
+    ];
+
+    $candidates = [];
+    $envPath = getenv('PCR_MAIL_CONFIG');
+    if (is_string($envPath) && $envPath !== '') {
+        $candidates[] = $envPath;
+    }
+    $candidates[] = dirname(__DIR__, 2) . '/config.mail.php';
+    $candidates[] = dirname(__DIR__, 3) . '/config.mail.php';
+    $candidates[] = dirname(__DIR__, 4) . '/config.mail.php';
+    $candidates[] = __DIR__ . '/config.mail.php';
+
+    foreach (array_unique($candidates) as $phpConfig) {
+        if (!is_file($phpConfig)) {
+            continue;
+        }
+        $loaded = require $phpConfig;
+        if (is_array($loaded)) {
+            $cached = array_merge($defaults, $loaded);
+            $cached['port'] = (int) ($cached['port'] ?: 465);
+            return $cached;
+        }
+    }
+
+    $iniCandidates = [
+        dirname(__DIR__, 2) . '/configMail',
+        dirname(__DIR__, 3) . '/configMail',
+        dirname(__DIR__, 4) . '/configMail',
+    ];
+    foreach ($iniCandidates as $ini) {
+        if (!is_file($ini)) {
+            continue;
+        }
+        $parsed = [];
+        foreach (file($ini, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
+                continue;
+            }
+            [$key, $value] = explode('=', $line, 2);
+            $parsed[trim($key)] = trim($value);
+        }
+        $cached = array_merge($defaults, [
+            'host' => $parsed['SMTP_HOST'] ?? $defaults['host'],
+            'port' => (int) ($parsed['SMTP_PORT'] ?? $defaults['port']),
+            'secure' => $parsed['SMTP_SECURE'] ?? $defaults['secure'],
+            'user' => $parsed['SMTP_USER'] ?? $defaults['user'],
+            'pass' => $parsed['SMTP_PASS'] ?? '',
+            'from' => $parsed['SMTP_FROM'] ?? $defaults['from'],
+            'from_name' => $parsed['SMTP_FROM_NAME'] ?? $defaults['from_name'],
+        ]);
+        return $cached;
+    }
+
+    $cached = $defaults;
+    return $cached;
+}
+
+function pcr_mail_configured(): bool
+{
+    $cfg = pcr_load_mail_config();
+    return $cfg['pass'] !== '' && $cfg['user'] !== '' && $cfg['host'] !== '';
+}
+
 function pcr_mail_encode_subject(string $subject): string
 {
     return '=?UTF-8?B?' . base64_encode($subject) . '?=';
 }
 
+function pcr_mail_encode_address(string $email, ?string $name = null): string
+{
+    $email = trim($email);
+    if ($name === null || trim($name) === '') {
+        return $email;
+    }
+    $safe = str_replace(['\\', '"'], ['\\\\', '\\"'], trim($name));
+    return sprintf('"%s" <%s>', $safe, $email);
+}
+
 /**
- * Send a plain-text email via PHP mail().
+ * Read one SMTP response line (handles multi-line 250-… replies).
+ *
+ * @param resource $socket
+ */
+function pcr_smtp_read($socket): string
+{
+    $data = '';
+    while (!feof($socket)) {
+        $line = fgets($socket, 515);
+        if ($line === false) {
+            break;
+        }
+        $data .= $line;
+        if (isset($line[3]) && $line[3] === ' ') {
+            break;
+        }
+    }
+    return $data;
+}
+
+/**
+ * @param resource $socket
+ */
+function pcr_smtp_cmd($socket, string $cmd, string $expectPrefix): void
+{
+    fwrite($socket, $cmd . "\r\n");
+    $resp = pcr_smtp_read($socket);
+    if (!str_starts_with($resp, $expectPrefix)) {
+        throw new RuntimeException('SMTP unexpected reply for "' . $cmd . '": ' . trim($resp));
+    }
+}
+
+/**
+ * Send via authenticated SMTP (SSL/TLS). Throws on failure.
+ */
+function pcr_smtp_send(
+    string $to,
+    string $subject,
+    string $body,
+    ?string $replyTo = null,
+    ?string $from = null,
+): void {
+    $cfg = pcr_load_mail_config();
+    if ($cfg['pass'] === '') {
+        throw new RuntimeException('SMTP password missing (configMail / config.mail.php).');
+    }
+
+    $host = $cfg['host'];
+    $port = (int) $cfg['port'];
+    $secure = strtolower((string) $cfg['secure']);
+    $fromEmail = $from ?: $cfg['from'] ?: PCR_CONTACT_EMAIL;
+    $fromName = $cfg['from_name'] ?: PCR_SITE_NAME;
+
+    if ($secure === 'ssl' || $secure === 'smtps') {
+        $remote = 'ssl://' . $host . ':' . $port;
+    } elseif ($secure === 'tls' || $secure === 'starttls') {
+        $remote = 'tcp://' . $host . ':' . $port;
+    } else {
+        $remote = 'tcp://' . $host . ':' . $port;
+    }
+
+    $errno = 0;
+    $errstr = '';
+    $ctx = stream_context_create([
+        'ssl' => [
+            'verify_peer' => true,
+            'verify_peer_name' => true,
+            'allow_self_signed' => false,
+        ],
+    ]);
+    $socket = @stream_socket_client(
+        $remote,
+        $errno,
+        $errstr,
+        25,
+        STREAM_CLIENT_CONNECT,
+        $ctx
+    );
+    if ($socket === false) {
+        throw new RuntimeException("SMTP connect failed ({$errno}): {$errstr}");
+    }
+    stream_set_timeout($socket, 25);
+
+    try {
+        $greeting = pcr_smtp_read($socket);
+        if (!str_starts_with($greeting, '220')) {
+            throw new RuntimeException('SMTP greeting: ' . trim($greeting));
+        }
+
+        $ehloHost = 'poianacozieiretreat.ro';
+        pcr_smtp_cmd($socket, 'EHLO ' . $ehloHost, '250');
+
+        if ($secure === 'tls' || $secure === 'starttls') {
+            pcr_smtp_cmd($socket, 'STARTTLS', '220');
+            $crypto = stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
+            if ($crypto !== true) {
+                throw new RuntimeException('SMTP STARTTLS failed');
+            }
+            pcr_smtp_cmd($socket, 'EHLO ' . $ehloHost, '250');
+        }
+
+        pcr_smtp_cmd($socket, 'AUTH LOGIN', '334');
+        pcr_smtp_cmd($socket, base64_encode($cfg['user']), '334');
+        pcr_smtp_cmd($socket, base64_encode($cfg['pass']), '235');
+
+        pcr_smtp_cmd($socket, 'MAIL FROM:<' . $fromEmail . '>', '250');
+        fwrite($socket, 'RCPT TO:<' . $to . ">\r\n");
+        $rcpt = pcr_smtp_read($socket);
+        if (!str_starts_with($rcpt, '250') && !str_starts_with($rcpt, '251')) {
+            throw new RuntimeException('SMTP RCPT failed: ' . trim($rcpt));
+        }
+        pcr_smtp_cmd($socket, 'DATA', '354');
+
+        $headers = [
+            'Date: ' . date('r'),
+            'From: ' . pcr_mail_encode_address($fromEmail, $fromName),
+            'To: ' . $to,
+            'Subject: ' . pcr_mail_encode_subject($subject),
+            'MIME-Version: 1.0',
+            'Content-Type: text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding: 8bit',
+            'X-Mailer: PoianaCozieiRetreat',
+        ];
+        if ($replyTo) {
+            $headers[] = 'Reply-To: ' . $replyTo;
+        }
+
+        // Dot-stuff lines that start with "."
+        $safeBody = preg_replace('/^\./m', '..', str_replace(["\r\n", "\r"], "\n", $body)) ?? $body;
+        $safeBody = str_replace("\n", "\r\n", $safeBody);
+
+        $message = implode("\r\n", $headers) . "\r\n\r\n" . $safeBody . "\r\n.";
+        fwrite($socket, $message . "\r\n");
+        $dataResp = pcr_smtp_read($socket);
+        if (!str_starts_with($dataResp, '250')) {
+            throw new RuntimeException('SMTP DATA failed: ' . trim($dataResp));
+        }
+
+        fwrite($socket, "QUIT\r\n");
+        pcr_smtp_read($socket);
+    } finally {
+        fclose($socket);
+    }
+}
+
+/**
+ * Send a plain-text email (SMTP when configured, otherwise PHP mail()).
  */
 function pcr_send_mail(
     string $to,
@@ -20,9 +268,20 @@ function pcr_send_mail(
     ?string $replyTo = null,
     ?string $from = null,
 ): bool {
-    $from = $from ?: PCR_CONTACT_EMAIL;
+    if (pcr_mail_configured()) {
+        try {
+            pcr_smtp_send($to, $subject, $body, $replyTo, $from);
+            return true;
+        } catch (Throwable $e) {
+            error_log('PCR SMTP send failed: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    $cfg = pcr_load_mail_config();
+    $from = $from ?: ($cfg['from'] ?: PCR_CONTACT_EMAIL);
     $headers = [
-        'From: ' . $from,
+        'From: ' . pcr_mail_encode_address($from, $cfg['from_name'] ?? PCR_SITE_NAME),
         'X-Mailer: PHP/' . PHP_VERSION,
         'Content-Type: text/plain; charset=UTF-8',
         'Content-Transfer-Encoding: 8bit',

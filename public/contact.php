@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/includes/mail.php';
+
 header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
-
-const CONTACT_EMAIL = 'contact@poianacozieiretreat.ro';
 
 function json_response(int $status, array $payload): void
 {
@@ -64,20 +64,7 @@ $subjects = [
 $subject = $subjects[$lang];
 $body = "Name: {$name}\nEmail: {$email}\nLanguage: {$lang}\n\nMessage:\n{$message}\n";
 
-$headers = [
-    'From: ' . CONTACT_EMAIL,
-    'Reply-To: ' . $email,
-    'X-Mailer: PHP/' . PHP_VERSION,
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: 8bit',
-];
-
-$sent = @mail(
-    CONTACT_EMAIL,
-    '=?UTF-8?B?' . base64_encode($subject) . '?=',
-    $body,
-    implode("\r\n", $headers)
-);
+$sent = pcr_send_mail(PCR_CONTACT_EMAIL, $subject, $body, $email);
 
 if (!$sent) {
     json_response(500, ['ok' => false, 'error' => 'send']);

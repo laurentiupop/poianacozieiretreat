@@ -185,7 +185,7 @@ def main() -> None:
         ftp.set_pasv(True)
         uploaded = upload_tree(ftp, local_dir, remote_dir)
 
-        # DB secrets live outside the web root (cPanel home), never under public_html
+        # Secrets live outside the web root (cPanel home), never under public_html
         db_ini = Path(os.environ.get("CONFIG_DB", ROOT / "configDB"))
         if db_ini.is_file():
             subprocess.run(
@@ -197,6 +197,18 @@ def main() -> None:
             if db_php.is_file():
                 upload_file(ftp, db_php, "", "config.db.php")
                 print("  (config.db.php uploaded to FTP account root, outside public_html)")
+
+        mail_ini = Path(os.environ.get("CONFIG_MAIL", ROOT / "configMail"))
+        if mail_ini.is_file():
+            subprocess.run(
+                [os.environ.get("PYTHON", "python3"), str(ROOT / "scripts" / "generate-mail-config-php.py")],
+                check=True,
+                cwd=ROOT,
+            )
+            mail_php = ROOT / "config.mail.php"
+            if mail_php.is_file():
+                upload_file(ftp, mail_php, "", "config.mail.php")
+                print("  (config.mail.php uploaded to FTP account root, outside public_html)")
 
         url = (
             "https://poianacozieiretreat.ro/test/"

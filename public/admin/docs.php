@@ -339,7 +339,10 @@ pcr_flash_render();
         <strong>Fotografii lipsă pe mobil:</strong> verifică upload-ul în admin Fotografii și că fișierele există sub <code>media/{slug}/</code>.
       </li>
       <li>
-        <strong>Emailuri care nu pleacă:</strong> verifică configurația mail a hostingului; șabloanele din admin nu trimit singure fără server SMTP/PHP mail funcțional.
+        <strong>Emailuri care nu pleacă:</strong> verifică
+        <a href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email → SMTP</a>
+        (trebuie status „Configurat”). Parola stă în <code>configMail</code> (<code>SMTP_PASS</code>), apoi redeploy.
+        Folosește butonul „Trimite test”.
       </li>
     </ul>
     <p class="hint" style="margin-top:1.25rem">

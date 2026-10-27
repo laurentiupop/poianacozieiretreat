@@ -8,6 +8,8 @@ dist
 configFTP
 configDB
 config.db.php
+configMail
+config.mail.php
 
 __pycache__/
 *.pyc

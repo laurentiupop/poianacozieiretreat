@@ -52,6 +52,13 @@ FTP_REMOTE_DIR_PRODUCTION=public_html
 - Deploy uploads generated `config.db.php` to the **FTP account root** (outside `public_html`).
 - PHP: `require` / `pcr_db()` from `includes/db.php`.
 
+### Mail / SMTP config
+
+- Local secrets: gitignored `configMail` (template `configMail.example`).
+- Never commit `configMail` / `config.mail.php` or print SMTP passwords.
+- Deploy uploads generated `config.mail.php` to the **FTP account root** (outside `public_html`).
+- PHP: `pcr_send_mail()` / SMTP in `includes/mail.php` (SSL port 465 → `mail.poianacozieiretreat.ro`).
+
 ## Workflow
 
 Run in order:

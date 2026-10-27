@@ -27,6 +27,30 @@ $langs = ['ro' => 'Română', 'en' => 'English'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     try {
+        if ($action === 'test_send') {
+            $to = trim((string) ($_POST['test_to'] ?? ''));
+            if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+                throw new RuntimeException('Adresa de test nu este validă.');
+            }
+            if (!pcr_mail_configured()) {
+                throw new RuntimeException(
+                    'SMTP nu este configurat. Adaugă parola în configMail (SMTP_PASS) și rulează din nou deploy.'
+                );
+            }
+            $ok = pcr_send_mail(
+                $to,
+                'Test SMTP — ' . PCR_SITE_NAME,
+                "Acesta este un email de test de pe panoul admin.\n\n"
+                    . 'Server: ' . pcr_load_mail_config()['host'] . "\n"
+                    . 'From: ' . pcr_load_mail_config()['from'] . "\n"
+                    . 'Ora: ' . date('c') . "\n"
+            );
+            if (!$ok) {
+                throw new RuntimeException('Trimiterea a eșuat. Verifică parola SMTP și logurile PHP pe server.');
+            }
+            pcr_flash('Email de test trimis către ' . $to . '.');
+            pcr_redirect(pcr_admin_url('email-templates.php'));
+        }
         if ($action === 'save') {
             $key = (string) ($_POST['template_key'] ?? '');
             $lang = (string) ($_POST['lang'] ?? 'ro');
@@ -87,10 +111,45 @@ if (!isset($langs[$currentLang])) {
 }
 
 $current = pcr_get_email_template($db, $currentKey, $currentLang);
+$mailCfg = pcr_load_mail_config();
+$mailReady = pcr_mail_configured();
 
 pcr_admin_header('Șabloane email', 'email-templates');
 pcr_flash_render();
 ?>
+<div class="panel">
+  <h2>SMTP (trimitere email)</h2>
+  <p class="hint">
+    Mesajele de contact, cererile de rezervare și răspunsurile admin folosesc
+    <code>contact@poianacozieiretreat.ro</code> prin SMTP SSL (port 465).
+    Credențialele stau în <code>configMail</code> pe server (în afara public_html).
+  </p>
+  <p>
+    Status:
+    <?php if ($mailReady): ?>
+      <span class="badge badge-confirmed">Configurat</span>
+    <?php else: ?>
+      <span class="badge badge-rejected">Lipsă parolă SMTP</span>
+    <?php endif; ?>
+    · Host: <code><?= pcr_h((string) $mailCfg['host']) ?></code>
+    · Port: <code><?= (int) $mailCfg['port'] ?></code>
+    · User: <code><?= pcr_h((string) $mailCfg['user']) ?></code>
+  </p>
+  <form method="post" class="form-grid" style="margin-top:0.75rem">
+    <input type="hidden" name="action" value="test_send" />
+    <label>Trimite email de test către
+      <input type="email" name="test_to" required maxlength="180"
+        value="<?= pcr_h((string) ($_SESSION['admin_email'] ?? PCR_CONTACT_EMAIL)) ?>"
+        placeholder="tu@example.com" />
+    </label>
+    <div class="actions" style="align-self:end">
+      <button class="btn" type="submit" <?= $mailReady ? '' : 'disabled title="Configurează SMTP_PASS mai întâi"' ?>>
+        Trimite test
+      </button>
+    </div>
+  </form>
+</div>
+
 <div class="panel">
   <h2>Alege șablonul</h2>
   <form method="get" class="form-grid">

@@ -1,0 +1,10 @@
+# Copy to configMail and fill in secrets. configMail is gitignored.
+# cPanel / Secure SSL/TLS (recommended)
+
+SMTP_HOST=mail.poianacozieiretreat.ro
+SMTP_PORT=465
+SMTP_SECURE=ssl
+SMTP_USER=contact@poianacozieiretreat.ro
+SMTP_PASS=your-email-account-password
+SMTP_FROM=contact@poianacozieiretreat.ro
+SMTP_FROM_NAME=Poiana Coziei Retreat
