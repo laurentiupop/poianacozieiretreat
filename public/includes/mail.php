@@ -104,6 +104,7 @@ function pcr_default_email_template(string $key, string $lang): array
                     . "Check-out: {{check_out}}\n"
                     . "Oaspeți: {{guests}}\n"
                     . "Activități:\n{{activities}}\n\n"
+                    . "Adaugă în Google Calendar:\n{{link_google_calendar}}\n\n"
                     . "Te așteptăm cu drag!\n{{site_name}}\n",
             ];
         }
@@ -116,6 +117,7 @@ function pcr_default_email_template(string $key, string $lang): array
                 . "Check-out: {{check_out}}\n"
                 . "Guests: {{guests}}\n"
                 . "Activities:\n{{activities}}\n\n"
+                . "Add to Google Calendar:\n{{link_google_calendar}}\n\n"
                 . "We look forward to welcoming you!\n{{site_name}}\n",
         ];
     }

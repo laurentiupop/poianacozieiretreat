@@ -178,25 +178,32 @@ function pcr_seed_email_templates(mysqli $db): void
     }
     $stmt->close();
 
-    // Upgrade older contact templates that predate decision links
-    foreach ($langs as $lang) {
-        $safe = $db->real_escape_string($lang);
-        $res = $db->query(
-            "SELECT id, body FROM email_templates
-             WHERE template_key = 'reservation_admin' AND lang = '{$safe}' LIMIT 1"
-        );
-        $row = $res ? $res->fetch_assoc() : null;
-        if ($row && !str_contains((string) $row['body'], '{{link_accept}}')) {
-            $tpl = pcr_default_email_template('reservation_admin', $lang);
-            $upd = $db->prepare(
-                'UPDATE email_templates SET subject = ?, body = ? WHERE id = ?'
+    // Upgrade older templates that predate new placeholders
+    $upgrades = [
+        'reservation_admin' => '{{link_accept}}',
+        'reservation_guest_accepted' => '{{link_google_calendar}}',
+    ];
+    foreach ($upgrades as $key => $needle) {
+        foreach ($langs as $lang) {
+            $safeKey = $db->real_escape_string($key);
+            $safeLang = $db->real_escape_string($lang);
+            $res = $db->query(
+                "SELECT id, body FROM email_templates
+                 WHERE template_key = '{$safeKey}' AND lang = '{$safeLang}' LIMIT 1"
             );
-            $id = (int) $row['id'];
-            $subject = $tpl['subject'];
-            $body = $tpl['body'];
-            $upd->bind_param('ssi', $subject, $body, $id);
-            $upd->execute();
-            $upd->close();
+            $row = $res ? $res->fetch_assoc() : null;
+            if ($row && !str_contains((string) $row['body'], $needle)) {
+                $tpl = pcr_default_email_template($key, $lang);
+                $upd = $db->prepare(
+                    'UPDATE email_templates SET subject = ?, body = ? WHERE id = ?'
+                );
+                $id = (int) $row['id'];
+                $subject = $tpl['subject'];
+                $body = $tpl['body'];
+                $upd->bind_param('ssi', $subject, $body, $id);
+                $upd->execute();
+                $upd->close();
+            }
         }
     }
 }

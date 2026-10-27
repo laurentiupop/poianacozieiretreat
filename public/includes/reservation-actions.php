@@ -108,6 +108,59 @@ function pcr_reservation_block_calendar(mysqli $db, array $row): void
 }
 
 /**
+ * Google Calendar “add event” URL (all-day stay: check-in → check-out exclusive).
+ */
+function pcr_google_calendar_link(array $row, string $stay, string $lang = 'ro'): string
+{
+    $lang = $lang === 'ro' ? 'ro' : 'en';
+    $checkIn = preg_replace('/\D+/', '', (string) ($row['check_in'] ?? '')) ?: '';
+    $checkOut = preg_replace('/\D+/', '', (string) ($row['check_out'] ?? '')) ?: '';
+    if (strlen($checkIn) !== 8 || strlen($checkOut) !== 8) {
+        return '';
+    }
+
+    $id = (int) ($row['id'] ?? 0);
+    $title = $lang === 'ro'
+        ? sprintf('Rezervare %s — %s', $stay, PCR_SITE_NAME)
+        : sprintf('Stay at %s — %s', $stay, PCR_SITE_NAME);
+
+    $guests = (int) ($row['guests'] ?? 0);
+    $details = $lang === 'ro'
+        ? sprintf(
+            "Rezervare #%d\nCazare: %s\nCheck-in: %s\nCheck-out: %s\nOaspeți: %d\n\n%s\n%s",
+            $id,
+            $stay,
+            (string) $row['check_in'],
+            (string) $row['check_out'],
+            $guests,
+            PCR_SITE_NAME,
+            'https://poianacozieiretreat.ro/'
+        )
+        : sprintf(
+            "Booking #%d\nStay: %s\nCheck-in: %s\nCheck-out: %s\nGuests: %d\n\n%s\n%s",
+            $id,
+            $stay,
+            (string) $row['check_in'],
+            (string) $row['check_out'],
+            $guests,
+            PCR_SITE_NAME,
+            'https://poianacozieiretreat.ro/'
+        );
+
+    $location = 'Poiana, Vâlcea — Parcul Național Cozia, Romania';
+
+    return 'https://calendar.google.com/calendar/render?' . http_build_query([
+        'action' => 'TEMPLATE',
+        'text' => $title,
+        'dates' => $checkIn . '/' . $checkOut,
+        'details' => $details,
+        'location' => $location,
+        'sf' => 'true',
+        'output' => 'xml',
+    ], '', '&', PHP_QUERY_RFC3986);
+}
+
+/**
  * @return array<string, string>
  */
 function pcr_reservation_mail_vars(mysqli $db, array $row, string $lang = 'ro'): array
@@ -184,6 +237,7 @@ function pcr_reservation_mail_vars(mysqli $db, array $row, string $lang = 'ro'):
         'link_accept' => $decideBase . $q . ($q ? '&' : '?') . 'do=accept',
         'link_reject' => $decideBase . $q . ($q ? '&' : '?') . 'do=reject',
         'link_propose' => $decideBase . $q . ($q ? '&' : '?') . 'do=propose',
+        'link_google_calendar' => pcr_google_calendar_link($row, $stay, $lang),
     ];
 }
 

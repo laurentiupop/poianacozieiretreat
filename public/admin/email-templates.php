@@ -130,6 +130,7 @@ pcr_flash_render();
     <code>{{link_reject}}</code>,
     <code>{{link_propose}}</code>,
     <code>{{link_decide}}</code>,
+    <code>{{link_google_calendar}}</code>,
     <code>{{proposed_check_in}}</code>,
     <code>{{proposed_check_out}}</code>,
     <code>{{proposed_price}}</code>,
