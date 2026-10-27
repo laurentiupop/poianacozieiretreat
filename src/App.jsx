@@ -10,6 +10,8 @@ import BookingRequest from './components/BookingRequest.jsx'
 import Services from './components/Services.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
+import CabinPage from './components/CabinPage.jsx'
+import { galleryForSlug } from './data/casaDinPiatra.js'
 import {
   getInitialLang,
   persistLang,
@@ -22,26 +24,54 @@ const fallbackStays = (t) => [
   { id: 3, slug: 'casuta-de-hobbit', name: t.stay3Title, prices: [] },
 ]
 
+function parseRoute(hash = window.location.hash) {
+  const raw = (hash || '').replace(/^#/, '').replace(/^\/+/, '')
+  const stayMatch = raw.match(/^stay\/([\w-]+)/)
+  if (stayMatch && galleryForSlug(stayMatch[1])) {
+    return { view: 'cabin', slug: stayMatch[1], section: null }
+  }
+  const section = raw && !raw.startsWith('stay/') ? raw.split(/[/?]/)[0] : null
+  return { view: 'home', slug: null, section: section || null }
+}
+
 export default function App() {
   const [lang, setLang] = useState(getInitialLang)
   const [ready, setReady] = useState(false)
   const [contentKey, setContentKey] = useState(0)
   const [stays, setStays] = useState(() => fallbackStays(translations[getInitialLang()]))
   const [selectedStayId, setSelectedStayId] = useState(null)
+  const [route, setRoute] = useState(() => parseRoute())
   const t = translations[lang]
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = t.brand
+    document.title =
+      route.view === 'cabin' ? `${t.stay1Title} · ${t.brand}` : t.brand
     const meta = document.querySelector('meta[name="description"]')
     if (meta) meta.setAttribute('content', t.metaDescription)
     persistLang(lang)
-  }, [lang, t])
+  }, [lang, t, route])
 
   useEffect(() => {
     const id = window.setTimeout(() => setReady(true), 200)
     return () => window.clearTimeout(id)
   }, [])
+
+  useEffect(() => {
+    const onHash = () => setRoute(parseRoute())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => {
+    if (route.view !== 'home' || !route.section) return
+    const el = document.getElementById(route.section)
+    if (el) {
+      window.requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    }
+  }, [route])
 
   useEffect(() => {
     const url = `${import.meta.env.BASE_URL}api/accommodations.php?lang=${lang}`.replace(
@@ -73,39 +103,84 @@ export default function App() {
     setContentKey((k) => k + 1)
   }
 
+  function goHome(section) {
+    const hash = section ? `#${section}` : '#top'
+    if (window.location.hash === hash) {
+      setRoute(parseRoute(hash))
+      if (section) {
+        document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    } else {
+      window.location.hash = hash
+    }
+  }
+
+  function openCabin(slug) {
+    window.location.hash = `stay/${slug}`
+  }
+
+  function bookStay(stayId) {
+    setSelectedStayId(stayId)
+    goHome('booking')
+  }
+
+  const cabinStay =
+    route.view === 'cabin'
+      ? stays.find((s) => s.slug === route.slug) || {
+          id: selectedStayId,
+          slug: route.slug,
+          name: t.stay1Title,
+          prices: [],
+        }
+      : null
+
   return (
     <div className={ready ? 'app is-ready' : 'app'}>
       <Preloader brand={t.brand} />
       <TopBar lang={lang} onLangChange={changeLang} t={t} />
-      <Header t={t} />
+      <Header t={t} onNavigate={goHome} cabinMode={route.view === 'cabin'} />
 
       <div key={contentKey} className="lang-fade">
-        <main>
-          <Hero t={t} />
-          <About t={t} />
-          <Accommodations
+        {route.view === 'cabin' ? (
+          <CabinPage
+            slug={route.slug}
+            stay={cabinStay}
             t={t}
             lang={lang}
-            stays={stays}
-            onBookStay={setSelectedStayId}
+            onBack={() => goHome('stays')}
+            onBook={bookStay}
           />
-          <AvailabilityCalendar
-            t={t}
-            lang={lang}
-            stays={stays}
-            selectedId={selectedStayId}
-            onSelectStay={setSelectedStayId}
-          />
-          <BookingRequest
-            t={t}
-            lang={lang}
-            stays={stays}
-            selectedId={selectedStayId}
-            onSelectStay={setSelectedStayId}
-          />
-          <Services t={t} />
-          <Contact lang={lang} t={t} />
-        </main>
+        ) : (
+          <main>
+            <Hero t={t} />
+            <About t={t} />
+            <Accommodations
+              t={t}
+              lang={lang}
+              stays={stays}
+              onBookStay={setSelectedStayId}
+              onOpenStay={openCabin}
+            />
+            <AvailabilityCalendar
+              t={t}
+              lang={lang}
+              stays={stays}
+              selectedId={selectedStayId}
+              onSelectStay={setSelectedStayId}
+            />
+            <BookingRequest
+              t={t}
+              lang={lang}
+              stays={stays}
+              selectedId={selectedStayId}
+              onSelectStay={setSelectedStayId}
+            />
+            <Services t={t} />
+            <Contact lang={lang} t={t} />
+          </main>
+        )}
         <Footer t={t} />
       </div>
     </div>

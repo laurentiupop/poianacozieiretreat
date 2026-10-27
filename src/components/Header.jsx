@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Logo from './Logo.jsx'
 
-export default function Header({ t }) {
+export default function Header({ t, onNavigate, cabinMode = false }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -17,44 +17,105 @@ export default function Header({ t }) {
     return () => document.body.classList.remove('nav-open')
   }, [open])
 
-  function go(hash) {
+  function go(section) {
     setOpen(false)
-    if (hash) {
-      const el = document.querySelector(hash)
-      el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (onNavigate) {
+      onNavigate(section)
+      return
+    }
+    if (section) {
+      document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
 
   return (
-    <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
-      <a className="logo" href="#top" onClick={() => go('#top')}>
+    <header
+      className={`site-header${scrolled || cabinMode ? ' is-scrolled' : ''}${cabinMode ? ' is-cabin' : ''}`}
+    >
+      <a
+        className="logo"
+        href="#top"
+        onClick={(e) => {
+          e.preventDefault()
+          go('top')
+        }}
+      >
         <Logo className="logo-mark--nav" title={t.brand} />
         <span className="logo-text">{t.brandShort}</span>
       </a>
 
       <nav className={`site-nav${open ? ' is-open' : ''}`} aria-label="Main">
-        <a href="#top" onClick={() => go('#top')}>
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault()
+            go('top')
+          }}
+        >
           {t.navHome}
         </a>
-        <a href="#about" onClick={() => go('#about')}>
+        <a
+          href="#about"
+          onClick={(e) => {
+            e.preventDefault()
+            go('about')
+          }}
+        >
           {t.navAbout}
         </a>
-        <a href="#stays" onClick={() => go('#stays')}>
+        <a
+          href="#stays"
+          onClick={(e) => {
+            e.preventDefault()
+            go('stays')
+          }}
+        >
           {t.navStay}
         </a>
-        <a href="#availability" onClick={() => go('#availability')}>
+        <a
+          href="#availability"
+          onClick={(e) => {
+            e.preventDefault()
+            go('availability')
+          }}
+        >
           {t.calEyebrow}
         </a>
-        <a href="#booking" onClick={() => go('#booking')}>
+        <a
+          href="#booking"
+          onClick={(e) => {
+            e.preventDefault()
+            go('booking')
+          }}
+        >
           {t.bookEyebrow}
         </a>
-        <a href="#services" onClick={() => go('#services')}>
+        <a
+          href="#services"
+          onClick={(e) => {
+            e.preventDefault()
+            go('services')
+          }}
+        >
           {t.navServices}
         </a>
-        <a href="#contact" onClick={() => go('#contact')}>
+        <a
+          href="#contact"
+          onClick={(e) => {
+            e.preventDefault()
+            go('contact')
+          }}
+        >
           {t.navContact}
         </a>
-        <a className="nav-cta" href="#booking" onClick={() => go('#booking')}>
+        <a
+          className="nav-cta"
+          href="#booking"
+          onClick={(e) => {
+            e.preventDefault()
+            go('booking')
+          }}
+        >
           {t.bookCta}
         </a>
       </nav>
