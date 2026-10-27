@@ -7,6 +7,11 @@ const COUNTS = {
   autumn: 24,
 }
 
+const MOBILE_COUNTS = {
+  christmas: 14,
+  autumn: 10,
+}
+
 function rand(min, max) {
   return min + Math.random() * (max - min)
 }
@@ -57,6 +62,14 @@ function drawLeaf(ctx, p) {
   ctx.restore()
 }
 
+function isNarrowViewport() {
+  try {
+    return window.matchMedia('(max-width: 820px)').matches
+  } catch {
+    return window.innerWidth <= 820
+  }
+}
+
 export default function SeasonalAtmosphere({ theme }) {
   const canvasRef = useRef(null)
   const rafRef = useRef(0)
@@ -66,30 +79,40 @@ export default function SeasonalAtmosphere({ theme }) {
     if (!active) return undefined
     const canvas = canvasRef.current
     if (!canvas) return undefined
-    const ctx = canvas.getContext('2d')
+    const ctx = canvas.getContext('2d', { alpha: true })
     if (!ctx) return undefined
 
     let w = 0
     let h = 0
     let particles = []
     let reduced = false
+    let narrow = false
+    let running = true
     try {
       reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     } catch {
       reduced = false
     }
 
+    const particleCount = () => {
+      if (reduced) return Math.max(4, Math.floor((COUNTS[theme] || 12) / 4))
+      if (narrow) return MOBILE_COUNTS[theme] || 10
+      return COUNTS[theme] || 12
+    }
+
     const resize = () => {
+      narrow = isNarrowViewport()
       w = window.innerWidth
       h = window.innerHeight
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      // Cap DPR harder on phones — full retina canvas is expensive
+      const dprCap = narrow ? 1.25 : 2
+      const dpr = Math.min(window.devicePixelRatio || 1, dprCap)
       canvas.width = Math.floor(w * dpr)
       canvas.height = Math.floor(h * dpr)
       canvas.style.width = `${w}px`
       canvas.style.height = `${h}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const n = reduced ? Math.max(4, Math.floor(COUNTS[theme] / 3)) : COUNTS[theme]
-      particles = Array.from({ length: n }, () => makeParticle(theme, w, h))
+      particles = Array.from({ length: particleCount() }, () => makeParticle(theme, w, h))
     }
 
     resize()
@@ -106,7 +129,19 @@ export default function SeasonalAtmosphere({ theme }) {
 
     let t = 0
     const tick = () => {
+      if (!running) return
+      // Skip frames while backgrounded
+      if (document.hidden) {
+        rafRef.current = window.requestAnimationFrame(tick)
+        return
+      }
       t += 1
+      // On mobile, paint every other frame to ease main-thread load
+      if (narrow && t % 2 === 0) {
+        rafRef.current = window.requestAnimationFrame(tick)
+        return
+      }
+
       ctx.clearRect(0, 0, w, h)
 
       if (theme === 'christmas') {
@@ -129,7 +164,8 @@ export default function SeasonalAtmosphere({ theme }) {
           p.rot += p.vr
           if (p.y > h + 20 || p.x < -30) {
             p.y = rand(-40, -10)
-            p.x = rand(w * 0.15, w + 50)
+            // Keep respawns inside the viewport so nothing expands layout
+            p.x = rand(0, w)
           }
           drawLeaf(ctx, p)
         }
@@ -140,6 +176,7 @@ export default function SeasonalAtmosphere({ theme }) {
 
     rafRef.current = window.requestAnimationFrame(tick)
     return () => {
+      running = false
       window.cancelAnimationFrame(rafRef.current)
       window.removeEventListener('resize', resize)
     }
