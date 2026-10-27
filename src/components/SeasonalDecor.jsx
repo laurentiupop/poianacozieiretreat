@@ -73,8 +73,20 @@ function HeaderAccent({ theme }) {
   if (theme === 'christmas') {
     return (
       <div className="season-header season-header--christmas" aria-hidden="true">
-        <span className="season-header-mark">
+        <span className="season-header-mark season-header-mark--xmas">
           <TreePine className="season-header-tree" fill="#1f4d38" />
+          <svg
+            className="season-header-gift"
+            viewBox="0 0 40 36"
+            width="22"
+            height="20"
+            aria-hidden="true"
+          >
+            <rect x="6" y="14" width="28" height="18" rx="2" fill="#8b3a3a" />
+            <rect x="4" y="8" width="32" height="8" rx="2" fill="#c45c48" />
+            <rect x="17.5" y="8" width="5" height="24" fill="#f0d78c" />
+            <rect x="4" y="14" width="32" height="4" fill="#f0d78c" />
+          </svg>
           <span className="season-flake season-flake--a">❄</span>
           <span className="season-ornament">✦</span>
         </span>
@@ -249,10 +261,33 @@ function FooterAccent({ theme }) {
         </div>
       )}
       {theme === 'christmas' && (
-        <div className="season-footer-extras season-footer-extras--snow">
+        <div className="season-footer-extras season-footer-extras--xmas">
+          <span className="season-footer-gift" aria-hidden="true">
+            <svg viewBox="0 0 40 36" width="26" height="24">
+              <rect x="6" y="14" width="28" height="18" rx="2" fill="#8b3a3a" />
+              <rect x="4" y="8" width="32" height="8" rx="2" fill="#c45c48" />
+              <rect x="17.5" y="8" width="5" height="24" fill="#f0d78c" />
+              <rect x="4" y="14" width="32" height="4" fill="#f0d78c" />
+            </svg>
+          </span>
           <span>❄</span>
+          <span className="season-footer-gift" aria-hidden="true">
+            <svg viewBox="0 0 40 36" width="22" height="20">
+              <rect x="6" y="14" width="28" height="18" rx="2" fill="#1f4d38" />
+              <rect x="4" y="8" width="32" height="8" rx="2" fill="#2f6b4a" />
+              <rect x="17.5" y="8" width="5" height="24" fill="#f0d78c" />
+              <rect x="4" y="14" width="32" height="4" fill="#f0d78c" />
+            </svg>
+          </span>
           <span>❄</span>
-          <span>❄</span>
+          <span className="season-footer-gift" aria-hidden="true">
+            <svg viewBox="0 0 40 36" width="24" height="22">
+              <rect x="6" y="14" width="28" height="18" rx="2" fill="#7a2e2e" />
+              <rect x="4" y="8" width="32" height="8" rx="2" fill="#b84545" />
+              <rect x="17.5" y="8" width="5" height="24" fill="#e8c96a" />
+              <rect x="4" y="14" width="32" height="4" fill="#e8c96a" />
+            </svg>
+          </span>
         </div>
       )}
     </div>

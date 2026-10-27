@@ -274,30 +274,201 @@ textarea {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 0.45rem 1rem;
+  gap: clamp(0.55rem, 2vw, 1.25rem);
+  min-height: 2.65rem;
+  padding: 0.55rem clamp(0.75rem, 3vw, 1.5rem);
   background: linear-gradient(90deg, rgba(196, 165, 116, 0.95), rgba(168, 135, 85, 0.92));
   color: #fff;
   text-align: center;
   overflow: hidden;
 }
 
+.holiday-banner__shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 45%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  animation: holiday-shine 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes holiday-shine {
+  0%,
+  100% {
+    background-position: 120% 0;
+  }
+  50% {
+    background-position: -20% 0;
+  }
+}
+
 .holiday-banner--christmas {
-  background: linear-gradient(90deg, #1f4d38, #2f6b4a 45%, #8b3a3a);
+  background:
+    radial-gradient(circle at 12% 120%, rgba(200, 60, 60, 0.35), transparent 42%),
+    radial-gradient(circle at 88% 120%, rgba(240, 215, 140, 0.28), transparent 40%),
+    linear-gradient(90deg, #143528 0%, #1f4d38 28%, #2f6b4a 52%, #8b3a3a 78%, #6e2a2a 100%);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .holiday-banner--newyear {
-  background: linear-gradient(90deg, #0e1f17, #1a3326 40%, #a88755 78%, #c4a574);
+  background:
+    radial-gradient(circle at 50% 120%, rgba(196, 165, 116, 0.35), transparent 45%),
+    linear-gradient(90deg, #0a1611, #0e1f17 35%, #1a3326 55%, #a88755 82%, #d4b87a);
 }
 
 .holiday-banner--easter {
-  background: linear-gradient(90deg, #6aaa8a, #c4a574 55%, #d4a0b8);
+  background:
+    radial-gradient(circle at 20% 100%, rgba(242, 182, 200, 0.35), transparent 40%),
+    radial-gradient(circle at 80% 100%, rgba(142, 189, 217, 0.3), transparent 40%),
+    linear-gradient(90deg, #6aaa8a, #c4a574 55%, #d4a0b8);
 }
 
 .holiday-banner__text {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-display);
-  font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+  font-size: clamp(0.98rem, 2.4vw, 1.22rem);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.22);
+}
+
+.holiday-banner--christmas .holiday-banner__text {
+  letter-spacing: 0.08em;
+}
+
+.holiday-banner__decor {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+
+.holiday-gift {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+  animation: holiday-bob 2.8s ease-in-out infinite;
+}
+
+.holiday-gift--a {
+  animation-delay: 0s;
+}
+.holiday-gift--b {
+  width: 22px;
+  height: auto;
+  animation-delay: 0.45s;
+}
+.holiday-gift--c {
+  animation-delay: 0.2s;
+}
+
+.holiday-flake {
+  color: rgba(255, 255, 255, 0.9);
+  animation: holiday-spin 7s linear infinite;
+}
+
+.holiday-flake--a {
+  width: 14px;
+  height: auto;
+  opacity: 0.85;
+}
+.holiday-flake--b {
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+.holiday-flake--c {
+  width: 13px;
+  height: auto;
+  opacity: 0.75;
+  animation-duration: 6s;
+}
+
+.holiday-banner__berry {
+  color: #f0d78c;
+  font-size: 0.55rem;
+  animation: ornament-twinkle 2s ease-in-out infinite;
+}
+
+.holiday-sparkle {
+  color: #f5e6b8;
+  animation: ornament-twinkle 1.8s ease-in-out infinite;
+}
+
+.holiday-sparkle--b {
+  animation-delay: 0.4s;
+  width: 12px;
+  height: auto;
+}
+.holiday-sparkle--c {
+  animation-delay: 0.7s;
+}
+
+.holiday-banner__year {
+  color: #f5e6b8;
+  font-size: 1rem;
+  animation: ornament-twinkle 2.4s ease-in-out infinite;
+}
+
+.holiday-egg {
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  animation: holiday-bob 2.6s ease-in-out infinite;
+}
+
+.holiday-egg--b {
+  animation-delay: 0.35s;
+}
+.holiday-egg--c {
+  animation-delay: 0.15s;
+}
+.holiday-egg--d {
+  animation-delay: 0.55s;
+}
+
+@keyframes holiday-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+}
+
+@keyframes holiday-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 560px) {
+  .holiday-banner__decor--left .holiday-gift--b,
+  .holiday-banner__decor--right .holiday-flake--c,
+  .holiday-banner__decor--right .holiday-egg--d {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-banner__shine,
+  .holiday-gift,
+  .holiday-flake,
+  .holiday-sparkle,
+  .holiday-egg,
+  .holiday-banner__berry,
+  .holiday-banner__year {
+    animation: none !important;
+  }
 }
 
 /* —— Seasonal header / footer accents —— */
@@ -331,6 +502,19 @@ textarea {
   height: auto;
   display: block;
   filter: drop-shadow(0 2px 4px rgba(14, 31, 23, 0.12));
+}
+
+.season-header-mark--xmas {
+  width: 3.4rem;
+  height: 2.8rem;
+}
+
+.season-header-gift {
+  position: absolute;
+  right: -0.15rem;
+  bottom: 0;
+  filter: drop-shadow(0 2px 3px rgba(14, 31, 23, 0.18));
+  animation: holiday-bob 2.8s ease-in-out infinite;
 }
 
 .season-header-tree--autumn {
@@ -542,6 +726,27 @@ textarea {
   font-size: 0.7rem;
   opacity: 0.55;
   color: #fff;
+}
+
+.season-footer-extras--xmas {
+  bottom: 0.55rem;
+  align-items: flex-end;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.season-footer-gift {
+  display: inline-flex;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+  animation: holiday-bob 3s ease-in-out infinite;
+}
+
+.season-footer-gift:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.season-footer-gift:nth-child(5) {
+  animation-delay: 0.8s;
 }
 
 .season-egg {
