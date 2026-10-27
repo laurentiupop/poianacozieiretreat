@@ -76,6 +76,14 @@ body.nav-open {
   overflow: hidden;
 }
 
+body.nav-open .seasonal-fx,
+body.nav-open .whatsapp-float,
+body.nav-open .back-to-top {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -1797,6 +1805,18 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   font-size: 0.85rem;
 }
 
+.pub-cal-day span {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.58rem;
+  line-height: 1.15;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
 .pub-cal-day.is-muted {
   opacity: 0.25;
 }
@@ -2268,12 +2288,20 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .cal-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem 1.2rem;
+  gap: 0.55rem 0.85rem;
   margin: 1rem 0 1.25rem;
   padding: 0;
   list-style: none;
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+.cal-legend li {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.3;
 }
 
 .cal-legend i {
@@ -2713,19 +2741,27 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
     display: none;
   }
 
+  .site-header {
+    z-index: 80;
+    background: #f7f4ef;
+  }
+
   .menu-toggle {
     display: block;
+    position: relative;
+    z-index: 82;
   }
 
   .site-nav {
     position: fixed;
     inset: 0;
+    z-index: 81;
     padding: calc(var(--topbar) + var(--header) + 1rem) 1.5rem 2rem;
-    background: rgba(247, 244, 239, 0.97);
-    backdrop-filter: blur(16px);
+    background: #f7f4ef;
     flex-direction: column;
     justify-content: center;
-    gap: 1.4rem;
+    align-items: stretch;
+    gap: 0.35rem;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-8px);
@@ -2742,12 +2778,34 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   }
 
   .site-nav > a {
-    font-size: 1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--forest, #1a3326);
+    padding: 0.7rem 0.35rem;
+    border-bottom: 1px solid rgba(26, 51, 38, 0.08);
+  }
+
+  .site-nav > a:hover {
+    color: var(--sand-deep, #a88755);
   }
 
   .nav-cta {
     width: min(16rem, 100%);
+    margin-top: 0.85rem;
     text-align: center;
+    border-bottom: 0 !important;
+    align-self: center;
+  }
+
+  .header-trailing {
+    position: relative;
+    z-index: 82;
+  }
+
+  body.nav-open .header-trailing .season-header {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
@@ -2764,6 +2822,42 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 
   .about-frame {
     min-height: 18rem;
+  }
+
+  .availability-panel {
+    padding: 0.9rem 0.7rem;
+    overflow: hidden;
+  }
+
+  .pub-cal-grid {
+    gap: 0.22rem;
+  }
+
+  .pub-cal-day {
+    min-height: 2.35rem;
+    padding: 0.18rem 0.12rem;
+    border-radius: 0.45rem;
+  }
+
+  .pub-cal-day strong {
+    font-size: 0.78rem;
+    text-align: center;
+  }
+
+  /* Status labels like "Indisponibil" overflow 7-col cells — colors + legend instead */
+  .pub-cal-day span {
+    display: none;
+  }
+
+  .cal-legend {
+    font-size: 0.78rem;
+    gap: 0.45rem 0.7rem;
+  }
+
+  .availability-month-nav strong {
+    min-width: 0;
+    flex: 1;
+    font-size: 0.92rem;
   }
 }
 
