@@ -94,6 +94,9 @@ function pcr_ensure_schema(?mysqli $db = null): void
     pcr_seed_activities($db);
     pcr_seed_email_templates($db);
 
+    require_once __DIR__ . '/settings.php';
+    pcr_ensure_site_settings($db);
+
     if (pcr_table_exists($db, 'reservation_requests')) {
         if (!pcr_column_exists($db, 'reservation_requests', 'action_token')) {
             $db->query(

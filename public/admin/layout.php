@@ -25,6 +25,7 @@ function pcr_admin_header(string $title, string $active = ''): void
       <a class="<?= $active === 'calendar' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('calendar.php')) ?>">Calendar</a>
       <a class="<?= $active === 'reservations' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('reservations.php')) ?>">Cereri</a>
       <a class="<?= $active === 'email-templates' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email</a>
+      <a class="<?= $active === 'settings' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a>
     </nav>
     <div class="admin-user">
       <span><?= pcr_h($user) ?></span>

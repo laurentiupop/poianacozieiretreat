@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/auth.php';
+require_once dirname(__DIR__) . '/includes/settings.php';
 require_once __DIR__ . '/layout.php';
 pcr_require_admin();
 
@@ -11,6 +12,7 @@ $pending = (int) $db->query("SELECT COUNT(*) AS c FROM reservation_requests WHER
 $confirmed = (int) $db->query("SELECT COUNT(*) AS c FROM reservation_requests WHERE status = 'confirmed'")->fetch_assoc()['c'];
 $acc = (int) $db->query('SELECT COUNT(*) AS c FROM accommodations WHERE is_active = 1')->fetch_assoc()['c'];
 $blocks = (int) $db->query('SELECT COUNT(*) AS c FROM calendar_blocks WHERE end_date >= CURDATE()')->fetch_assoc()['c'];
+$underConstruction = pcr_under_construction_enabled();
 
 $recent = $db->query(
     "SELECT r.*, a.name_ro AS acc_name
@@ -27,6 +29,13 @@ pcr_flash_render();
   <div class="card"><strong><?= $confirmed ?></strong><span>Confirmate</span></div>
   <div class="card"><strong><?= $acc ?></strong><span>Cazări active</span></div>
   <div class="card"><strong><?= $blocks ?></strong><span>Blocări calendar (viitoare)</span></div>
+  <div class="card">
+    <strong><?= $underConstruction ? 'ON' : 'OFF' ?></strong>
+    <span>În construcție (production)</span>
+    <div style="margin-top:0.55rem">
+      <a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări →</a>
+    </div>
+  </div>
 </div>
 
 <div class="panel">
