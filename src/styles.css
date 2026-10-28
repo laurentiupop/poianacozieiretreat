@@ -2812,7 +2812,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   position: fixed;
   top: max(1rem, env(safe-area-inset-top, 0px));
   right: max(1rem, env(safe-area-inset-right, 0px));
-  z-index: 120;
+  z-index: 5000;
   display: grid;
   gap: 0.65rem;
   width: min(22.5rem, calc(100vw - 2rem));

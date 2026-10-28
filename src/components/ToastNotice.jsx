@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 
 const DISMISS_MS = 7000
 
@@ -9,11 +10,11 @@ export default function ToastNotice({ notice, onClose }) {
     return () => window.clearTimeout(id)
   }, [notice, onClose])
 
-  if (!notice) return null
+  if (!notice || typeof document === 'undefined') return null
 
   const kind = notice.type === 'success' ? 'success' : 'error'
 
-  return (
+  return createPortal(
     <div className="toast-stack" aria-live="polite" aria-relevant="additions">
       <div
         className={`toast-notice toast-notice--${kind}`}
@@ -30,6 +31,7 @@ export default function ToastNotice({ notice, onClose }) {
           ×
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
