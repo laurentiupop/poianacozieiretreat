@@ -424,7 +424,7 @@ pcr_flash_render();
       <article
         class="photo-admin-card<?= empty($p['is_active']) ? ' is-off' : '' ?><?= $isCover ? ' is-cover' : '' ?>"
         data-id="<?= (int) $p['id'] ?>"
-        draggable="true"
+        draggable="false"
       >
         <div class="photo-drag-handle" title="Trage pentru a reordona">
           <span class="photo-pos" aria-hidden="true"><?= $index + 1 ?></span>
@@ -564,9 +564,14 @@ pcr_flash_render();
   const accId = Number(grid.dataset.acc || 0)
   let dragCard = null
   let saveTimer = null
+  let orderBefore = ''
 
   function cards() {
     return Array.from(grid.querySelectorAll('.photo-admin-card'))
+  }
+
+  function orderKey() {
+    return cards().map((card) => card.dataset.id).join(',')
   }
 
   function refreshPositions() {
@@ -593,9 +598,6 @@ pcr_flash_render();
       }
       const setBtn = card.querySelector('button[name="action"][value="set_cover"]')
       if (setBtn) setBtn.hidden = isCover
-      else if (!isCover) {
-        // button may be missing when page rendered as cover — leave as-is until reload
-      }
     })
   }
 
@@ -609,7 +611,8 @@ pcr_flash_render();
     const order = cards().map((card) => Number(card.dataset.id)).filter((id) => id > 0)
     if (!order.length || !accId) return
     setStatus('Se salvează ordinea…', 'busy')
-    fetch(window.location.pathname + window.location.search, {
+    const url = window.location.pathname + window.location.search
+    fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -618,9 +621,10 @@ pcr_flash_render();
       body: JSON.stringify({ action: 'reorder', acc: accId, order }),
       credentials: 'same-origin',
     })
-      .then((r) => r.json().then((data) => ({ ok: r.ok, data })))
+      .then((r) => r.json().then((data) => ({ ok: r.ok, data })).catch(() => ({ ok: false, data: null })))
       .then(({ ok, data }) => {
         if (!ok || !data?.ok) throw new Error(data?.error || 'save failed')
+        orderBefore = orderKey()
         setStatus('Ordine salvată.', 'ok')
         window.setTimeout(() => setStatus('', ''), 2200)
       })
@@ -634,15 +638,44 @@ pcr_flash_render();
     saveTimer = window.setTimeout(saveOrder, 250)
   }
 
+  function clearDragState() {
+    cards().forEach((card) => {
+      card.classList.remove('is-dragging', 'is-drop-target')
+      card.setAttribute('draggable', 'false')
+    })
+    dragCard = null
+  }
+
+  // Enable drag only from the image handle (forms stay editable).
+  // dragstart's event.target is often the card itself, so we arm on pointerdown.
+  grid.addEventListener('pointerdown', (event) => {
+    if (event.button != null && event.button !== 0) return
+    const handle = event.target.closest('.photo-drag-handle')
+    if (!handle || !grid.contains(handle)) return
+    const card = handle.closest('.photo-admin-card')
+    if (!card) return
+    card.setAttribute('draggable', 'true')
+  })
+
+  // If the user clicks the handle without dragging, disarm. Do not disarm while a
+  // drag is active — some browsers fire pointerup as the drag starts.
+  window.addEventListener('pointerup', () => {
+    if (dragCard) return
+    cards().forEach((card) => card.setAttribute('draggable', 'false'))
+  })
+  window.addEventListener('pointercancel', () => {
+    if (dragCard) return
+    cards().forEach((card) => card.setAttribute('draggable', 'false'))
+  })
+
   grid.addEventListener('dragstart', (event) => {
     const card = event.target.closest('.photo-admin-card')
-    if (!card || !grid.contains(card)) return
-    // Only start from the image/handle area so form fields stay usable
-    if (!event.target.closest('.photo-drag-handle')) {
+    if (!card || !grid.contains(card) || card.getAttribute('draggable') !== 'true') {
       event.preventDefault()
       return
     }
     dragCard = card
+    orderBefore = orderKey()
     card.classList.add('is-dragging')
     try {
       event.dataTransfer.effectAllowed = 'move'
@@ -651,24 +684,27 @@ pcr_flash_render();
   })
 
   grid.addEventListener('dragend', () => {
-    cards().forEach((card) => card.classList.remove('is-dragging', 'is-drop-target'))
-    dragCard = null
+    const changed = orderBefore && orderBefore !== orderKey()
+    clearDragState()
+    refreshPositions()
+    if (changed) scheduleSave()
   })
 
   grid.addEventListener('dragover', (event) => {
     if (!dragCard) return
     event.preventDefault()
+    try {
+      event.dataTransfer.dropEffect = 'move'
+    } catch (_) {}
     const over = event.target.closest('.photo-admin-card')
-    if (!over || over === dragCard) return
+    if (!over || over === dragCard || !grid.contains(over)) return
     cards().forEach((card) => card.classList.toggle('is-drop-target', card === over))
     const rect = over.getBoundingClientRect()
-    const before = event.clientY < rect.top + rect.height / 2
-      || event.clientX < rect.left + rect.width / 2
-    if (before) {
-      grid.insertBefore(dragCard, over)
-    } else {
-      grid.insertBefore(dragCard, over.nextSibling)
-    }
+    const midX = rect.left + rect.width / 2
+    const midY = rect.top + rect.height / 2
+    const before = event.clientX < midX || (Math.abs(event.clientX - midX) < 8 && event.clientY < midY)
+    if (before) grid.insertBefore(dragCard, over)
+    else grid.insertBefore(dragCard, over.nextSibling)
     refreshPositions()
   })
 
@@ -676,12 +712,11 @@ pcr_flash_render();
     event.preventDefault()
     cards().forEach((card) => card.classList.remove('is-drop-target'))
     refreshPositions()
-    scheduleSave()
+    if (orderBefore && orderBefore !== orderKey()) scheduleSave()
   })
 
-  // Prevent native image drag ghosts conflicting with card drag
   grid.querySelectorAll('.photo-drag-handle img').forEach((img) => {
-    img.addEventListener('dragstart', (e) => e.preventDefault())
+    img.setAttribute('draggable', 'false')
   })
 })()
 </script>
