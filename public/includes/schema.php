@@ -181,6 +181,13 @@ function pcr_ensure_schema(?mysqli $db = null): void
                  ADD COLUMN guest_lang CHAR(5) NOT NULL DEFAULT 'ro' AFTER proposed_note"
             );
         }
+        if (!pcr_column_exists($db, 'reservation_requests', 'booking_scope')) {
+            $db->query(
+                "ALTER TABLE reservation_requests
+                 ADD COLUMN booking_scope ENUM('single','complex') NOT NULL DEFAULT 'single'
+                 AFTER accommodation_id"
+            );
+        }
         if (!pcr_column_exists($db, 'reservation_requests', 'decided_by')) {
             $db->query(
                 'ALTER TABLE reservation_requests

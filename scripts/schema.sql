@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS calendar_blocks (
 CREATE TABLE IF NOT EXISTS reservation_requests (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   accommodation_id INT UNSIGNED NULL,
+  booking_scope ENUM('single','complex') NOT NULL DEFAULT 'single',
   guest_name VARCHAR(120) NOT NULL,
   email VARCHAR(180) NOT NULL,
   phone VARCHAR(40) NULL,

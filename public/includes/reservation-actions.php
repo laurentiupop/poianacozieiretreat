@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/schema.php';
 require_once __DIR__ . '/mail.php';
+require_once __DIR__ . '/availability.php';
 
 /**
  * Absolute URL for email links (works under /test and production).
@@ -118,10 +119,6 @@ function pcr_find_reservation_by_token(mysqli $db, string $token): ?array
 
 function pcr_reservation_block_calendar(mysqli $db, array $row): void
 {
-    if (empty($row['accommodation_id'])) {
-        return;
-    }
-    $accId = (int) $row['accommodation_id'];
     $start = $row['check_in'];
     // If a proposal was accepted with proposed dates, prefer those
     if (!empty($row['proposed_check_in']) && !empty($row['proposed_check_out'])) {
@@ -133,13 +130,26 @@ function pcr_reservation_block_calendar(mysqli $db, array $row): void
     if ($end < $start) {
         return;
     }
-    $noteCal = 'Rezervare #' . (int) $row['id'] . ' · ' . $row['guest_name'];
+
+    $ids = [];
+    if (pcr_reservation_is_complex($row)) {
+        $ids = pcr_active_accommodation_ids($db);
+        $noteCal = 'Rezervare #' . (int) $row['id'] . ' · ' . $row['guest_name'] . ' · complex';
+    } elseif (!empty($row['accommodation_id'])) {
+        $ids = [(int) $row['accommodation_id']];
+        $noteCal = 'Rezervare #' . (int) $row['id'] . ' · ' . $row['guest_name'];
+    } else {
+        return;
+    }
+
     $st = 'booked';
     $ins = $db->prepare(
         'INSERT INTO calendar_blocks (accommodation_id, start_date, end_date, status, note) VALUES (?, ?, ?, ?, ?)'
     );
-    $ins->bind_param('issss', $accId, $start, $end, $st, $noteCal);
-    $ins->execute();
+    foreach ($ids as $accId) {
+        $ins->bind_param('issss', $accId, $start, $end, $st, $noteCal);
+        $ins->execute();
+    }
     $ins->close();
 }
 
@@ -204,7 +214,9 @@ function pcr_reservation_mail_vars(mysqli $db, array $row, string $lang = 'ro'):
     $lang = $lang === 'ro' ? 'ro' : 'en';
     $nameCol = $lang === 'ro' ? 'name_ro' : 'name_en';
     $stay = $lang === 'ro' ? 'Cazare' : 'Stay';
-    if (!empty($row['accommodation_id'])) {
+    if (pcr_reservation_is_complex($row)) {
+        $stay = $lang === 'ro' ? 'Întregul complex' : 'Entire complex';
+    } elseif (!empty($row['accommodation_id'])) {
         $aid = (int) $row['accommodation_id'];
         $st = $db->prepare("SELECT {$nameCol} AS name FROM accommodations WHERE id = ?");
         $st->bind_param('i', $aid);

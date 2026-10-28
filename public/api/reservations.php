@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 require_once dirname(__DIR__) . '/includes/schema.php';
 require_once dirname(__DIR__) . '/includes/mail.php';
+require_once dirname(__DIR__) . '/includes/availability.php';
 require_once dirname(__DIR__) . '/includes/reservation-actions.php';
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -45,7 +46,9 @@ $message = trim((string) ($data['message'] ?? '')) ?: null;
 $checkIn = (string) ($data['check_in'] ?? '');
 $checkOut = (string) ($data['check_out'] ?? '');
 $guests = max(1, (int) ($data['guests'] ?? 2));
-$accId = (int) ($data['accommodation_id'] ?? 0) ?: null;
+$rawAcc = array_key_exists('accommodation_id', $data) ? (int) $data['accommodation_id'] : -1;
+$isComplex = $rawAcc === PCR_COMPLEX_ACC_ID;
+$accId = (!$isComplex && $rawAcc > 0) ? $rawAcc : null;
 $activityIds = $data['activity_ids'] ?? [];
 if (!is_array($activityIds)) {
     $activityIds = [];
@@ -59,7 +62,8 @@ $valid = $name !== ''
     && preg_match('/^\d{4}-\d{2}-\d{2}$/', $checkOut)
     && $checkOut > $checkIn
     && mb_strlen($name) <= 120
-    && ($message === null || mb_strlen($message) <= 5000);
+    && ($message === null || mb_strlen($message) <= 5000)
+    && ($isComplex || $accId !== null);
 
 if (!$valid) {
     pcr_json(['ok' => false, 'error' => 'invalid'], 422);
@@ -74,8 +78,14 @@ try {
 
     $db = pcr_db();
     $stayName = $lang === 'ro' ? 'Cazare' : 'Stay';
+    $bookingScope = $isComplex ? 'complex' : 'single';
 
-    if ($accId !== null) {
+    if ($isComplex) {
+        $stayName = $lang === 'ro' ? 'Întregul complex' : 'Entire complex';
+        if (!pcr_complex_range_is_free($db, $checkIn, $checkOut)) {
+            pcr_json(['ok' => false, 'error' => 'unavailable'], 409);
+        }
+    } else {
         $nameCol = $lang === 'ro' ? 'name_ro' : 'name_en';
         $check = $db->prepare("SELECT id, {$nameCol} AS name FROM accommodations WHERE id = ? AND is_active = 1");
         $check->bind_param('i', $accId);
@@ -83,29 +93,12 @@ try {
         $accRow = $check->get_result()->fetch_assoc();
         $check->close();
         if (!$accRow) {
-            $accId = null;
-        } else {
-            $stayName = (string) ($accRow['name'] ?: $stayName);
+            pcr_json(['ok' => false, 'error' => 'invalid'], 422);
         }
-    }
-
-    // Conflict if overlapping booked/blocked
-    if ($accId !== null) {
-        $lastNight = date('Y-m-d', strtotime($checkOut . ' -1 day'));
-        $conflict = $db->prepare(
-            "SELECT id FROM calendar_blocks
-             WHERE accommodation_id = ?
-               AND status IN ('booked','blocked')
-               AND start_date <= ?
-               AND end_date >= ?
-             LIMIT 1"
-        );
-        $conflict->bind_param('iss', $accId, $lastNight, $checkIn);
-        $conflict->execute();
-        if ($conflict->get_result()->fetch_assoc()) {
+        $stayName = (string) ($accRow['name'] ?: $stayName);
+        if (!pcr_range_is_free($db, (int) $accId, $checkIn, $checkOut)) {
             pcr_json(['ok' => false, 'error' => 'unavailable'], 409);
         }
-        $conflict->close();
     }
 
     $nights = max(1, (int) round((strtotime($checkOut) - strtotime($checkIn)) / 86400));
@@ -149,8 +142,89 @@ try {
     $actionToken = pcr_generate_action_token();
     $hasTokenCol = pcr_column_exists($db, 'reservation_requests', 'action_token');
     $hasLangCol = pcr_column_exists($db, 'reservation_requests', 'guest_lang');
+    $hasScopeCol = pcr_column_exists($db, 'reservation_requests', 'booking_scope');
 
-    if ($hasTokenCol && $hasLangCol) {
+    if ($isComplex) {
+        // accommodation_id must be SQL NULL (mysqli "i" would coerce null → 0)
+        if ($hasTokenCol && $hasLangCol && $hasScopeCol) {
+            $stmt = $db->prepare(
+                'INSERT INTO reservation_requests
+                  (accommodation_id, booking_scope, guest_name, email, phone, check_in, check_out, guests, message, status, action_token, guest_lang)
+                 VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, \'pending\', ?, ?)'
+            );
+            $stmt->bind_param(
+                'ssssssisss',
+                $bookingScope,
+                $name,
+                $email,
+                $phone,
+                $checkIn,
+                $checkOut,
+                $guests,
+                $message,
+                $actionToken,
+                $lang
+            );
+        } elseif ($hasTokenCol && $hasScopeCol) {
+            $stmt = $db->prepare(
+                'INSERT INTO reservation_requests
+                  (accommodation_id, booking_scope, guest_name, email, phone, check_in, check_out, guests, message, status, action_token)
+                 VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, \'pending\', ?)'
+            );
+            $stmt->bind_param(
+                'ssssssiss',
+                $bookingScope,
+                $name,
+                $email,
+                $phone,
+                $checkIn,
+                $checkOut,
+                $guests,
+                $message,
+                $actionToken
+            );
+        } elseif ($hasScopeCol) {
+            $stmt = $db->prepare(
+                'INSERT INTO reservation_requests
+                  (accommodation_id, booking_scope, guest_name, email, phone, check_in, check_out, guests, message, status)
+                 VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, \'pending\')'
+            );
+            $stmt->bind_param(
+                'ssssssis',
+                $bookingScope,
+                $name,
+                $email,
+                $phone,
+                $checkIn,
+                $checkOut,
+                $guests,
+                $message
+            );
+        } else {
+            // Schema without booking_scope — cannot store complex cleanly
+            pcr_json(['ok' => false, 'error' => 'server'], 500);
+        }
+    } elseif ($hasTokenCol && $hasLangCol && $hasScopeCol) {
+        $stmt = $db->prepare(
+            'INSERT INTO reservation_requests
+              (accommodation_id, booking_scope, guest_name, email, phone, check_in, check_out, guests, message, status, action_token, guest_lang)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, \'pending\', ?, ?)'
+        );
+        $stmt->bind_param(
+            'issssssisss',
+            $accId,
+            $bookingScope,
+            $name,
+            $email,
+            $phone,
+            $checkIn,
+            $checkOut,
+            $guests,
+            $message,
+            $actionToken,
+            $lang
+        );
+    } elseif ($hasTokenCol && $hasLangCol) {
         $stmt = $db->prepare(
             'INSERT INTO reservation_requests
               (accommodation_id, guest_name, email, phone, check_in, check_out, guests, message, status, action_token, guest_lang)
@@ -227,6 +301,7 @@ try {
         $saved = [
             'id' => $id,
             'accommodation_id' => $accId,
+            'booking_scope' => $bookingScope,
             'guest_name' => $name,
             'email' => $email,
             'phone' => $phone,
@@ -239,10 +314,8 @@ try {
     }
 
     $vars = pcr_reservation_mail_vars($db, $saved, $lang);
-    // Prefer the stay name already resolved for guest lang
     $vars['stay'] = $stayName;
 
-    // Notify property (RO) with Accept / Reject / Propose links
     pcr_send_templated_mail(
         $db,
         'reservation_admin',
@@ -252,7 +325,6 @@ try {
         $email
     );
 
-    // Pending confirmation to guest
     pcr_send_templated_mail(
         $db,
         'reservation_guest',
@@ -262,7 +334,7 @@ try {
         PCR_CONTACT_EMAIL
     );
 
-    pcr_json(['ok' => true, 'id' => $id, 'status' => 'pending']);
+    pcr_json(['ok' => true, 'id' => $id, 'status' => 'pending', 'booking_scope' => $bookingScope]);
 } catch (Throwable $e) {
     try {
         if (isset($db) && $db instanceof mysqli) {

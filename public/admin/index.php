@@ -21,6 +21,13 @@ $recent = $db->query(
      ORDER BY r.created_at DESC LIMIT 8"
 );
 
+$pcrAccLabel = static function (array $row): string {
+    if (!empty($row['booking_scope']) && (string) $row['booking_scope'] === 'complex') {
+        return 'Întregul complex';
+    }
+    return (string) ($row['acc_name'] ?? '—');
+};
+
 pcr_admin_header('Dashboard', 'dashboard');
 pcr_flash_render();
 ?>
@@ -59,7 +66,7 @@ pcr_flash_render();
         <tr>
           <td><?= pcr_h(substr((string) $row['created_at'], 0, 16)) ?></td>
           <td><?= pcr_h($row['guest_name']) ?><br><span class="muted"><?= pcr_h($row['email']) ?></span></td>
-          <td><?= pcr_h($row['acc_name'] ?? '—') ?></td>
+          <td><?= pcr_h($pcrAccLabel($row)) ?></td>
           <td><?= pcr_h($row['check_in']) ?> → <?= pcr_h($row['check_out']) ?></td>
           <td><span class="badge badge-<?= pcr_h($row['status']) ?>"><?= pcr_h($row['status']) ?></span></td>
         </tr>

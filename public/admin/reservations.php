@@ -107,6 +107,13 @@ if (in_array($filter, ['pending', 'confirmed', 'rejected', 'cancelled', 'propose
 $sql .= ' ORDER BY r.created_at DESC LIMIT 200';
 $rows = $db->query($sql);
 
+$pcrAccLabel = static function (array $r): string {
+    if (!empty($r['booking_scope']) && (string) $r['booking_scope'] === 'complex') {
+        return 'Întregul complex';
+    }
+    return (string) ($r['acc_name'] ?? 'Cazare nespecificată');
+};
+
 pcr_admin_header('Cereri de rezervare', 'reservations');
 pcr_flash_render();
 ?>
@@ -126,7 +133,7 @@ pcr_flash_render();
       <span class="badge badge-<?= pcr_h($r['status']) ?>"><?= pcr_h($r['status']) ?></span>
     </h2>
     <p>
-      <strong><?= pcr_h($r['acc_name'] ?? 'Cazare nespecificată') ?></strong><br>
+      <strong><?= pcr_h($pcrAccLabel($r)) ?></strong><br>
       <?= pcr_h($r['check_in']) ?> → <?= pcr_h($r['check_out']) ?> · <?= (int) $r['guests'] ?> oaspeți<br>
       <a href="mailto:<?= pcr_h($r['email']) ?>"><?= pcr_h($r['email']) ?></a>
       <?php if ($r['phone']): ?> · <a href="tel:<?= pcr_h($r['phone']) ?>"><?= pcr_h($r['phone']) ?></a><?php endif; ?>

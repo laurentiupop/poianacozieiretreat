@@ -184,17 +184,17 @@ export default function App() {
       .then((data) => {
         if (data?.ok && Array.isArray(data.items) && data.items.length) {
           setStays(data.items)
-          setSelectedStayId((prev) => prev || data.items[0].id)
+          setSelectedStayId((prev) => (prev != null ? prev : data.items[0].id))
         } else {
           const fb = fallbackStays(translations[lang])
           setStays(fb)
-          setSelectedStayId((prev) => prev || fb[0].id)
+          setSelectedStayId((prev) => (prev != null ? prev : fb[0].id))
         }
       })
       .catch(() => {
         const fb = fallbackStays(translations[lang])
         setStays(fb)
-        setSelectedStayId((prev) => prev || fb[0].id)
+        setSelectedStayId((prev) => (prev != null ? prev : fb[0].id))
       })
   }, [lang])
 

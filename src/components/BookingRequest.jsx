@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { localeForLang } from '../i18n.js'
+import { COMPLEX_ACC_ID } from './AvailabilityCalendar.jsx'
 
 const initial = {
   accommodation_id: '',
@@ -11,6 +12,17 @@ const initial = {
   guests: 2,
   message: '',
   website: '',
+}
+
+function resolveStayId(selectedId, stays) {
+  if (selectedId != null) return selectedId
+  return stays[0]?.id
+}
+
+function parseAccId(value) {
+  if (value === '' || value == null) return null
+  const n = Number(value)
+  return Number.isFinite(n) ? n : null
 }
 
 function nightsBetween(checkIn, checkOut) {
@@ -63,8 +75,8 @@ export default function BookingRequest({
   const [availability, setAvailability] = useState(null)
 
   useEffect(() => {
-    const nextId = selectedId || stays[0]?.id
-    if (!nextId) return
+    const nextId = resolveStayId(selectedId, stays)
+    if (nextId == null) return
     setForm((prev) => ({
       ...prev,
       accommodation_id: String(nextId),
@@ -94,11 +106,26 @@ export default function BookingRequest({
     return () => controller.abort()
   }, [lang])
 
+  const isComplex = parseAccId(form.accommodation_id) === COMPLEX_ACC_ID
   const selectedStay = stays.find((s) => String(s.id) === String(form.accommodation_id))
   const topPrice = selectedStay?.prices?.[0]
   const nights = nightsBetween(form.check_in, form.check_out)
   const guests = Number(form.guests) || 2
-  const stayEstimate = topPrice && nights > 0 ? topPrice.price_per_night * nights : null
+  const stayEstimate = (() => {
+    if (nights <= 0) return null
+    if (isComplex) {
+      const sum = stays.reduce((acc, s) => {
+        const p = s.prices?.[0]?.price_per_night
+        return typeof p === 'number' ? acc + p * nights : acc
+      }, 0)
+      return sum > 0 ? sum : null
+    }
+    return topPrice ? topPrice.price_per_night * nights : null
+  })()
+  const estimateCurrency =
+    (isComplex ? stays.find((s) => s.prices?.[0]?.currency)?.prices?.[0]?.currency : null) ||
+    topPrice?.currency ||
+    'RON'
 
   const selectedActivities = activities.filter((a) => activityIds.includes(a.id))
   const activitiesTotal = selectedActivities.reduce((sum, a) => {
@@ -145,7 +172,10 @@ export default function BookingRequest({
     return (event) => {
       const value = event.target.value
       setForm((prev) => ({ ...prev, [field]: value }))
-      if (field === 'accommodation_id') onSelectStay?.(Number(value))
+      if (field === 'accommodation_id') {
+        const id = parseAccId(value)
+        if (id != null) onSelectStay?.(id)
+      }
       if (field === 'check_in') {
         onDatesChange?.({ checkIn: value, checkOut: form.check_out })
       }
@@ -172,7 +202,7 @@ export default function BookingRequest({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
-          accommodation_id: Number(form.accommodation_id) || null,
+          accommodation_id: parseAccId(form.accommodation_id),
           guests: Number(form.guests) || 2,
           activity_ids: activityIds,
           lang,
@@ -189,9 +219,10 @@ export default function BookingRequest({
         setStatus({ type: 'error', text: t[key] })
         return
       }
+      const resetId = resolveStayId(selectedId, stays)
       setForm({
         ...initial,
-        accommodation_id: String(selectedId || stays[0]?.id || ''),
+        accommodation_id: resetId != null ? String(resetId) : '',
       })
       setActivityIds([])
       setAvailability(null)
@@ -238,6 +269,7 @@ export default function BookingRequest({
               onChange={update('accommodation_id')}
               required
             >
+              <option value={COMPLEX_ACC_ID}>{t.bookWholeComplex}</option>
               {stays.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -358,7 +390,7 @@ export default function BookingRequest({
           {stayEstimate != null && (
             <p>
               {t.priceEstimate.replace('{n}', String(nights))}:{' '}
-              <strong>{formatPrice(stayEstimate, topPrice.currency, lang)}</strong>
+              <strong>{formatPrice(stayEstimate, estimateCurrency, lang)}</strong>
             </p>
           )}
           {activitiesTotal > 0 && (
@@ -367,7 +399,7 @@ export default function BookingRequest({
               <strong>
                 {formatPrice(
                   activitiesTotal,
-                  selectedActivities[0]?.currency || topPrice?.currency || 'RON',
+                  selectedActivities[0]?.currency || estimateCurrency,
                   lang,
                 )}
               </strong>
@@ -377,11 +409,7 @@ export default function BookingRequest({
             <p>
               {t.bookEstimateTotal}:{' '}
               <strong>
-                {formatPrice(
-                  stayEstimate + activitiesTotal,
-                  topPrice.currency,
-                  lang,
-                )}
+                {formatPrice(stayEstimate + activitiesTotal, estimateCurrency, lang)}
               </strong>
             </p>
           )}

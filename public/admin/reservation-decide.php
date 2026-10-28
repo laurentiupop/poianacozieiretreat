@@ -96,7 +96,9 @@ $showAcceptConfirm = $do === 'accept';
 $showRejectConfirm = $do === 'reject';
 
 $accName = 'Cazare';
-if (!empty($row['accommodation_id'])) {
+if (!empty($row['booking_scope']) && (string) $row['booking_scope'] === 'complex') {
+    $accName = 'Întregul complex';
+} elseif (!empty($row['accommodation_id'])) {
     $aid = (int) $row['accommodation_id'];
     $st = $db->prepare('SELECT name_ro FROM accommodations WHERE id = ?');
     $st->bind_param('i', $aid);

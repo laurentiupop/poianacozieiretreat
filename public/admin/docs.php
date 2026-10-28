@@ -217,7 +217,7 @@ pcr_flash_render();
 
     <h3>2.5. Calendarul de disponibilitate</h3>
     <ol class="docs-steps">
-      <li>La <a href="<?= pcr_h($siteRoot . '/#availability') ?>" target="_blank" rel="noopener">Disponibilitate</a>, oaspetele alege cazarea și luna.</li>
+      <li>La <a href="<?= pcr_h($siteRoot . '/#availability') ?>" target="_blank" rel="noopener">Disponibilitate</a>, oaspetele alege cazarea (sau <strong>întregul complex</strong>, dacă toate cabanele sunt libere) și luna.</li>
       <li>Zilele ocupate, blocate sau în așteptare apar evidențiate (nu se pot alege pentru check-in / check-out).</li>
       <li>Calendarul se actualizează singur cât timp pagina e deschisă; există și un buton de reîmprospătare.</li>
       <li>După ce alege perioada, poate continua spre formularul de rezervare cu aceleași date.</li>
@@ -225,7 +225,8 @@ pcr_flash_render();
 
     <h3>2.6. Cererea de rezervare</h3>
     <ol class="docs-steps">
-      <li>La <a href="<?= pcr_h($siteRoot . '/#booking') ?>" target="_blank" rel="noopener">Rezervare</a> completează: cazare, check-in / check-out, număr de persoane, nume, email, telefon.</li>
+      <li>La <a href="<?= pcr_h($siteRoot . '/#booking') ?>" target="_blank" rel="noopener">Rezervare</a> completează: cazare (sau întregul complex), check-in / check-out, număr de persoane, nume, email, telefon.</li>
+      <li>„Întregul complex” apare doar ca opțiune; cererea se acceptă doar dacă <em>toate</em> cazările active sunt libere pe perioada aleasă. La confirmare, calendarul blochează toate cabanele.</li>
       <li>Poate bifa activități extra (dacă le-ai activat în panou) și poate lăsa un mesaj.</li>
       <li>După trimitere vede un mesaj de confirmare pe ecran.</li>
       <li>

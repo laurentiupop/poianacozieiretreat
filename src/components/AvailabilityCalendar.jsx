@@ -3,7 +3,15 @@ import { useInView } from '../hooks/useInView.js'
 import { localeForLang } from '../i18n.js'
 import { todayIso } from '../theme/resolveTheme.js'
 
+/** Sentinel: reserve entire complex (all cabins free). */
+export const COMPLEX_ACC_ID = 0
+
 const POLL_MS = 20000
+
+function resolveAccId(selectedId, stays) {
+  if (selectedId != null) return selectedId
+  return stays[0]?.id
+}
 
 function weekdayLabels(lang) {
   const locale = localeForLang(lang)
@@ -82,11 +90,11 @@ export default function AvailabilityCalendar({
   const hasLoadedRef = useRef(false)
   const today = todayIso()
 
-  const accId = selectedId || stays[0]?.id
+  const accId = resolveAccId(selectedId, stays)
 
   const loadBlocks = useCallback(
     (opts = {}) => {
-      if (!accId) return undefined
+      if (accId == null) return undefined
       const { silent = false, signal } = opts
       if (!silent && !hasLoadedRef.current) setLoading(true)
       if (silent) setRefreshing(true)
@@ -268,9 +276,10 @@ export default function AvailabilityCalendar({
           <label className="field">
             <span>{t.bookStay}</span>
             <select
-              value={accId || ''}
+              value={accId != null ? accId : ''}
               onChange={(e) => onSelectStay?.(Number(e.target.value))}
             >
+              <option value={COMPLEX_ACC_ID}>{t.bookWholeComplex}</option>
               {stays.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
