@@ -36,6 +36,7 @@ export const LANGUAGES = [
 
 export const LANG_CODES = LANGUAGES.map((l) => l.code)
 
+/** Bundled fallback — server files in /i18n/{lang}.json can override at runtime. */
 export const translations = {
   ro,
   en,
@@ -50,6 +51,36 @@ export const translations = {
 }
 
 const STORAGE_KEY = 'pcr_lang'
+
+function i18nUrl(lang) {
+  const base = import.meta.env.BASE_URL || '/'
+  return `${base}i18n/${lang}.json`.replace(/\/{2,}/g, '/')
+}
+
+/**
+ * Load locale JSON from the server (admin can regenerate these without a full rebuild).
+ * Falls back silently to the bundled copy on network/404 errors.
+ */
+export async function loadServerTranslations(lang) {
+  if (!isSupportedLang(lang)) return false
+  try {
+    const res = await fetch(`${i18nUrl(lang)}?_=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    })
+    if (!res.ok) return false
+    const data = await res.json()
+    if (!data || typeof data !== 'object') return false
+    translations[lang] = { ...translations[lang], ...data }
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function loadAllServerTranslations() {
+  await Promise.all(LANG_CODES.map((code) => loadServerTranslations(code)))
+}
 
 export function isSupportedLang(code) {
   return LANG_CODES.includes(code)

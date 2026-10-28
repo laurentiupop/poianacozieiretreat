@@ -24,6 +24,8 @@ import { resolveTheme } from './theme/resolveTheme.js'
 import { resolveHoliday } from './theme/holidays.js'
 import {
   getInitialLang,
+  loadAllServerTranslations,
+  loadServerTranslations,
   persistLang,
   translations,
 } from './i18n.js'
@@ -118,6 +120,27 @@ export default function App() {
     const id = window.setTimeout(() => setReady(true), 200)
     return () => window.clearTimeout(id)
   }, [])
+
+  // Prefer on-server locale files (admin → Traduceri can regenerate without redeploying the JS bundle)
+  useEffect(() => {
+    let cancelled = false
+    loadAllServerTranslations().then(() => {
+      if (!cancelled) setContentKey((n) => n + 1)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    loadServerTranslations(lang).then((ok) => {
+      if (!cancelled && ok) setContentKey((n) => n + 1)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [lang])
 
   useEffect(() => {
     // Migrate legacy #stay/… and #facility/… to crawlable paths

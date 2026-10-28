@@ -61,6 +61,17 @@ def main() -> None:
     if contact.is_file():
         shutil.copy2(contact, dist / "contact.php")
 
+    # UI locales for runtime load + admin on-server translation
+    locales_src = ROOT / "src" / "i18n" / "locales"
+    locales_dst = dist / "i18n"
+    if locales_src.is_dir():
+        locales_dst.mkdir(parents=True, exist_ok=True)
+        count = 0
+        for path in sorted(locales_src.glob("*.json")):
+            shutil.copy2(path, locales_dst / path.name)
+            count += 1
+        print(f"  + i18n/ ({count} locale files)")
+
     print(f"Prepared dist/ for {args.env} (SPA → app.html, entry → index.php, admin + api)")
 
 

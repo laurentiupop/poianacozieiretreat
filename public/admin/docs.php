@@ -61,6 +61,10 @@ pcr_flash_render();
         <strong>Email</strong>
         <span>Texte automate + verificare trimitere</span>
       </a>
+      <a class="docs-card" href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">
+        <strong>Traduceri</strong>
+        <span>Regenerează limbile pe server</span>
+      </a>
       <a class="docs-card" href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">
         <strong>Setări</strong>
         <span>„În construcție” și alte opțiuni</span>
@@ -105,6 +109,10 @@ pcr_flash_render();
           <tr>
             <td><a href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email</a></td>
             <td>Mesajele automate + test SMTP</td>
+          </tr>
+          <tr>
+            <td><a href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">Traduceri</a></td>
+            <td>Texte pe site în toate limbile (regenerare pe server)</td>
           </tr>
           <tr>
             <td><a href="<?= pcr_h(pcr_admin_url('users.php')) ?>">Utilizatori</a></td>
@@ -348,7 +356,25 @@ pcr_flash_render();
       <li>Sistemul reține cine a decis (utilizatorul din panou).</li>
     </ol>
 
-    <h3>3.8. Emailuri automate</h3>
+    <h3>3.8. Traduceri (pe server)</h3>
+    <ol class="docs-steps">
+      <li>Deschide <a href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">Traduceri</a>.</li>
+      <li>Vezi câte texte are fiecare limbă și dacă lipsește ceva față de română.</li>
+      <li>
+        <strong>Completează traducerile lipsă pe server</strong> — umple automat IT, HU, DE, FR, ZH, BG, EL, SR
+        (pornind de la română/engleză). Poate dura un minut-două.
+      </li>
+      <li>
+        Poți adăuga un text nou: completezi cheia, română și engleză → se traduce în restul limbilor
+        și apare pe site după reîncărcarea paginii (fără alt deploy).
+      </li>
+      <li>
+        Un deploy ulterior din proiectul local poate rescrie fișierele; dacă ai schimbat multe pe server,
+        anunță echipa tehnică să le preia în proiect.
+      </li>
+    </ol>
+
+    <h3>3.9. Emailuri automate</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email</a>.</li>
       <li>Sus vezi dacă trimiterea SMTP e <em>Configurat</em> — fără asta, emailurile nu pleacă.</li>
@@ -356,14 +382,14 @@ pcr_flash_render();
       <li>Folosește „Trimite email de test” ca să verifici că totul merge înainte să răspunzi la o cerere reală.</li>
     </ol>
 
-    <h3>3.9. Utilizatori</h3>
+    <h3>3.10. Utilizatori</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('users.php')) ?>">Utilizatori</a>.</li>
       <li>Adaugi persoane care pot intra în panou: user, parolă, nume, email, telefon.</li>
       <li>Poți dezactiva un cont vechi. Nu poți rămâne fără niciun admin activ.</li>
     </ol>
 
-    <h3>3.10. Setări — „În construcție”</h3>
+    <h3>3.11. Setări — „În construcție”</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a>.</li>
       <li>Dacă activezi poarta pe site-ul live, vizitatorii văd pagina „În construcție” în loc de site.</li>
@@ -447,9 +473,10 @@ pcr_flash_render();
       </li>
       <li>
         <strong>Texte noi pe site în toate limbile.</strong>
-        Când apar texte noi (butoane, titluri, mesaje), echipa tehnică le adaugă în română/engleză
-        și rulează regenerarea traducerilor pentru celelalte limbi, apoi publică site-ul.
-        Tu nu trebuie să editezi fișiere de limbă din panou.
+        Folosește
+        <a href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">Traduceri</a>
+        pe server: adaugi română/engleză și apeși generarea, sau „Completează traducerile lipsă”.
+        Apoi reîncarcă site-ul public.
       </li>
     </ul>
 

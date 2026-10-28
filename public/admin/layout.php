@@ -28,6 +28,7 @@ function pcr_admin_header(string $title, string $active = ''): void
       <a class="<?= $active === 'calendar' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('calendar.php')) ?>">Calendar</a>
       <a class="<?= $active === 'reservations' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('reservations.php')) ?>">Cereri</a>
       <a class="<?= $active === 'email-templates' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email</a>
+      <a class="<?= $active === 'translations' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">Traduceri</a>
       <a class="<?= $active === 'users' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('users.php')) ?>">Utilizatori</a>
       <a class="<?= $active === 'settings' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a>
       <a class="<?= $active === 'docs' ? 'is-active' : '' ?>" href="<?= pcr_h(pcr_admin_url('docs.php')) ?>">Documentație</a>
