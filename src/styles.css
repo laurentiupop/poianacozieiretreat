@@ -2807,6 +2807,98 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   color: #6b2424;
 }
 
+/* —— Toast notifications (forms) —— */
+.toast-stack {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top, 0px));
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  z-index: 120;
+  display: grid;
+  gap: 0.65rem;
+  width: min(22.5rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.toast-notice {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: 4px 1fr auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.95rem 0.85rem 0.95rem 0.75rem;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(26, 51, 38, 0.16);
+  border: 1px solid rgba(26, 51, 38, 0.08);
+  animation: toast-in 0.35s var(--ease-out) both;
+}
+
+.toast-notice__bar {
+  width: 4px;
+  min-height: 100%;
+  border-radius: 999px;
+  align-self: stretch;
+}
+
+.toast-notice--success .toast-notice__bar {
+  background: #2f7a4a;
+}
+
+.toast-notice--error .toast-notice__bar {
+  background: #b33a3a;
+}
+
+.toast-notice--success {
+  background: linear-gradient(180deg, #f3faf5, #fff);
+}
+
+.toast-notice--error {
+  background: linear-gradient(180deg, #fdf5f5, #fff);
+}
+
+.toast-notice__text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink, #243028);
+}
+
+.toast-notice--success .toast-notice__text {
+  color: #1f4d32;
+}
+
+.toast-notice--error .toast-notice__text {
+  color: #6b2424;
+}
+
+.toast-notice__close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted, #5f6d64);
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0.1rem 0.25rem;
+  cursor: pointer;
+  border-radius: 0.35rem;
+}
+
+.toast-notice__close:hover {
+  background: rgba(26, 51, 38, 0.06);
+  color: var(--ink, #243028);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* —— Footer —— */
 .site-footer {
   background: var(--forest-deep);
@@ -3639,6 +3731,7 @@ body.lightbox-open .back-to-top {
   .logo-rays,
   .logo-glow,
   .form-alert,
+  .toast-notice,
   .cabin-hero__veil,
   .gallery-item,
   .lightbox {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../i18n.js'
 import { GOOGLE_PLACE } from '../data/location.js'
 import { useInView } from '../hooks/useInView.js'
+import ToastNotice from './ToastNotice.jsx'
 
 const initial = { name: '', email: '', message: '', website: '' }
 
@@ -51,6 +52,7 @@ export default function Contact({ lang, t }) {
       className={`section contact${visible ? ' is-visible' : ''}`}
       aria-labelledby="contact-title"
     >
+      <ToastNotice notice={status} onClose={() => setStatus(null)} />
       <div className="contact-info">
         <p className="eyebrow">{t.contactEyebrow}</p>
         <h2 id="contact-title">{t.getInTouch}</h2>
@@ -113,12 +115,6 @@ export default function Contact({ lang, t }) {
             value={form.website}
             onChange={update('website')}
           />
-
-          {status && (
-            <p className={`form-alert form-alert--${status.type}`} role="status">
-              {status.text}
-            </p>
-          )}
 
           <label className="field">
             <span>{t.labelName}</span>

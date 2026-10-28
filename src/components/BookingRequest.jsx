@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { localeForLang } from '../i18n.js'
 import { COMPLEX_ACC_ID } from './AvailabilityCalendar.jsx'
+import ToastNotice from './ToastNotice.jsx'
 
 const initial = {
   accommodation_id: '',
@@ -236,6 +237,7 @@ export default function BookingRequest({
 
   return (
     <section id="booking" className="section booking is-visible" aria-labelledby="booking-title">
+      <ToastNotice notice={status} onClose={() => setStatus(null)} />
       <div className="section-heading">
         <p className="eyebrow">{t.bookEyebrow}</p>
         <h2 id="booking-title">{t.bookTitle}</h2>
@@ -253,12 +255,6 @@ export default function BookingRequest({
           value={form.website}
           onChange={update('website')}
         />
-
-        {status && (
-          <p className={`form-alert form-alert--${status.type}`} role="status">
-            {status.text}
-          </p>
-        )}
 
         <div className="booking-grid">
           <label className="field">
