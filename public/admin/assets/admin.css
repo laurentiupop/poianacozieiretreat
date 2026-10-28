@@ -160,17 +160,19 @@ textarea { min-height: 5rem; resize: vertical; }
 .docs-toc ol { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.35rem; }
 .docs-toc a { font-weight: 600; }
 .docs h3 {
-  margin: 1.35rem 0 0.55rem;
-  font-size: 0.98rem;
+  margin: 1.5rem 0 0.55rem;
+  font-size: 1.02rem;
   color: var(--forest);
 }
 .docs .panel > h2 { scroll-margin-top: 1rem; }
+.docs .panel > p { max-width: 46rem; line-height: 1.55; }
 .docs-steps {
-  margin: 0.35rem 0 0.75rem;
+  margin: 0.35rem 0 0.85rem;
   padding-left: 1.25rem;
   display: grid;
-  gap: 0.45rem;
-  line-height: 1.5;
+  gap: 0.5rem;
+  line-height: 1.55;
+  max-width: 46rem;
 }
 .docs-steps ul {
   margin: 0.4rem 0 0;
@@ -178,14 +180,61 @@ textarea { min-height: 5rem; resize: vertical; }
   display: grid;
   gap: 0.3rem;
 }
-.docs-steps--flow li { padding: 0.35rem 0; }
+.docs-steps--flow li { padding: 0.4rem 0; }
 .docs-tips {
-  margin: 0;
+  margin: 0 0 0.85rem;
   padding-left: 1.15rem;
   display: grid;
-  gap: 0.65rem;
-  line-height: 1.5;
+  gap: 0.7rem;
+  line-height: 1.55;
+  max-width: 46rem;
 }
+.docs-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 1.25rem;
+}
+.docs-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(26, 51, 38, 0.12);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.docs-card:hover {
+  border-color: rgba(26, 51, 38, 0.35);
+  box-shadow: 0 6px 18px rgba(26, 51, 38, 0.08);
+  text-decoration: none;
+  color: inherit;
+}
+.docs-card strong {
+  color: var(--forest);
+  font-size: 0.95rem;
+}
+.docs-card span {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: rgba(26, 51, 38, 0.72);
+}
+.docs-callout {
+  margin: 0.85rem 0 1rem;
+  padding: 0.85rem 1rem;
+  max-width: 46rem;
+  border-left: 3px solid var(--forest);
+  background: rgba(26, 51, 38, 0.05);
+  border-radius: 0 0.65rem 0.65rem 0;
+}
+.docs-callout strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--forest);
+}
+.docs-callout p { margin: 0; line-height: 1.5; }
 .docs code {
   font-size: 0.86em;
   background: rgba(26, 51, 38, 0.06);
@@ -193,7 +242,7 @@ textarea { min-height: 5rem; resize: vertical; }
   border-radius: 0.35rem;
 }
 .docs .table-wrap { margin: 0.5rem 0 1rem; }
-.docs table td:first-child { white-space: nowrap; font-weight: 600; color: var(--forest); }
+.docs table td:first-child { font-weight: 600; color: var(--forest); }
 @media (max-width: 720px) {
-  .docs table td:first-child { white-space: normal; }
+  .docs-cards { grid-template-columns: 1fr 1fr; }
 }

@@ -12,355 +12,435 @@ $siteRoot = rtrim($host . pcr_base_path(), '/');
 $isTest = pcr_base_path() === '/test';
 $prodRoot = $host;
 $testRoot = $host . '/test';
+$envLabel = $isTest ? 'versiunea de test' : 'site-ul live (production)';
 
 pcr_admin_header('Documentație', 'docs');
 pcr_flash_render();
 ?>
 <div class="docs">
   <p class="hint docs-intro">
-    Ghid practic pentru site-ul <strong>Poiana Coziei Retreat</strong>: cum îl folosesc oaspeții
-    și cum îl administrezi tu. Linkurile de mai jos se adaptează la mediul curent
-    (<?= $isTest ? 'ești pe <strong>test</strong>' : 'ești pe <strong>production</strong>' ?>).
+    Ghidul practic pentru <strong>Poiana Coziei Retreat</strong> — scris pentru cine administrează
+    retreat-ul, nu pentru programatori. Acum ești pe <strong><?= pcr_h($envLabel) ?></strong>.
+    Linkurile de mai jos se deschid în mediul curent.
   </p>
 
   <nav class="docs-toc panel" aria-label="Cuprins">
     <h2>Cuprins</h2>
     <ol>
-      <li><a href="#urls">Linkuri importante</a></li>
-      <li><a href="#client">Ghid client (site public)</a></li>
-      <li><a href="#admin">Ghid admin</a></li>
-      <li><a href="#flow">Fluxul unei rezervări (cap-coadă)</a></li>
-      <li><a href="#tips">Sfaturi &amp; probleme frecvente</a></li>
+      <li><a href="#start">Începe aici — linkuri rapide</a></li>
+      <li><a href="#website">Ghidul site-ului (ce văd oaspeții)</a></li>
+      <li><a href="#admin">Ghidul panoului de administrare</a></li>
+      <li><a href="#flow">Cum merge o rezervare, de la început până la final</a></li>
+      <li><a href="#help">Întrebări frecvente &amp; probleme</a></li>
     </ol>
   </nav>
 
-  <section class="panel" id="urls">
-    <h2>1. Linkuri importante</h2>
-    <p class="hint">Deschide-le într-un tab nou ca să le ai la îndemână în timp ce citești pașii.</p>
+  <!-- ========== START ========== -->
+  <section class="panel" id="start">
+    <h2>1. Începe aici — linkuri rapide</h2>
+    <p class="hint">Ține aceste pagini deschise într-un tab separat cât lucrezi.</p>
 
-    <h3>Site public</h3>
+    <div class="docs-cards">
+      <a class="docs-card" href="<?= pcr_h($prodRoot . '/') ?>" target="_blank" rel="noopener">
+        <strong>Site live</strong>
+        <span>Ce văd oaspeții pe internet</span>
+      </a>
+      <a class="docs-card" href="<?= pcr_h($testRoot . '/?test=true') ?>" target="_blank" rel="noopener">
+        <strong>Site de test</strong>
+        <span>Pentru probe, înainte să publici pe live</span>
+      </a>
+      <a class="docs-card" href="<?= pcr_h(pcr_admin_url('reservations.php')) ?>">
+        <strong>Cereri de rezervare</strong>
+        <span>Acceptă, respinge sau propune altă dată</span>
+      </a>
+      <a class="docs-card" href="<?= pcr_h(pcr_admin_url('calendar.php')) ?>">
+        <strong>Calendar</strong>
+        <span>Zile blocate / ocupate pe fiecare cazare</span>
+      </a>
+      <a class="docs-card" href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">
+        <strong>Email</strong>
+        <span>Texte automate + verificare trimitere</span>
+      </a>
+      <a class="docs-card" href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">
+        <strong>Setări</strong>
+        <span>„În construcție” și alte opțiuni</span>
+      </a>
+    </div>
+
+    <h3>Toate paginile din panou</h3>
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Ce</th><th>URL</th></tr>
+          <tr><th>Pagină</th><th>La ce folosește</th></tr>
         </thead>
         <tbody>
           <tr>
-            <td>Production (live)</td>
-            <td><a href="<?= pcr_h($prodRoot . '/') ?>" target="_blank" rel="noopener"><?= pcr_h($prodRoot . '/') ?></a></td>
+            <td><a href="<?= pcr_h(pcr_admin_url('index.php')) ?>">Acasă (dashboard)</a></td>
+            <td>Privire de ansamblu: cereri noi, status site</td>
           </tr>
           <tr>
-            <td>Test (staging) — obligatoriu <code>?test=true</code></td>
-            <td><a href="<?= pcr_h($testRoot . '/?test=true') ?>" target="_blank" rel="noopener"><?= pcr_h($testRoot . '/?test=true') ?></a></td>
+            <td><a href="<?= pcr_h(pcr_admin_url('accommodations.php')) ?>">Cazări</a></td>
+            <td>Adaugi / editezi cabanele (nume, text, ordine)</td>
           </tr>
           <tr>
-            <td>Previzualizare când „În construcție” e activ</td>
-            <td><a href="<?= pcr_h($prodRoot . '/?site_preview=1') ?>" target="_blank" rel="noopener"><?= pcr_h($prodRoot . '/?site_preview=1') ?></a> <span class="muted">(necesită login admin)</span></td>
+            <td><a href="<?= pcr_h(pcr_admin_url('prices.php')) ?>">Prețuri / Oferte</a></td>
+            <td>Tarife pe noapte și promoții</td>
           </tr>
           <tr>
-            <td>Secțiunea Cazări</td>
-            <td><a href="<?= pcr_h($siteRoot . '/#stays') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/#stays') ?></a></td>
+            <td><a href="<?= pcr_h(pcr_admin_url('activities.php')) ?>">Activități</a></td>
+            <td>Extra-uri pe care oaspetele le poate bifa la rezervare</td>
           </tr>
           <tr>
-            <td>Calendar disponibilitate</td>
-            <td><a href="<?= pcr_h($siteRoot . '/#availability') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/#availability') ?></a></td>
+            <td><a href="<?= pcr_h(pcr_admin_url('photos.php')) ?>">Fotografii</a></td>
+            <td>Galeria fiecărei cabane</td>
           </tr>
           <tr>
-            <td>Formular cerere rezervare</td>
-            <td><a href="<?= pcr_h($siteRoot . '/#booking') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/#booking') ?></a></td>
+            <td><a href="<?= pcr_h(pcr_admin_url('calendar.php')) ?>">Calendar</a></td>
+            <td>Blochezi zilele ocupate sau indisponibile</td>
           </tr>
           <tr>
-            <td>Contact</td>
-            <td><a href="<?= pcr_h($siteRoot . '/#contact') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/#contact') ?></a></td>
+            <td><a href="<?= pcr_h(pcr_admin_url('reservations.php')) ?>">Cereri</a></td>
+            <td>Răspunzi la cererile de rezervare</td>
           </tr>
           <tr>
-            <td>Casa din Piatră</td>
-            <td><a href="<?= pcr_h($siteRoot . '/stay/casa-din-piatra') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/stay/casa-din-piatra') ?></a></td>
+            <td><a href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email</a></td>
+            <td>Mesajele automate + test SMTP</td>
           </tr>
           <tr>
-            <td>Căsuța din Poiană</td>
-            <td><a href="<?= pcr_h($siteRoot . '/stay/casuta-din-poiana') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/stay/casuta-din-poiana') ?></a></td>
+            <td><a href="<?= pcr_h(pcr_admin_url('users.php')) ?>">Utilizatori</a></td>
+            <td>Conturi pentru cine poate intra în panou</td>
           </tr>
           <tr>
-            <td>Căsuța de Hobbit</td>
-            <td><a href="<?= pcr_h($siteRoot . '/stay/casuta-de-hobbit') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/stay/casuta-de-hobbit') ?></a></td>
-          </tr>
-          <tr>
-            <td>Zona de relaxare</td>
-            <td><a href="<?= pcr_h($siteRoot . '/facility/zona-relaxare') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/facility/zona-relaxare') ?></a></td>
-          </tr>
-          <tr>
-            <td>ATV</td>
-            <td><a href="<?= pcr_h($siteRoot . '/facility/atv') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/facility/atv') ?></a></td>
-          </tr>
-          <tr>
-            <td>Gastronomie</td>
-            <td><a href="<?= pcr_h($siteRoot . '/facility/gastronomie') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/facility/gastronomie') ?></a></td>
-          </tr>
-          <tr>
-            <td>WhatsApp (buton flotant pe site)</td>
-            <td><a href="https://wa.me/40737017806" target="_blank" rel="noopener">https://wa.me/40737017806</a></td>
+            <td><a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a></td>
+            <td>Poarta „În construcție” pe site-ul live</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <h3>Panou admin</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Ce</th><th>URL</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Login</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('login.php')) ?>"><?= pcr_h($siteRoot . '/admin/login.php') ?></a></td>
-          </tr>
-          <tr>
-            <td>Dashboard</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('index.php')) ?>"><?= pcr_h($siteRoot . '/admin/') ?></a></td>
-          </tr>
-          <tr>
-            <td>Cazări</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('accommodations.php')) ?>"><?= pcr_h($siteRoot . '/admin/accommodations.php') ?></a></td>
-          </tr>
-          <tr>
-            <td>Prețuri / Oferte</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('prices.php')) ?>"><?= pcr_h($siteRoot . '/admin/prices.php') ?></a></td>
-          </tr>
-          <tr>
-            <td>Activități</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('activities.php')) ?>"><?= pcr_h($siteRoot . '/admin/activities.php') ?></a></td>
-          </tr>
-          <tr>
-            <td>Fotografii</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('photos.php')) ?>"><?= pcr_h($siteRoot . '/admin/photos.php') ?></a></td>
-          </tr>
-          <tr>
-            <td>Calendar</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('calendar.php')) ?>"><?= pcr_h($siteRoot . '/admin/calendar.php') ?></a></td>
-          </tr>
-          <tr>
-            <td>Cereri rezervare</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('reservations.php')) ?>"><?= pcr_h($siteRoot . '/admin/reservations.php') ?></a></td>
-          </tr>
-          <tr>
-            <td>Email (șabloane)</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>"><?= pcr_h($siteRoot . '/admin/email-templates.php') ?></a></td>
-          </tr>
-          <tr>
-            <td>Utilizatori admin</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('users.php')) ?>"><?= pcr_h($siteRoot . '/admin/users.php') ?></a></td>
-          </tr>
-          <tr>
-            <td>Setări</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>"><?= pcr_h($siteRoot . '/admin/settings.php') ?></a></td>
-          </tr>
-          <tr>
-            <td>Această documentație</td>
-            <td><a href="<?= pcr_h(pcr_admin_url('docs.php')) ?>"><?= pcr_h($siteRoot . '/admin/docs.php') ?></a></td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="docs-callout">
+      <strong>Test vs live</strong>
+      <p>
+        Site-ul de test:
+        <a href="<?= pcr_h($testRoot . '/?test=true') ?>" target="_blank" rel="noopener"><?= pcr_h($testRoot . '/?test=true') ?></a>
+        — trebuie să conțină <em>?test=true</em> la prima deschidere.
+        Ce schimbi pe test nu apare automat pe live; după ce ești mulțumit, se publică pe
+        <a href="<?= pcr_h($prodRoot . '/') ?>" target="_blank" rel="noopener"><?= pcr_h($prodRoot . '/') ?></a>.
+      </p>
     </div>
+  </section>
+
+  <!-- ========== WEBSITE ========== -->
+  <section class="panel" id="website">
+    <h2>2. Ghidul site-ului — ce văd și ce pot face oaspeții</h2>
     <p class="hint">
-      Admin pe test: <code><?= pcr_h($testRoot . '/admin/login.php') ?></code> ·
-      Admin pe production: <code><?= pcr_h($prodRoot . '/admin/login.php') ?></code>
+      Această parte descrie site-ul public, de sus în jos. Poți deschide
+      <a href="<?= pcr_h($siteRoot . '/') ?>" target="_blank" rel="noopener">site-ul curent</a>
+      și urmări secțiunile în paralel.
     </p>
-  </section>
 
-  <section class="panel" id="client">
-    <h2>2. Ghid client — cum folosesc oaspeții site-ul</h2>
-
-    <h3>2.1. Navigare &amp; limbi</h3>
-    <ol class="docs-steps">
-      <li>Deschid site-ul (production sau test cu <code>?test=true</code>).</li>
-      <li>În header aleg limba (RO, EN, IT, HU, DE, FR, ZH, BG, EL, SR).</li>
-      <li>Meniu: Acasă, Cazări, Disponibilitate, Rezervare, Servicii, Contact.</li>
-      <li>Butonul verde WhatsApp (jos-dreapta) deschide chat cu numărul retreat-ului.</li>
-    </ol>
-
-    <h3>2.2. Alegerea unei cazări</h3>
-    <ol class="docs-steps">
-      <li>Merg la <a href="<?= pcr_h($siteRoot . '/#stays') ?>" target="_blank" rel="noopener">#stays</a> sau pe cardul cazării.</li>
-      <li>Văd prețul / oferta, dotările și butoanele <em>Vezi fotografii</em>, <em>Rezervă</em>, <em>Calendar</em>.</li>
+    <h3>2.1. Înainte de a derula — bara de sus și meniul</h3>
+    <ul class="docs-tips">
       <li>
-        Pagina de detaliu (ex.
-        <a href="<?= pcr_h($siteRoot . '/stay/casuta-din-poiana') ?>" target="_blank" rel="noopener">/stay/casuta-din-poiana</a>):
-        galerie pe categorii, lightbox (pe telefon: swipe stânga/dreapta), CTA rezervare.
+        <strong>Limba</strong> — oaspetele alege limba din bara de sus
+        (română, engleză, italiană, maghiară, germană, franceză, chineză, bulgară, greacă, sârbă).
+        Textele paginii se schimbă imediat.
       </li>
-    </ol>
-
-    <h3>2.3. Verificarea disponibilității</h3>
-    <ol class="docs-steps">
-      <li>Deschid <a href="<?= pcr_h($siteRoot . '/#availability') ?>" target="_blank" rel="noopener">#availability</a>.</li>
-      <li>Aleg cazarea și luna.</li>
-      <li>Zilele blocate / rezervate apar evidențiate (date din Calendarul admin).</li>
-      <li>Pot continua spre formularul de rezervare cu cazarea selectată.</li>
-    </ol>
-
-    <h3>2.4. Trimiterea unei cereri de rezervare</h3>
-    <ol class="docs-steps">
-      <li>Deschid <a href="<?= pcr_h($siteRoot . '/#booking') ?>" target="_blank" rel="noopener">#booking</a>.</li>
-      <li>Completează: cazare, check-in / check-out, nr. persoane, date contact, mesaj opțional, activități extra (dacă există).</li>
-      <li>Trimit formularul → primesc confirmare pe ecran; adminul primește email cu linkuri de decizie.</li>
-      <li>Ulterior primesc email: acceptat / respins / propunere alternativă (date sau preț).</li>
-    </ol>
-
-    <h3>2.5. Experiențe &amp; contact</h3>
-    <ol class="docs-steps">
-      <li>Pagini facility:
-        <a href="<?= pcr_h($siteRoot . '/facility/zona-relaxare') ?>" target="_blank" rel="noopener">relaxare</a>,
-        <a href="<?= pcr_h($siteRoot . '/facility/atv') ?>" target="_blank" rel="noopener">ATV</a>,
-        <a href="<?= pcr_h($siteRoot . '/facility/gastronomie') ?>" target="_blank" rel="noopener">gastronomie</a>
-        — galerie + detalii.
+      <li>
+        <strong>Contact rapid</strong> — telefon, email și WhatsApp apar în bara de sus, ca să poată suna sau scrie fără să caute.
       </li>
-      <li>La <a href="<?= pcr_h($siteRoot . '/#contact') ?>" target="_blank" rel="noopener">#contact</a> trimit un mesaj sau folosesc telefon / WhatsApp / email din topbar.</li>
+      <li>
+        <strong>Meniul</strong> — Acasă, Cazări, Disponibilitate, Rezervare, Experiențe, Contact.
+        Fiecare saltă la secțiunea corespunzătoare pe pagina principală.
+      </li>
+      <li>
+        <strong>Butonul verde WhatsApp</strong> (jos-dreapta) — deschide conversația pe WhatsApp cu retreat-ul.
+      </li>
+    </ul>
+
+    <h3>2.2. Prima imagine (caruselul de sus)</h3>
+    <p>
+      La deschiderea site-ului, oaspetele vede fotografii mari din peisaj și de la cabane,
+      cu un text scurt de bun venit și butoane spre cazări sau rezervare.
+      Imaginile se schimbă singure; pe telefon totul rămâne pe tot ecranul.
+    </p>
+
+    <h3>2.3. Cazările</h3>
+    <ol class="docs-steps">
+      <li>Secțiunea <a href="<?= pcr_h($siteRoot . '/#stays') ?>" target="_blank" rel="noopener">Cazări</a> arată cardurile pentru fiecare cabană activă.</li>
+      <li>Pe card: nume, text scurt, preț / ofertă (dacă există), butoane tip <em>Vezi fotografii</em>, <em>Rezervă</em>, <em>Calendar</em>.</li>
+      <li>
+        La click pe o cazare se deschide pagina ei dedicată, de exemplu:
+        <a href="<?= pcr_h($siteRoot . '/stay/casa-din-piatra') ?>" target="_blank" rel="noopener">Casa din Piatră</a>,
+        <a href="<?= pcr_h($siteRoot . '/stay/casuta-din-poiana') ?>" target="_blank" rel="noopener">Căsuța din Poiană</a>,
+        <a href="<?= pcr_h($siteRoot . '/stay/casuta-de-hobbit') ?>" target="_blank" rel="noopener">Căsuța de Hobbit</a>.
+      </li>
+      <li>
+        Pe pagina cazării: descriere, dotări, galerie pe categorii.
+        Click pe o poză deschide poza mare (lightbox); pe telefon se poate glisa stânga/dreapta între poze.
+      </li>
+      <li>De acolo poate trece direct la rezervare sau la calendar, cu cazarea deja selectată.</li>
     </ol>
+
+    <h3>2.4. Experiențe &amp; facilități</h3>
+    <p>
+      Pe pagina principală apar pe scurt: zona de relaxare, ATV și gastronomie.
+      Fiecare are și o pagină proprie cu detalii și galerie:
+    </p>
+    <ul class="docs-tips">
+      <li><a href="<?= pcr_h($siteRoot . '/facility/zona-relaxare') ?>" target="_blank" rel="noopener">Zona de relaxare</a></li>
+      <li><a href="<?= pcr_h($siteRoot . '/facility/atv') ?>" target="_blank" rel="noopener">ATV</a></li>
+      <li><a href="<?= pcr_h($siteRoot . '/facility/gastronomie') ?>" target="_blank" rel="noopener">Gastronomie</a></li>
+    </ul>
+    <p>Acestea sunt pentru toți oaspeții complexului; din pagină pot trece ușor la formularul de rezervare.</p>
+
+    <h3>2.5. Calendarul de disponibilitate</h3>
+    <ol class="docs-steps">
+      <li>La <a href="<?= pcr_h($siteRoot . '/#availability') ?>" target="_blank" rel="noopener">Disponibilitate</a>, oaspetele alege cazarea și luna.</li>
+      <li>Zilele ocupate, blocate sau în așteptare apar evidențiate (nu se pot alege pentru check-in / check-out).</li>
+      <li>Calendarul se actualizează singur cât timp pagina e deschisă; există și un buton de reîmprospătare.</li>
+      <li>După ce alege perioada, poate continua spre formularul de rezervare cu aceleași date.</li>
+    </ol>
+
+    <h3>2.6. Cererea de rezervare</h3>
+    <ol class="docs-steps">
+      <li>La <a href="<?= pcr_h($siteRoot . '/#booking') ?>" target="_blank" rel="noopener">Rezervare</a> completează: cazare, check-in / check-out, număr de persoane, nume, email, telefon.</li>
+      <li>Poate bifa activități extra (dacă le-ai activat în panou) și poate lăsa un mesaj.</li>
+      <li>După trimitere vede un mesaj de confirmare pe ecran.</li>
+      <li>
+        Primește un email că cererea e <em>în așteptare</em>.
+        Tu primești un email cu detaliile și butoane pentru Acceptă / Respinge / Propune.
+      </li>
+      <li>Când răspunzi din panou, oaspetele primește automat emailul corespunzător (confirmare, refuz sau propunere).</li>
+    </ol>
+    <div class="docs-callout">
+      <strong>Important</strong>
+      <p>
+        Pe site, oaspetele <em>cere</em> o rezervare — nu plătește online.
+        Confirmarea finală o dai tu din panou (sau din linkul din email).
+      </p>
+    </div>
+
+    <h3>2.7. Contact, hartă și recenzii</h3>
+    <ul class="docs-tips">
+      <li>
+        La <a href="<?= pcr_h($siteRoot . '/#contact') ?>" target="_blank" rel="noopener">Contact</a>
+        poate trimite un mesaj (ajunge pe emailul retreat-ului) sau poate folosi telefonul / WhatsApp / emailul din bara de sus.
+      </li>
+      <li>
+        Mai jos pe pagină: locația pe hartă (Casa din Piatră) și un rezumat al recenziilor Google,
+        cu link spre Google Maps / recenzii.
+      </li>
+    </ul>
+
+    <h3>2.8. Rezumat — ce poate face un oaspete pe site</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Acțiune</th><th>Unde</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Schimbă limba</td><td>Bara de sus</td></tr>
+          <tr><td>Vezi cabanele și prețurile</td><td>Cazări</td></tr>
+          <tr><td>Răsfoiește pozele unei cabane</td><td>Pagina cabanei → galerie</td></tr>
+          <tr><td>Citește despre ATV / gastronomie / relaxare</td><td>Experiențe / pagini dedicate</td></tr>
+          <tr><td>Verifică zilele libere</td><td>Disponibilitate (calendar)</td></tr>
+          <tr><td>Trimite o cerere de rezervare</td><td>Rezervare</td></tr>
+          <tr><td>Scrie un mesaj</td><td>Contact</td></tr>
+          <tr><td>Deschide WhatsApp</td><td>Buton flotant sau bara de sus</td></tr>
+          <tr><td>Vezi locația și recenziile</td><td>Secțiunea de jos (hartă)</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
+  <!-- ========== ADMIN ========== -->
   <section class="panel" id="admin">
-    <h2>3. Ghid admin — pas cu pas</h2>
+    <h2>3. Ghidul panoului de administrare</h2>
+    <p class="hint">
+      Intră cu userul și parola ta pe
+      <a href="<?= pcr_h(pcr_admin_url('login.php')) ?>">pagina de login</a>.
+      După autentificare, meniul de sus te duce la fiecare zonă.
+    </p>
 
-    <h3>3.1. Autentificare</h3>
-    <ol class="docs-steps">
-      <li>Deschide <a href="<?= pcr_h(pcr_admin_url('login.php')) ?>">login</a> (test sau production — fiecare are baza lui).</li>
-      <li>Introdu user + parolă → ajungi pe Dashboard.</li>
-      <li>Logout din dreapta sus.</li>
-      <li>Conturi noi: pagina <a href="<?= pcr_h(pcr_admin_url('users.php')) ?>">Utilizatori</a>.</li>
-    </ol>
+    <h3>3.1. Acasă (dashboard)</h3>
+    <p>
+      Vezi rapid câte cereri sunt în așteptare, câte sunt confirmate, dacă site-ul live e
+      „în construcție”, și o listă scurtă cu ultimele cereri. De aici poți sări direct la Cereri.
+    </p>
 
-    <h3>3.2. Dashboard</h3>
-    <ol class="docs-steps">
-      <li>Vezi numărul de cereri pending / confirmate, cazări active, blocări calendar, status „În construcție”.</li>
-      <li>Tabelul „Ultimele cereri” — click pe Cereri pentru detalii și acțiuni.</li>
-    </ol>
-
-    <h3>3.3. Cazări (cabane / pensiuni)</h3>
+    <h3>3.2. Cazări</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('accommodations.php')) ?>">Cazări</a>.</li>
-      <li>Completează nume RO/EN, slug (URL), lead, descriere, dotări (câte una pe linie), ordine.</li>
-      <li>Opțional: preț inițial / noapte la creare.</li>
-      <li>Salvează → cazarea apare pe site dacă e bifată „Activă”.</li>
-      <li>Continuă cu fotografii și prețuri din linkurile din listă.</li>
+      <li>Adaugi sau editezi: nume (RO și EN), text scurt, descriere, lista de dotări (câte una pe linie), ordinea pe site.</li>
+      <li>Bifează <em>Activă</em> ca să apară pe site; fără bifă rămâne ascunsă.</li>
+      <li>După salvare, completează pozele și prețurile din linkurile din listă.</li>
     </ol>
 
-    <h3>3.4. Prețuri / Oferte</h3>
+    <h3>3.3. Prețuri și oferte</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('prices.php')) ?>">Prețuri / Oferte</a>.</li>
-      <li>Alege cazarea → adaugă sau editează un preț: etichetă RO/EN, preț/noapte, monedă, min. nopți, perioadă validitate, note.</li>
-      <li>Pentru promoții: bifează ofertă + completează prețul „înainte” (compare-at) — apare badge pe site.</li>
-      <li>Salvează; verifică pe site la <a href="<?= pcr_h($siteRoot . '/#stays') ?>" target="_blank" rel="noopener">#stays</a>.</li>
+      <li>Alege cazarea → adaugă un tarif: etichetă, preț pe noapte, monedă, număr minim de nopți, perioadă (opțional), note.</li>
+      <li>Pentru o promoție: bifează oferta și completează prețul „înainte” — pe site apare ca reducere.</li>
+      <li>Verifică pe site la secțiunea Cazări că se vede corect.</li>
     </ol>
 
-    <h3>3.5. Activități (extra la rezervare)</h3>
+    <h3>3.4. Activități (extra la rezervare)</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('activities.php')) ?>">Activități</a>.</li>
-      <li>Adaugă: slug, nume/descriere RO+EN, preț, unitate (per rezervare / persoană / noapte), ordine, activ/inactiv.</li>
-      <li>Activitățile active apar în formularul public de rezervare.</li>
+      <li>Adaugi ce poate bifa oaspetele în formular (ex. ATV, masă): nume, descriere, preț, cum se calculează (per rezervare / persoană / noapte).</li>
+      <li>Doar cele active apar pe site.</li>
     </ol>
 
-    <h3>3.6. Fotografii (galerii cabane)</h3>
+    <h3>3.5. Fotografii</h3>
     <ol class="docs-steps">
-      <li>Deschide <a href="<?= pcr_h(pcr_admin_url('photos.php')) ?>">Fotografii</a>.</li>
-      <li>Selectează cabana (slug).</li>
-      <li>Încarcă imagini (se redimensionează automat), setează categoria, alt RO/EN, ordinea.</li>
-      <li>Actualizează / șterge / reordonează; sincronizează fișierele cu baza dacă e nevoie.</li>
-      <li>Verifică pe pagina publică <code>/stay/…</code> — galerie + lightbox.</li>
+      <li>Deschide <a href="<?= pcr_h(pcr_admin_url('photos.php')) ?>">Fotografii</a> și alege cabana.</li>
+      <li>Încarcă imaginile; se potrivesc automat ca mărime. Poți seta categoria, textele alternative (RO/EN) și ordinea.</li>
+      <li>Șterge sau reordonează ce nu mai e actual.</li>
+      <li>Verifică pe pagina publică a cabanei că galeria arată bine pe telefon și pe calculator.</li>
     </ol>
 
-    <h3>3.7. Calendar (disponibilitate)</h3>
+    <h3>3.6. Calendar</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('calendar.php')) ?>">Calendar</a>.</li>
       <li>Alege cazarea și luna.</li>
-      <li>Adaugă blocări: tip <em>blocked</em> / <em>booked</em> / <em>hold</em>, interval date, notă opțională.</li>
-      <li>Șterge blocările care nu mai sunt valabile.</li>
-      <li>Aceste date apar pe site la <a href="<?= pcr_h($siteRoot . '/#availability') ?>" target="_blank" rel="noopener">#availability</a>.</li>
-    </ol>
-
-    <h3>3.8. Cereri de rezervare</h3>
-    <ol class="docs-steps">
-      <li>Deschide <a href="<?= pcr_h(pcr_admin_url('reservations.php')) ?>">Cereri</a>.</li>
-      <li>Filtrează după status (pending, confirmed, rejected, proposed…).</li>
       <li>
-        Pentru o cerere pending:
+        Adaugă o blocare pe un interval de zile:
         <ul>
-          <li><strong>Acceptă</strong> — oaspetele primește email de confirmare; se notează cine a decis.</li>
-          <li><strong>Respinge</strong> — email de refuz.</li>
-          <li><strong>Propune</strong> — date și/sau preț alternativ + notă; oaspetele e notificat.</li>
+          <li><strong>blocked</strong> — indisponibil (renovare, personal etc.)</li>
+          <li><strong>booked</strong> — rezervat / ocupat</li>
+          <li><strong>hold</strong> — ținut temporar</li>
         </ul>
       </li>
-      <li>Poți schimba statusul manual sau șterge o cerere greșită.</li>
-      <li>Aceleași acțiuni pot veni din linkurile din emailul de notificare admin (pagina de decizie cu token).</li>
+      <li>Șterge blocările care nu mai sunt valabile.</li>
+      <li>
+        Când <em>accepți</em> o cerere din panou, zilele se marchează automat ca ocupate.
+        Pentru rezervări făcute în afara site-ului (telefon, WhatsApp), blochează zilele manual aici.
+      </li>
     </ol>
 
-    <h3>3.9. Șabloane email</h3>
+    <h3>3.7. Cereri de rezervare</h3>
+    <ol class="docs-steps">
+      <li>Deschide <a href="<?= pcr_h(pcr_admin_url('reservations.php')) ?>">Cereri</a>.</li>
+      <li>Filtrează după status: în așteptare, confirmat, respins, propunere etc.</li>
+      <li>
+        Pentru o cerere nouă:
+        <ul>
+          <li><strong>Acceptă</strong> — oaspetele primește email de confirmare; zilele se blochează în calendar.</li>
+          <li><strong>Respinge</strong> — oaspetele primește email că perioada nu poate fi confirmată.</li>
+          <li><strong>Propune</strong> — trimiți alte date și/sau un preț, cu o notă; oaspetele e anunțat pe email.</li>
+        </ul>
+      </li>
+      <li>Aceleași acțiuni apar și în emailul pe care îl primești la fiecare cerere nouă (pagina de decizie).</li>
+      <li>Sistemul reține cine a decis (utilizatorul din panou).</li>
+    </ol>
+
+    <h3>3.8. Emailuri automate</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email</a>.</li>
-      <li>Editează textele RO/EN pentru: cerere înregistrată (oaspete), notificare admin, acceptat, respins, propunere.</li>
-      <li>Poți reseta un șablon la versiunea implicită.</li>
+      <li>Sus vezi dacă trimiterea SMTP e <em>Configurat</em> — fără asta, emailurile nu pleacă.</li>
+      <li>Poți edita textele (RO/EN) pentru: cerere nouă (oaspete), notificare pentru tine, acceptat, respins, propunere.</li>
+      <li>Folosește „Trimite email de test” ca să verifici că totul merge înainte să răspunzi la o cerere reală.</li>
     </ol>
 
-    <h3>3.10. Utilizatori admin</h3>
+    <h3>3.9. Utilizatori</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('users.php')) ?>">Utilizatori</a>.</li>
-      <li>Adaugă: username, parolă, nume, email, telefon, note.</li>
-      <li>Dezactivează conturi vechi; nu poți șterge ultimul admin activ sau pe tine însuți din greșeală.</li>
-      <li>La accept/reject/propose, sistemul memorează cine a decis (vizibil la Cereri).</li>
+      <li>Adaugi persoane care pot intra în panou: user, parolă, nume, email, telefon.</li>
+      <li>Poți dezactiva un cont vechi. Nu poți rămâne fără niciun admin activ.</li>
     </ol>
 
-    <h3>3.11. Setări — „În construcție”</h3>
+    <h3>3.10. Setări — „În construcție”</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a>.</li>
-      <li>Activează poarta pe production → vizitatorii văd pagina „În construcție”.</li>
-      <li>Adminul rămâne accesibil; pentru a vedea site-ul real folosește
-        <a href="<?= pcr_h($prodRoot . '/?site_preview=1') ?>" target="_blank" rel="noopener">/?site_preview=1</a>.
+      <li>Dacă activezi poarta pe site-ul live, vizitatorii văd pagina „În construcție” în loc de site.</li>
+      <li>
+        Tu poți totuși vedea site-ul real deschizând
+        <a href="<?= pcr_h($prodRoot . '/?site_preview=1') ?>" target="_blank" rel="noopener">previzualizarea</a>
+        (trebuie să fii autentificat în panou).
       </li>
-      <li>Folderul <code>/test/</code> nu este afectat de această setare.</li>
+      <li>Site-ul de test nu e afectat de această setare.</li>
     </ol>
   </section>
 
+  <!-- ========== FLOW ========== -->
   <section class="panel" id="flow">
-    <h2>4. Fluxul unei rezervări (cap-coadă)</h2>
+    <h2>4. Cum merge o rezervare, de la început până la final</h2>
     <ol class="docs-steps docs-steps--flow">
-      <li><strong>Oaspete</strong> verifică calendarul → completează <a href="<?= pcr_h($siteRoot . '/#booking') ?>" target="_blank" rel="noopener">#booking</a>.</li>
-      <li><strong>Sistem</strong> salvează cererea (status <em>pending</em>) + trimite email oaspete + email admin cu linkuri.</li>
-      <li><strong>Admin</strong> deschide <a href="<?= pcr_h(pcr_admin_url('reservations.php')) ?>">Cereri</a> sau linkul din email.</li>
-      <li><strong>Admin</strong> Acceptă / Respinge / Propune → email automat către oaspete; se înregistrează utilizatorul care a decis.</li>
-      <li><strong>Admin</strong> (recomandat) marchează zilele în <a href="<?= pcr_h(pcr_admin_url('calendar.php')) ?>">Calendar</a> ca <em>booked</em> după confirmare, ca să nu apară libere pe site.</li>
+      <li>
+        <strong>Oaspetele</strong> se uită pe calendar, alege perioada și trimite cererea din
+        <a href="<?= pcr_h($siteRoot . '/#booking') ?>" target="_blank" rel="noopener">Rezervare</a>.
+      </li>
+      <li>
+        <strong>Site-ul</strong> salvează cererea ca „în așteptare”, îi trimite oaspetelui un email de primire
+        și ție un email cu detaliile + butoane de răspuns.
+      </li>
+      <li>
+        <strong>Tu</strong> deschizi
+        <a href="<?= pcr_h(pcr_admin_url('reservations.php')) ?>">Cereri</a>
+        (sau linkul din email) și alegi Acceptă, Respinge sau Propune.
+      </li>
+      <li>
+        <strong>Oaspetele</strong> primește automat emailul cu răspunsul tău.
+        Dacă ai acceptat, zilele apar ocupate pe calendarul public.
+      </li>
+      <li>
+        Pentru rezervări făcute pe telefon / WhatsApp (fără formular),
+        blochează zilele manual în
+        <a href="<?= pcr_h(pcr_admin_url('calendar.php')) ?>">Calendar</a>
+        ca să nu apară libere pe site.
+      </li>
     </ol>
   </section>
 
-  <section class="panel" id="tips">
-    <h2>5. Sfaturi &amp; probleme frecvente</h2>
+  <!-- ========== HELP ========== -->
+  <section class="panel" id="help">
+    <h2>5. Întrebări frecvente &amp; probleme</h2>
     <ul class="docs-tips">
       <li>
-        <strong>Test vs production:</strong> modificările pe
-        <a href="<?= pcr_h($testRoot . '/?test=true') ?>" target="_blank" rel="noopener">/test/?test=true</a>
-        nu apar pe live până la deploy pe production. Baza de date poate fi comună — fii atent la cereri de test.
+        <strong>Nu se deschide site-ul de test.</strong>
+        Folosește adresa cu <em>?test=true</em>:
+        <a href="<?= pcr_h($testRoot . '/?test=true') ?>" target="_blank" rel="noopener"><?= pcr_h($testRoot . '/?test=true') ?></a>.
       </li>
       <li>
-        <strong>Nu se deschide /test/:</strong> trebuie neapărat <code>?test=true</code> (sau cookie-ul setat după prima vizită cu parametrul).
+        <strong>Pe live văd doar „În construcție”.</strong>
+        Verifică
+        <a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a>
+        sau deschide
+        <a href="<?= pcr_h($prodRoot . '/?site_preview=1') ?>" target="_blank" rel="noopener">previzualizarea</a>
+        fiind logat în panou.
       </li>
       <li>
-        <strong>Site „gol” pe production:</strong> verifică Setări → „În construcție”. Folosește previzualizarea admin.
+        <strong>Calendarul public nu arată o rezervare.</strong>
+        Reîncarcă pagina (sau apasă reîmprospătare pe calendar).
+        La acceptarea din panou, zilele se blochează automat; pentru rezervări din afara site-ului, adaugă blocarea manual.
       </li>
       <li>
-        <strong>Calendarul public nu se actualizează:</strong> refresh hard; confirmă că ai salvat blocarea pe cazarea corectă.
+        <strong>Emailurile nu pleacă / apare eroare la Acceptă sau Respinge.</strong>
+        Mergi la
+        <a href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email</a>
+        — statusul trebuie să fie „Configurat”. Trimite un email de test.
+        Dacă parola s-a schimbat, actualizează-o local în fișierul de configurare mail și cere un nou deploy.
       </li>
       <li>
-        <strong>Fotografii lipsă pe mobil:</strong> verifică upload-ul în admin Fotografii și că fișierele există sub <code>media/{slug}/</code>.
+        <strong>Pozele nu apar pe telefon.</strong>
+        Verifică în
+        <a href="<?= pcr_h(pcr_admin_url('photos.php')) ?>">Fotografii</a>
+        că imaginile sunt încărcate pe cabana corectă și că apar pe pagina publică a cabanei pe calculator.
       </li>
       <li>
-        <strong>Emailuri care nu pleacă:</strong> verifică
-        <a href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email → SMTP</a>
-        (trebuie status „Configurat”). Parola stă în <code>configMail</code> (<code>SMTP_PASS</code>), apoi redeploy.
-        Folosește butonul „Trimite test”.
+        <strong>Am schimbat ceva pe test, dar pe live e vechi.</strong>
+        Test și live sunt publicări separate. După ce ești mulțumit pe test, trebuie publicat și pe live.
       </li>
     </ul>
-    <p class="hint" style="margin-top:1.25rem">
-      Ai nevoie de ajutor tehnic? Notează URL-ul exact (test/production), ce ai apăsat și ce mesaj de eroare apare.
-    </p>
+
+    <div class="docs-callout" style="margin-top:1.25rem">
+      <strong>Când ceri ajutor</strong>
+      <p>
+        Notează: ești pe test sau pe live, ce pagină ai deschis, ce buton ai apăsat
+        și mesajul exact de pe ecran (sau o captură). Asta scurtează foarte mult rezolvarea.
+      </p>
+    </div>
   </section>
 </div>
 <?php pcr_admin_footer(); ?>
