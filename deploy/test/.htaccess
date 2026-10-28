@@ -8,8 +8,16 @@ Options -Indexes
 RewriteEngine On
 RewriteBase /test/
 
+# Hide .php in admin URLs: /test/admin/login.php → /test/admin/login
+RewriteCond %{THE_REQUEST} \s/test/admin/([a-z0-9\-]+)\.php[\s?] [NC]
+RewriteRule ^admin/([a-z0-9\-]+)\.php$ admin/$1 [R=301,L,QSA]
+
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
+
+# Admin pretty URLs: /test/admin/login → /test/admin/login.php
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^admin/([a-z0-9\-]+)/?$ admin/$1.php [L,QSA]
 
 RewriteRule ^(stay|facility)(/.*)?$ index.php [L,QSA]

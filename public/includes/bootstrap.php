@@ -54,5 +54,25 @@ function pcr_url(string $path = ''): string
 function pcr_admin_url(string $path = ''): string
 {
     $path = ltrim($path, '/');
-    return pcr_url('admin/' . $path);
+    $query = '';
+    if (($qPos = strpos($path, '?')) !== false) {
+        $query = substr($path, $qPos);
+        $path = substr($path, 0, $qPos);
+    }
+
+    // Static assets under admin/ keep their real filenames (e.g. assets/admin.css).
+    if ($path !== '' && !str_ends_with($path, '.php') && str_contains($path, '.')) {
+        return pcr_url('admin/' . $path) . $query;
+    }
+
+    if (str_ends_with($path, '.php')) {
+        $path = substr($path, 0, -4);
+    }
+
+    // Dashboard: /admin/ (not /admin/index)
+    if ($path === '' || $path === 'index') {
+        return pcr_url('admin/') . $query;
+    }
+
+    return pcr_url('admin/' . $path) . $query;
 }

@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $insAdmin->execute();
         $insAdmin->close();
 
-        $message = 'Instalare OK. Poți șterge sau proteja install.php. Autentifică-te la login.php';
+        $message = 'Instalare OK. Poți șterge sau proteja install. Autentifică-te la /admin/login.';
     } catch (Throwable $e) {
         $error = $e->getMessage();
     }

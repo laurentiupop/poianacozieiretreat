@@ -91,7 +91,7 @@ function pcr_render_under_construction(): never
     $email = defined('PCR_CONTACT_EMAIL') ? PCR_CONTACT_EMAIL : 'contact@poianacozieiretreat.ro';
     $phone = '0737017806';
     $phoneTel = '+40737017806';
-    $adminUrl = function_exists('pcr_admin_url') ? pcr_admin_url('login.php') : '/admin/login.php';
+    $adminUrl = function_exists('pcr_admin_url') ? pcr_admin_url('login.php') : '/admin/login';
 
     http_response_code(503);
     header('Content-Type: text/html; charset=UTF-8');

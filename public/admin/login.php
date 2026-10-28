@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             pcr_redirect(pcr_admin_url('index.php'));
         }
     } catch (Throwable $e) {
-        $error = 'Nu mă pot conecta la baza de date. Rulează install.php mai întâi.';
+        $error = 'Nu mă pot conecta la baza de date. Rulează /admin/install mai întâi.';
     }
 }
 ?>

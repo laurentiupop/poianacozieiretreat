@@ -4,10 +4,18 @@ Options -Indexes
 RewriteEngine On
 RewriteBase /
 
-# Existing files and directories (assets, media, api, admin, robots, sitemap)
+# Hide .php in admin URLs: /admin/login.php → /admin/login
+RewriteCond %{THE_REQUEST} \s/admin/([a-z0-9\-]+)\.php[\s?] [NC]
+RewriteRule ^admin/([a-z0-9\-]+)\.php$ /admin/$1 [R=301,L,QSA]
+
+# Existing files and directories (assets, media, api, robots, sitemap, real .php)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
+
+# Admin pretty URLs: /admin/login → /admin/login.php
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^admin/([a-z0-9\-]+)/?$ admin/$1.php [L,QSA]
 
 # SPA deep links for cabins & facilities
 RewriteRule ^(stay|facility)(/.*)?$ index.php [L,QSA]

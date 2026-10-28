@@ -259,7 +259,8 @@ pcr_flash_render();
     <h2>3. Ghidul panoului de administrare</h2>
     <p class="hint">
       Intră cu userul și parola ta pe
-      <a href="<?= pcr_h(pcr_admin_url('login.php')) ?>">pagina de login</a>.
+      <a href="<?= pcr_h(pcr_admin_url('login')) ?>">pagina de login</a>
+      (adresa curată: <code><?= pcr_h($siteRoot . '/admin/login') ?></code>).
       După autentificare, meniul de sus te duce la fiecare zonă.
     </p>
 
