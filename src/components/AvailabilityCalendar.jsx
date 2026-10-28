@@ -138,7 +138,7 @@ export default function AvailabilityCalendar({
   }, [accId, ym])
 
   useEffect(() => {
-    if (!accId) return undefined
+    if (accId == null) return undefined
     const controller = new AbortController()
     loadBlocks({ silent: hasLoadedRef.current, signal: controller.signal })
     return () => controller.abort()
@@ -146,7 +146,7 @@ export default function AvailabilityCalendar({
 
   // Live refresh while the calendar is on screen + when the tab regains focus
   useEffect(() => {
-    if (!accId || !visible) return undefined
+    if (accId == null || !visible) return undefined
     const poll = window.setInterval(() => setTick((n) => n + 1), POLL_MS)
     const bump = () => {
       if (document.visibilityState === 'visible') setTick((n) => n + 1)
