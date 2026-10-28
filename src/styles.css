@@ -11,7 +11,12 @@
   --muted: #6b7870;
   --line: rgba(26, 51, 38, 0.1);
   --shadow: 0 18px 50px rgba(14, 31, 23, 0.12);
-  --radius: 2px;
+  /* Consistent rounding across the site */
+  --radius-xs: 0.35rem;
+  --radius-sm: 0.65rem;
+  --radius: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.35rem;
   --radius-pill: 999px;
   /* Lora + Nunito Sans: cozy/modern Latin+Cyrillic+Greek; Noto SC for Chinese */
   --font-display: 'Lora', 'Noto Serif SC', 'Noto Serif', Georgia, 'Times New Roman', serif;
@@ -51,7 +56,7 @@ html {
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, var(--sand), var(--sand-deep));
   border: 2px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-clip: padding-box;
 }
 
@@ -170,7 +175,7 @@ textarea {
 .logo-mark--preloader {
   width: 3.4rem;
   height: 3.4rem;
-  border-radius: 0.85rem;
+  border-radius: var(--radius);
 }
 
 @keyframes preloader-pulse {
@@ -230,7 +235,7 @@ textarea {
 .topbar-lang select {
   appearance: none;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.12)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23fff' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E")
     no-repeat right 0.55rem center / 0.55rem;
@@ -868,7 +873,7 @@ textarea {
 .logo-mark--nav {
   width: 2.2rem;
   height: 2.2rem;
-  border-radius: 0.55rem;
+  border-radius: var(--radius-sm);
 }
 
 .site-nav {
@@ -1011,7 +1016,7 @@ textarea {
   height: 0.45rem;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.35);
   cursor: pointer;
   transition:
@@ -1046,7 +1051,7 @@ textarea {
   gap: 0.55rem;
   padding: 0.45rem 0.9rem;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.12);
   font-size: 0.72rem;
   font-weight: 600;
@@ -1119,7 +1124,7 @@ textarea {
   width: 1.4rem;
   height: 2.2rem;
   border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   transform: translateX(-50%);
   z-index: 5;
 }
@@ -1311,6 +1316,8 @@ textarea {
   min-height: 22rem;
   display: grid;
   place-items: center;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
   background:
     linear-gradient(160deg, rgba(26, 51, 38, 0.92), rgba(61, 107, 79, 0.75)),
     url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80')
@@ -1321,7 +1328,7 @@ textarea {
 .logo-mark--about {
   width: 6.5rem;
   height: 6.5rem;
-  border-radius: 1.2rem;
+  border-radius: var(--radius-lg);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
   animation: logo-float 7s var(--ease) infinite alternate;
 }
@@ -1340,6 +1347,7 @@ textarea {
   right: 1rem;
   bottom: 1rem;
   padding: 0.9rem 1rem;
+  border-radius: var(--radius);
   background: var(--paper);
   box-shadow: var(--shadow);
   display: grid;
@@ -1382,6 +1390,7 @@ textarea {
   padding: 1.75rem 1.35rem;
   background: var(--paper);
   border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: var(--radius-lg);
   box-shadow: 0 10px 30px rgba(14, 31, 23, 0.04);
   transition:
     transform 0.35s var(--ease),
@@ -1491,6 +1500,7 @@ textarea {
   display: block;
   overflow: hidden;
   min-height: clamp(240px, 42vw, 420px);
+  border-radius: var(--radius-lg);
   background: var(--ink);
 }
 
@@ -1578,7 +1588,7 @@ textarea {
   padding: 1.75rem 1.45rem 1.6rem;
   background: var(--ivory);
   border: 1px solid var(--line);
-  border-radius: 1.35rem;
+  border-radius: var(--radius-xl);
   opacity: 0;
   transform: translateY(8px);
   transition:
@@ -1717,7 +1727,7 @@ textarea {
   left: 0.85rem;
   z-index: 1;
   padding: 0.35rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(26, 51, 38, 0.92);
   color: #f7f1e6;
   font-size: 0.72rem;
@@ -1755,7 +1765,7 @@ textarea {
   max-width: 52rem;
   margin: 0 auto;
   padding: 1.35rem;
-  border-radius: 1.25rem;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--line);
   background: var(--ivory);
   box-shadow: var(--shadow);
@@ -1832,7 +1842,7 @@ textarea {
 
 .pub-cal-day {
   min-height: 3.4rem;
-  border-radius: 0.65rem;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: #fff;
   padding: 0.3rem;
@@ -1937,7 +1947,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   display: inline-block;
   margin-right: 0.45rem;
   padding: 0.15rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(168, 135, 85, 0.18);
   color: var(--sand-deep, #a88755);
   font-size: 0.68rem;
@@ -1959,7 +1969,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 
 .offer-card {
   border: 1px solid var(--line);
-  border-radius: 1.25rem;
+  border-radius: var(--radius-lg);
   background: var(--ivory, #fff);
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -1999,7 +2009,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   top: 0.85rem;
   left: 0.85rem;
   padding: 0.35rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(26, 51, 38, 0.92);
   color: #f7f1e6;
   font-size: 0.72rem;
@@ -2067,7 +2077,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   max-width: 100%;
   padding: 0.35rem 0.65rem;
   border: 1px solid rgba(168, 135, 85, 0.35);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(196, 165, 116, 0.14);
   color: var(--ink, #243028);
   font: inherit;
@@ -2091,7 +2101,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .offer-chip__badge {
   flex: 0 0 auto;
   padding: 0.1rem 0.35rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--forest, #1a3326);
   color: #f7f1e6;
   font-size: 0.62rem;
@@ -2164,7 +2174,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .cabin-offer-tags__row {
   padding: 1rem 1.15rem;
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius);
   background: var(--ivory, #fff);
   box-shadow: var(--shadow);
   opacity: 0;
@@ -2208,7 +2218,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   width: min(32rem, 100%);
   max-height: min(92vh, 40rem);
   overflow: auto;
-  border-radius: 1.25rem;
+  border-radius: var(--radius-lg);
   background: var(--ivory, #fff);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
   color: var(--ink, #243028);
@@ -2367,7 +2377,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   display: inline-block;
   width: 0.75rem;
   height: 0.75rem;
-  border-radius: 0.2rem;
+  border-radius: var(--radius-xs);
   margin-right: 0.35rem;
   vertical-align: middle;
   border: 1px solid var(--line);
@@ -2390,7 +2400,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   margin: 0 0 1.25rem;
   padding: 1rem 1.1rem 1.15rem;
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius);
   background: rgba(196, 165, 116, 0.08);
 }
 
@@ -2420,7 +2430,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   margin: 0;
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--line);
-  border-radius: 0.85rem;
+  border-radius: var(--radius);
   background: var(--paper, #fff);
   cursor: pointer;
   transition:
@@ -2493,7 +2503,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   padding: 1.35rem;
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 1.25rem;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
 
@@ -2546,7 +2556,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .location-map {
   position: relative;
   min-height: clamp(260px, 42vw, 420px);
-  border-radius: 1.25rem;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--line);
   background: #d8e0d9;
@@ -2565,7 +2575,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   flex-direction: column;
   gap: 0.85rem;
   padding: 1.35rem 1.4rem 1.5rem;
-  border-radius: 1.25rem;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--line);
   background: var(--ivory);
 }
@@ -2704,6 +2714,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .contact-panel {
   background: var(--paper);
   padding: clamp(1.4rem, 3vw, 2rem);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
 
@@ -2732,8 +2743,8 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .field input,
 .field textarea {
   width: 100%;
-  border: 0;
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: #faf8f5;
   padding: 0.95rem 1rem;
   color: var(--ink);
@@ -2747,7 +2758,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .field input:focus,
 .field textarea:focus {
   background: #fff;
-  border-bottom-color: var(--sand);
+  border-color: var(--sand);
   box-shadow: 0 8px 24px rgba(196, 165, 116, 0.12);
 }
 
@@ -2781,6 +2792,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .form-alert {
   margin: 0;
   padding: 0.85rem 1rem;
+  border-radius: var(--radius);
   font-size: 0.9rem;
   animation: reveal-up 0.35s var(--ease-out) both;
 }
@@ -2823,7 +2835,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .logo-mark--footer {
   width: 2.4rem;
   height: 2.4rem;
-  border-radius: 0.6rem;
+  border-radius: var(--radius-sm);
 }
 
 .footer-brand p {
@@ -2852,7 +2864,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   place-items: center;
   width: 2.55rem;
   height: 2.55rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: rgba(247, 244, 239, 0.88);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -3093,7 +3105,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   .pub-cal-day {
     min-height: 2.35rem;
     padding: 0.18rem 0.12rem;
-    border-radius: 0.45rem;
+    border-radius: var(--radius-sm);
   }
 
   .pub-cal-day strong {
@@ -3330,6 +3342,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   width: 100%;
   padding: 0;
   border: 0;
+  border-radius: var(--radius);
   background: var(--forest-deep);
   aspect-ratio: 4 / 5;
   overflow: hidden;
@@ -3365,6 +3378,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   left: 0.75rem;
   bottom: 0.75rem;
   padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-pill);
   background: rgba(14, 31, 23, 0.72);
   color: rgba(255, 255, 255, 0.92);
   font-size: 0.68rem;
@@ -3658,7 +3672,7 @@ body.lightbox-open .back-to-top {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: #1f8a45;
   color: #f7fff9;
   text-decoration: none;
@@ -3721,7 +3735,7 @@ body.lightbox-open .back-to-top {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--forest, #1a3326);
   color: #f7f1e6;
   box-shadow: 0 10px 28px rgba(14, 31, 23, 0.28);

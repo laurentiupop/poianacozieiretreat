@@ -11,6 +11,10 @@
   --danger: #8c3030;
   --ok: #2f6b4a;
   --font: "Segoe UI", system-ui, sans-serif;
+  --radius-sm: 0.65rem;
+  --radius: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
 }
 
 * { box-sizing: border-box; }
@@ -44,7 +48,7 @@ a:hover { text-decoration: underline; }
 .admin-main { padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem; max-width: 1100px; margin: 0 auto; }
 .admin-main h1 { margin: 0 0 1rem; font-size: 1.7rem; color: var(--forest-deep); }
 
-.flash { padding: 0.75rem 1rem; border-radius: 999px; margin: 0 0 1rem; }
+.flash { padding: 0.75rem 1rem; border-radius: var(--radius-pill); margin: 0 0 1rem; }
 .flash--ok { background: rgba(47,107,74,0.12); color: var(--ok); }
 .flash--err { background: rgba(140,48,48,0.1); color: var(--danger); }
 
@@ -52,7 +56,7 @@ a:hover { text-decoration: underline; }
 .card {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius);
   padding: 1.1rem 1.2rem;
 }
 .card strong { display: block; font-size: 1.6rem; color: var(--forest); }
@@ -61,7 +65,7 @@ a:hover { text-decoration: underline; }
 .panel {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius);
   padding: 1.2rem;
   margin-bottom: 1.25rem;
 }
@@ -81,7 +85,7 @@ label { display: grid; gap: 0.3rem; font-size: 0.8rem; color: var(--muted); }
 input, select, textarea {
   width: 100%;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-sm);
   padding: 0.65rem 0.75rem;
   font: inherit;
   color: var(--ink);
@@ -93,7 +97,7 @@ textarea { min-height: 5rem; resize: vertical; }
 .btn {
   appearance: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0.55rem 1rem;
   font: inherit;
   font-size: 0.85rem;
@@ -108,7 +112,7 @@ textarea { min-height: 5rem; resize: vertical; }
 .badge {
   display: inline-block;
   padding: 0.15rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.75rem;
   background: #eee;
 }
@@ -126,7 +130,7 @@ textarea { min-height: 5rem; resize: vertical; }
 .login-box {
   width: min(400px, 100%);
   background: var(--paper);
-  border-radius: 1.2rem;
+  border-radius: var(--radius-lg);
   padding: 1.75rem;
   border: 1px solid var(--line);
   box-shadow: 0 18px 40px rgba(14,31,23,0.08);
@@ -143,7 +147,7 @@ textarea { min-height: 5rem; resize: vertical; }
 .cal-head { font-size: 0.72rem; text-align: center; color: var(--muted); padding: 0.25rem; }
 .cal-day {
   min-height: 3.2rem;
-  border-radius: 0.55rem;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   padding: 0.25rem;
   font-size: 0.75rem;
@@ -200,7 +204,7 @@ textarea { min-height: 5rem; resize: vertical; }
   gap: 0.25rem;
   padding: 0.9rem 1rem;
   border: 1px solid rgba(26, 51, 38, 0.12);
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.72);
   text-decoration: none;
   color: inherit;
@@ -239,7 +243,7 @@ textarea { min-height: 5rem; resize: vertical; }
   font-size: 0.86em;
   background: rgba(26, 51, 38, 0.06);
   padding: 0.1rem 0.35rem;
-  border-radius: 0.35rem;
+  border-radius: var(--radius-sm);
 }
 .docs .table-wrap { margin: 0.5rem 0 1rem; }
 .docs table td:first-child { font-weight: 600; color: var(--forest); }
