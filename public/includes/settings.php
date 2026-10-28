@@ -55,6 +55,137 @@ function pcr_under_construction_enabled(): bool
     return pcr_setting_get('under_construction', '0') === '1';
 }
 
+/** Relative path under public/media/, e.g. hero/summer/summer-01.jpg */
+function pcr_homepage_hero_image(): string
+{
+    $rel = trim(pcr_setting_get('homepage_hero_image', ''));
+    if ($rel === '' || !pcr_is_safe_media_rel($rel)) {
+        return '';
+    }
+    return $rel;
+}
+
+/**
+ * Validate a relative media path (no traversal; must exist as image file).
+ */
+function pcr_is_safe_media_rel(string $rel): bool
+{
+    $rel = str_replace('\\', '/', trim($rel));
+    if ($rel === '' || str_contains($rel, '..') || str_starts_with($rel, '/')) {
+        return false;
+    }
+    if (!preg_match('/^[a-zA-Z0-9._\/-]+\.(jpe?g|png|webp)$/i', $rel)) {
+        return false;
+    }
+    if (!function_exists('pcr_media_root')) {
+        return false;
+    }
+    $root = realpath(pcr_media_root());
+    if ($root === false) {
+        return false;
+    }
+    $full = realpath(pcr_media_root() . '/' . $rel);
+    if ($full === false || !is_file($full)) {
+        return false;
+    }
+    $prefix = $root . DIRECTORY_SEPARATOR;
+    return str_starts_with($full, $prefix) || $full === $root;
+}
+
+/**
+ * List image files under public/media for the admin picker.
+ *
+ * @return list<array{path:string,url:string,group:string}>
+ */
+function pcr_list_media_images_for_picker(int $limit = 240): array
+{
+    if (!function_exists('pcr_media_root')) {
+        return [];
+    }
+    $root = pcr_media_root();
+    if (!is_dir($root)) {
+        return [];
+    }
+
+    $skipDirs = ['social' => true];
+    $out = [];
+    $iter = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)
+    );
+    foreach ($iter as $file) {
+        if (!$file->isFile()) {
+            continue;
+        }
+        $name = $file->getFilename();
+        if (!preg_match('/\.(jpe?g|png|webp)$/i', $name)) {
+            continue;
+        }
+        $full = $file->getPathname();
+        $rel = ltrim(str_replace('\\', '/', substr($full, strlen($root))), '/');
+        if ($rel === '' || str_contains($rel, '..')) {
+            continue;
+        }
+        $parts = explode('/', $rel);
+        $top = strtolower((string) ($parts[0] ?? ''));
+        if (isset($skipDirs[$top])) {
+            continue;
+        }
+        $group = match (true) {
+            $top === 'homepage' => 'Pagina principală (încărcate)',
+            $top === 'hero' => 'Hero sezonier',
+            default => $top !== '' ? $top : 'Altele',
+        };
+        $out[] = [
+            'path' => $rel,
+            'url' => pcr_url('media/' . $rel),
+            'group' => $group,
+            'mtime' => (int) $file->getMTime(),
+        ];
+        if (count($out) >= $limit * 2) {
+            break;
+        }
+    }
+
+    usort(
+        $out,
+        static function (array $a, array $b): int {
+            $prio = static function (string $g): int {
+                if (str_starts_with($g, 'Pagina')) {
+                    return 0;
+                }
+                if ($g === 'Hero sezonier') {
+                    return 1;
+                }
+                return 2;
+            };
+            $pa = $prio($a['group']);
+            $pb = $prio($b['group']);
+            if ($pa !== $pb) {
+                return $pa <=> $pb;
+            }
+            if ($a['group'] !== $b['group']) {
+                return strcmp($a['group'], $b['group']);
+            }
+            return ($b['mtime'] ?? 0) <=> ($a['mtime'] ?? 0);
+        }
+    );
+
+    if (count($out) > $limit) {
+        $out = array_slice($out, 0, $limit);
+    }
+
+    return array_map(
+        static function (array $row): array {
+            return [
+                'path' => $row['path'],
+                'url' => $row['url'],
+                'group' => $row['group'],
+            ];
+        },
+        $out
+    );
+}
+
 function pcr_under_construction_message(): string
 {
     $msg = trim(pcr_setting_get('under_construction_message', ''));

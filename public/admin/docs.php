@@ -68,7 +68,7 @@ pcr_flash_render();
       </a>
       <a class="docs-card" href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">
         <strong>Setări</strong>
-        <span>„În construcție” și alte opțiuni</span>
+        <span>Imagine homepage + „În construcție”</span>
       </a>
     </div>
 
@@ -121,7 +121,7 @@ pcr_flash_render();
           </tr>
           <tr>
             <td><a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a></td>
-            <td>Poarta „În construcție” pe site-ul live</td>
+            <td>Imagine principală pe homepage și poarta „În construcție”</td>
           </tr>
         </tbody>
       </table>
@@ -373,16 +373,21 @@ pcr_flash_render();
       <li>Poți dezactiva un cont vechi. Nu poți rămâne fără niciun admin activ.</li>
     </ol>
 
-    <h3>3.10. Setări — „În construcție”</h3>
+    <h3>3.10. Setări — imagine homepage + „În construcție”</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a>.</li>
+      <li>
+        <strong>Imagine principală (homepage)</strong> — încarcă o poză nouă sau alege una din
+        <code>media/</code>. Ea apare <em>prima</em> în hero-ul de pe pagina principală.
+        Poți șterge selecția oricând ca să revii la caruselul sezonier.
+      </li>
       <li>Dacă activezi poarta pe site-ul live, vizitatorii văd pagina „În construcție” în loc de site.</li>
       <li>
         Tu poți totuși vedea site-ul real deschizând
         <a href="<?= pcr_h($prodRoot . '/?site_preview=1') ?>" target="_blank" rel="noopener">previzualizarea</a>
         (trebuie să fii autentificat în panou).
       </li>
-      <li>Site-ul de test nu e afectat de această setare.</li>
+      <li>Site-ul de test nu e afectat de setarea „În construcție”.</li>
     </ol>
   </section>
 
