@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react'
 
-/** Full-page falling snow (winter) and drifting leaves (autumn) — kept deliberately light. */
+/** Full-page falling snow (winter) and drifting leaves (autumn) — light canvas particles. */
 
 const COUNTS = {
-  christmas: 22,
-  autumn: 14,
+  christmas: 20,
+  autumn: 12,
 }
 
 const MOBILE_COUNTS = {
-  christmas: 14,
-  autumn: 9,
+  christmas: 12,
+  autumn: 8,
 }
 
 function rand(min, max) {
@@ -21,55 +21,175 @@ function makeParticle(theme, w, h) {
     return {
       x: rand(0, w),
       y: rand(-h * 0.2, h),
-      r: rand(1.8, 4.2),
-      vy: rand(0.28, 0.9),
+      r: rand(2.4, 5.5),
+      vy: rand(0.28, 0.85),
       vx: rand(-0.22, 0.22),
-      o: rand(0.55, 0.9),
+      o: rand(0.6, 0.95),
       wobble: rand(0, Math.PI * 2),
-      wobbleSpeed: rand(0.008, 0.025),
+      wobbleSpeed: rand(0.008, 0.022),
+      spin: rand(0, Math.PI * 2),
     }
   }
   return {
     x: rand(0, w),
     y: rand(-h * 0.15, h),
-    s: rand(10, 18),
-    vy: rand(0.38, 1.05),
-    vx: rand(-0.95, -0.2),
+    s: rand(12, 22),
+    vy: rand(0.35, 1.0),
+    vx: rand(-0.95, -0.18),
     rot: rand(0, Math.PI * 2),
-    vr: rand(-0.04, 0.04),
-    hue: rand(16, 38),
-    o: rand(0.55, 0.88),
+    vr: rand(-0.045, 0.045),
+    hue: rand(14, 40),
+    o: rand(0.58, 0.92),
+    // Mix of simple oval leaves and maple-ish lobes
+    kind: Math.random() < 0.45 ? 'maple' : 'oval',
   }
 }
 
 function drawSnowflake(ctx, p) {
-  // Soft halo + core — two fills, still cheap vs path snowflakes
+  const { x, y, r, o } = p
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(p.spin + p.wobble * 0.12)
+
+  // Soft glow
   ctx.beginPath()
-  ctx.arc(p.x, p.y, p.r * 1.65, 0, Math.PI * 2)
-  ctx.fillStyle = `rgba(255,255,255,${p.o * 0.28})`
+  ctx.arc(0, 0, r * 2.1, 0, Math.PI * 2)
+  ctx.fillStyle = `rgba(210, 230, 255, ${o * 0.18})`
   ctx.fill()
+
+  ctx.strokeStyle = `rgba(255, 255, 255, ${o})`
+  ctx.fillStyle = `rgba(255, 255, 255, ${o * 0.9})`
+  ctx.lineWidth = Math.max(0.75, r * 0.26)
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+
+  const arm = r * 2.15
+  for (let i = 0; i < 6; i += 1) {
+    ctx.rotate(Math.PI / 3)
+    // Main arm
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    ctx.lineTo(0, -arm)
+    ctx.stroke()
+    // Side crystals
+    ctx.beginPath()
+    ctx.moveTo(0, -arm * 0.4)
+    ctx.lineTo(-r * 0.65, -arm * 0.62)
+    ctx.moveTo(0, -arm * 0.4)
+    ctx.lineTo(r * 0.65, -arm * 0.62)
+    ctx.moveTo(0, -arm * 0.68)
+    ctx.lineTo(-r * 0.45, -arm * 0.88)
+    ctx.moveTo(0, -arm * 0.68)
+    ctx.lineTo(r * 0.45, -arm * 0.88)
+    ctx.stroke()
+  }
+
+  // Center knot
   ctx.beginPath()
-  ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-  ctx.fillStyle = `rgba(255,255,255,${p.o})`
+  ctx.arc(0, 0, Math.max(1.1, r * 0.42), 0, Math.PI * 2)
   ctx.fill()
+
+  ctx.restore()
+}
+
+function drawOvalLeaf(ctx, s, hue, o) {
+  ctx.beginPath()
+  ctx.moveTo(0, -s * 0.7)
+  ctx.bezierCurveTo(s * 0.58, -s * 0.4, s * 0.58, s * 0.28, 0, s * 0.72)
+  ctx.bezierCurveTo(-s * 0.58, s * 0.28, -s * 0.58, -s * 0.4, 0, -s * 0.7)
+  ctx.closePath()
+  ctx.fillStyle = `hsla(${hue}, 72%, 40%, ${o})`
+  ctx.fill()
+
+  // Specular lobe
+  ctx.beginPath()
+  ctx.moveTo(-s * 0.05, -s * 0.45)
+  ctx.bezierCurveTo(s * 0.22, -s * 0.3, s * 0.25, s * 0.05, s * 0.02, s * 0.28)
+  ctx.bezierCurveTo(s * 0.08, s * 0.02, s * 0.06, -s * 0.22, -s * 0.05, -s * 0.45)
+  ctx.fillStyle = `hsla(${hue}, 68%, 54%, ${o * 0.4})`
+  ctx.fill()
+
+  ctx.strokeStyle = `hsla(${hue}, 50%, 26%, ${o * 0.6})`
+  ctx.lineWidth = Math.max(0.6, s * 0.045)
+  ctx.lineCap = 'round'
+  // Midrib
+  ctx.beginPath()
+  ctx.moveTo(0, -s * 0.55)
+  ctx.quadraticCurveTo(s * 0.02, 0, 0, s * 0.58)
+  ctx.stroke()
+  // Side veins
+  for (const side of [-1, 1]) {
+    ctx.beginPath()
+    ctx.moveTo(0, -s * 0.2)
+    ctx.quadraticCurveTo(side * s * 0.22, -s * 0.05, side * s * 0.38, s * 0.08)
+    ctx.moveTo(0, s * 0.12)
+    ctx.quadraticCurveTo(side * s * 0.2, s * 0.22, side * s * 0.34, s * 0.36)
+    ctx.stroke()
+  }
+  // Stem
+  ctx.beginPath()
+  ctx.moveTo(0, s * 0.68)
+  ctx.lineTo(0, s * 0.92)
+  ctx.strokeStyle = `hsla(${hue + 8}, 42%, 28%, ${o * 0.75})`
+  ctx.lineWidth = Math.max(0.85, s * 0.07)
+  ctx.stroke()
+}
+
+function drawMapleLeaf(ctx, s, hue, o) {
+  ctx.beginPath()
+  ctx.moveTo(0, s * 0.55)
+  // Right lower lobe
+  ctx.bezierCurveTo(s * 0.35, s * 0.45, s * 0.55, s * 0.15, s * 0.48, -s * 0.05)
+  ctx.bezierCurveTo(s * 0.72, -s * 0.05, s * 0.7, -s * 0.35, s * 0.42, -s * 0.32)
+  // Right upper / tip
+  ctx.bezierCurveTo(s * 0.38, -s * 0.55, s * 0.18, -s * 0.7, 0, -s * 0.78)
+  // Left upper
+  ctx.bezierCurveTo(-s * 0.18, -s * 0.7, -s * 0.38, -s * 0.55, -s * 0.42, -s * 0.32)
+  ctx.bezierCurveTo(-s * 0.7, -s * 0.35, -s * 0.72, -s * 0.05, -s * 0.48, -s * 0.05)
+  // Left lower
+  ctx.bezierCurveTo(-s * 0.55, s * 0.15, -s * 0.35, s * 0.45, 0, s * 0.55)
+  ctx.closePath()
+  ctx.fillStyle = `hsla(${hue}, 74%, 38%, ${o})`
+  ctx.fill()
+
+  ctx.beginPath()
+  ctx.moveTo(0, -s * 0.15)
+  ctx.bezierCurveTo(s * 0.2, -s * 0.25, s * 0.22, -s * 0.45, 0.02, -s * 0.62)
+  ctx.bezierCurveTo(-s * 0.05, -s * 0.4, -s * 0.08, -s * 0.22, 0, -s * 0.15)
+  ctx.fillStyle = `hsla(${hue}, 65%, 52%, ${o * 0.35})`
+  ctx.fill()
+
+  ctx.strokeStyle = `hsla(${hue}, 48%, 24%, ${o * 0.55})`
+  ctx.lineWidth = Math.max(0.55, s * 0.04)
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(0, -s * 0.65)
+  ctx.lineTo(0, s * 0.48)
+  ctx.moveTo(0, -s * 0.15)
+  ctx.lineTo(s * 0.32, -s * 0.28)
+  ctx.moveTo(0, -s * 0.15)
+  ctx.lineTo(-s * 0.32, -s * 0.28)
+  ctx.moveTo(0, s * 0.1)
+  ctx.lineTo(s * 0.28, s * 0.22)
+  ctx.moveTo(0, s * 0.1)
+  ctx.lineTo(-s * 0.28, s * 0.22)
+  ctx.stroke()
+
+  ctx.beginPath()
+  ctx.moveTo(0, s * 0.5)
+  ctx.lineTo(0, s * 0.78)
+  ctx.strokeStyle = `hsla(${hue + 6}, 40%, 26%, ${o * 0.7})`
+  ctx.lineWidth = Math.max(0.8, s * 0.065)
+  ctx.stroke()
 }
 
 function drawLeaf(ctx, p) {
-  // Elongated diamond — no save/restore; rotate via axis swap math
-  const c = Math.cos(p.rot)
-  const s = Math.sin(p.rot)
-  const hx = p.s * 0.55
-  const hy = p.s * 0.38
-  const tipX = (dx, dy) => p.x + dx * c - dy * s
-  const tipY = (dx, dy) => p.y + dx * s + dy * c
-  ctx.beginPath()
-  ctx.moveTo(tipX(0, -hx), tipY(0, -hx))
-  ctx.lineTo(tipX(hy, 0), tipY(hy, 0))
-  ctx.lineTo(tipX(0, hx), tipY(0, hx))
-  ctx.lineTo(tipX(-hy, 0), tipY(-hy, 0))
-  ctx.closePath()
-  ctx.fillStyle = `hsla(${p.hue}, 72%, 42%, ${p.o})`
-  ctx.fill()
+  ctx.save()
+  ctx.translate(p.x, p.y)
+  ctx.rotate(p.rot)
+  if (p.kind === 'maple') drawMapleLeaf(ctx, p.s, p.hue, p.o)
+  else drawOvalLeaf(ctx, p.s, p.hue, p.o)
+  ctx.restore()
 }
 
 function isNarrowViewport() {
@@ -114,7 +234,6 @@ export default function SeasonalAtmosphere({ theme }) {
       narrow = isNarrowViewport()
       w = window.innerWidth
       h = window.innerHeight
-      // Cap DPR — full retina full-screen canvas is expensive on desktop too
       const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
       canvas.width = Math.floor(w * dpr)
       canvas.height = Math.floor(h * dpr)
@@ -144,7 +263,7 @@ export default function SeasonalAtmosphere({ theme }) {
         return
       }
       t += 1
-      // Paint ~30fps everywhere — enough for soft particles, half the cost
+      // ~30fps — detailed shapes stay affordable
       if (t % 2 === 0) {
         rafRef.current = window.requestAnimationFrame(tick)
         return
@@ -155,23 +274,24 @@ export default function SeasonalAtmosphere({ theme }) {
       if (theme === 'christmas') {
         for (const p of particles) {
           p.wobble += p.wobbleSpeed
+          p.spin += p.wobbleSpeed * 0.35
           p.y += p.vy
           p.x += p.vx + Math.sin(p.wobble) * 0.35
-          if (p.y > h + 8) {
-            p.y = -8
+          if (p.y > h + 12) {
+            p.y = -12
             p.x = rand(0, w)
           }
-          if (p.x < -8) p.x = w + 8
-          if (p.x > w + 8) p.x = -8
+          if (p.x < -12) p.x = w + 12
+          if (p.x > w + 12) p.x = -12
           drawSnowflake(ctx, p)
         }
       } else {
         for (const p of particles) {
           p.y += p.vy
-          p.x += p.vx + Math.sin(t * 0.02 + p.rot) * 0.35
+          p.x += p.vx + Math.sin(t * 0.02 + p.rot) * 0.4
           p.rot += p.vr
-          if (p.y > h + 20 || p.x < -30) {
-            p.y = rand(-40, -10)
+          if (p.y > h + 28 || p.x < -40) {
+            p.y = rand(-50, -12)
             p.x = rand(0, w)
           }
           drawLeaf(ctx, p)
