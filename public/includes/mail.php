@@ -259,7 +259,8 @@ function pcr_smtp_send(
 }
 
 /**
- * Send a plain-text email (SMTP when configured, otherwise PHP mail()).
+ * Send a plain-text email via authenticated SMTP.
+ * Hosting has no PHP mail() — SMTP_PASS in configMail is required.
  */
 function pcr_send_mail(
     string $to,
@@ -268,34 +269,18 @@ function pcr_send_mail(
     ?string $replyTo = null,
     ?string $from = null,
 ): bool {
-    if (pcr_mail_configured()) {
-        try {
-            pcr_smtp_send($to, $subject, $body, $replyTo, $from);
-            return true;
-        } catch (Throwable $e) {
-            error_log('PCR SMTP send failed: ' . $e->getMessage());
-            return false;
-        }
+    if (!pcr_mail_configured()) {
+        error_log('PCR mail: SMTP not configured (set SMTP_PASS in configMail, then redeploy).');
+        return false;
     }
 
-    $cfg = pcr_load_mail_config();
-    $from = $from ?: ($cfg['from'] ?: PCR_CONTACT_EMAIL);
-    $headers = [
-        'From: ' . pcr_mail_encode_address($from, $cfg['from_name'] ?? PCR_SITE_NAME),
-        'X-Mailer: PHP/' . PHP_VERSION,
-        'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
-    ];
-    if ($replyTo) {
-        $headers[] = 'Reply-To: ' . $replyTo;
+    try {
+        pcr_smtp_send($to, $subject, $body, $replyTo, $from);
+        return true;
+    } catch (Throwable $e) {
+        error_log('PCR SMTP send failed: ' . $e->getMessage());
+        return false;
     }
-
-    return (bool) @mail(
-        $to,
-        pcr_mail_encode_subject($subject),
-        $body,
-        implode("\r\n", $headers)
-    );
 }
 
 /**

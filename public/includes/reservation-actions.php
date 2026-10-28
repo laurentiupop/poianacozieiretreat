@@ -279,8 +279,15 @@ function pcr_reservation_mail_vars(mysqli $db, array $row, string $lang = 'ro'):
 
 function pcr_notify_guest_decision(mysqli $db, array $row, string $templateKey, string $lang): void
 {
+    if (!pcr_mail_configured()) {
+        throw new RuntimeException(
+            'Decizia a fost salvată, dar emailul nu s-a putut trimite: lipsește parola SMTP '
+            . '(SMTP_PASS în configMail pentru contact@poianacozieiretreat.ro). Adaugă parola și rulează deploy.'
+        );
+    }
+
     $vars = pcr_reservation_mail_vars($db, $row, $lang);
-    pcr_send_templated_mail(
+    $ok = pcr_send_templated_mail(
         $db,
         $templateKey,
         $lang === 'ro' ? 'ro' : 'en',
@@ -288,6 +295,11 @@ function pcr_notify_guest_decision(mysqli $db, array $row, string $templateKey, 
         $vars,
         PCR_CONTACT_EMAIL
     );
+    if (!$ok) {
+        throw new RuntimeException(
+            'Decizia a fost salvată, dar trimiterea emailului a eșuat. Verifică parola SMTP și logurile pe server.'
+        );
+    }
 }
 
 /**
