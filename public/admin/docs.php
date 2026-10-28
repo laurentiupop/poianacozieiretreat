@@ -30,6 +30,7 @@ pcr_flash_render();
       <li><a href="#start">Începe aici — linkuri rapide</a></li>
       <li><a href="#website">Ghidul site-ului (ce văd oaspeții)</a></li>
       <li><a href="#admin">Ghidul panoului de administrare</a></li>
+      <li><a href="#translations">Traduceri pe server (toate limbile)</a></li>
       <li><a href="#flow">Cum merge o rezervare, de la început până la final</a></li>
       <li><a href="#help">Întrebări frecvente &amp; probleme</a></li>
     </ol>
@@ -356,25 +357,7 @@ pcr_flash_render();
       <li>Sistemul reține cine a decis (utilizatorul din panou).</li>
     </ol>
 
-    <h3>3.8. Traduceri (pe server)</h3>
-    <ol class="docs-steps">
-      <li>Deschide <a href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">Traduceri</a>.</li>
-      <li>Vezi câte texte are fiecare limbă și dacă lipsește ceva față de română.</li>
-      <li>
-        <strong>Completează traducerile lipsă pe server</strong> — umple automat IT, HU, DE, FR, ZH, BG, EL, SR
-        (pornind de la română/engleză). Poate dura un minut-două.
-      </li>
-      <li>
-        Poți adăuga un text nou: completezi cheia, română și engleză → se traduce în restul limbilor
-        și apare pe site după reîncărcarea paginii (fără alt deploy).
-      </li>
-      <li>
-        Un deploy ulterior din proiectul local poate rescrie fișierele; dacă ai schimbat multe pe server,
-        anunță echipa tehnică să le preia în proiect.
-      </li>
-    </ol>
-
-    <h3>3.9. Emailuri automate</h3>
+    <h3>3.8. Emailuri automate</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('email-templates.php')) ?>">Email</a>.</li>
       <li>Sus vezi dacă trimiterea SMTP e <em>Configurat</em> — fără asta, emailurile nu pleacă.</li>
@@ -382,14 +365,14 @@ pcr_flash_render();
       <li>Folosește „Trimite email de test” ca să verifici că totul merge înainte să răspunzi la o cerere reală.</li>
     </ol>
 
-    <h3>3.10. Utilizatori</h3>
+    <h3>3.9. Utilizatori</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('users.php')) ?>">Utilizatori</a>.</li>
       <li>Adaugi persoane care pot intra în panou: user, parolă, nume, email, telefon.</li>
       <li>Poți dezactiva un cont vechi. Nu poți rămâne fără niciun admin activ.</li>
     </ol>
 
-    <h3>3.11. Setări — „În construcție”</h3>
+    <h3>3.10. Setări — „În construcție”</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a>.</li>
       <li>Dacă activezi poarta pe site-ul live, vizitatorii văd pagina „În construcție” în loc de site.</li>
@@ -402,9 +385,84 @@ pcr_flash_render();
     </ol>
   </section>
 
+  <!-- ========== TRANSLATIONS ========== -->
+  <section class="panel" id="translations">
+    <h2>4. Traduceri pe server (toate limbile)</h2>
+    <p class="hint">
+      Site-ul public e în <strong>10 limbi</strong>: română, engleză, italiană, maghiară, germană,
+      franceză, chineză, bulgară, greacă, sârbă. Oaspetele le schimbă din bara de sus.
+      Tu poți completa sau regenera aceste texte <em>direct pe server</em>, fără să aștepți un deploy tehnic.
+    </p>
+
+    <div class="docs-callout">
+      <strong>Unde lucrezi</strong>
+      <p>
+        Panou →
+        <a href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">Traduceri</a>
+        (adresa scurtă: <code><?= pcr_h($siteRoot . '/admin/translations') ?></code>).
+      </p>
+    </div>
+
+    <h3>4.1. Ce vezi pe pagina Traduceri</h3>
+    <ul class="docs-tips">
+      <li><strong>Status limbi</strong> — câte texte are fiecare limbă; „complet” sau „lipsesc N” față de română.</li>
+      <li><strong>Ultima modificare</strong> — când s-a salvat ultima oară fișierul acelei limbi pe server.</li>
+      <li>Dacă apare un mesaj că folderul nu poate fi scris, anunță echipa tehnică (drepturi pe server).</li>
+    </ul>
+
+    <h3>4.2. Completează ce lipsește (butonul principal)</h3>
+    <ol class="docs-steps">
+      <li>Deschide <a href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">Traduceri</a>.</li>
+      <li>Apasă <strong>Completează traducerile lipsă pe server</strong> și confirmă.</li>
+      <li>
+        Sistemul ia textele din română / engleză și umple automat celelalte limbi
+        (IT, HU, DE, FR, ZH, BG, EL, SR). Poate dura 1–2 minute.
+      </li>
+      <li>La final vezi un mesaj cu câte texte s-au actualizat (sau că totul era deja complet).</li>
+      <li>
+        Deschide
+        <a href="<?= pcr_h($siteRoot . '/') ?>" target="_blank" rel="noopener">site-ul public</a>,
+        schimbă limba din bara de sus și <strong>reîncarcă pagina</strong> ca să vezi textele noi.
+      </li>
+    </ol>
+
+    <h3>4.3. Adaugă sau modifică un text nou</h3>
+    <ol class="docs-steps">
+      <li>Tot pe <a href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">Traduceri</a>, jos la „Adaugă sau actualizează un text”.</li>
+      <li>
+        <strong>Cheie</strong> — un cod scurt, fără spații, de exemplu <code>locationTitle</code>
+        (folosit intern pe site; dacă ești nesigur, cere cheia echipei tehnice).
+      </li>
+      <li><strong>Română</strong> — textul pe care îl vor vedea oaspeții în RO (obligatoriu).</li>
+      <li><strong>Engleză</strong> — recomandat; dacă lași gol, se folosește româna ca sursă pentru celelalte limbi.</li>
+      <li>Apasă <strong>Salvează și traduce</strong> — celelalte limbi se genereză automat.</li>
+      <li>Reîncarcă site-ul public și verifică limba dorită.</li>
+    </ol>
+
+    <div class="docs-callout">
+      <strong>Important</strong>
+      <p>
+        Nu e nevoie de un deploy ca să apară pe site: textele se citesc live de pe server.
+        Un deploy ulterior din proiectul local <em>poate rescrie</em> aceste fișiere.
+        Dacă ai schimbat multe pe server, spune echipei tehnice să le preia în proiect, ca să nu se piardă.
+      </p>
+    </div>
+
+    <h3>4.4. Verificare rapidă</h3>
+    <ul class="docs-tips">
+      <li>Schimbă limba pe site (bara de sus) — meniul, butoanele și mesajele trebuie să se schimbe.</li>
+      <li>Dacă vezi încă text vechi: reîncarcă pagina (sau închide tab-ul și redeschide).</li>
+      <li>
+        Poți deschide fișierul românesc pe server:
+        <a href="<?= pcr_h($siteRoot . '/i18n/ro.json') ?>" target="_blank" rel="noopener"><?= pcr_h($siteRoot . '/i18n/ro.json') ?></a>
+        (e pentru verificare tehnică; nu e nevoie să îl editezi de mână).
+      </li>
+    </ul>
+  </section>
+
   <!-- ========== FLOW ========== -->
   <section class="panel" id="flow">
-    <h2>4. Cum merge o rezervare, de la început până la final</h2>
+    <h2>5. Cum merge o rezervare, de la început până la final</h2>
     <ol class="docs-steps docs-steps--flow">
       <li>
         <strong>Oaspetele</strong> se uită pe calendar, alege perioada și trimite cererea din
@@ -434,7 +492,7 @@ pcr_flash_render();
 
   <!-- ========== HELP ========== -->
   <section class="panel" id="help">
-    <h2>5. Întrebări frecvente &amp; probleme</h2>
+    <h2>6. Întrebări frecvente &amp; probleme</h2>
     <ul class="docs-tips">
       <li>
         <strong>Nu se deschide site-ul de test.</strong>
@@ -473,10 +531,17 @@ pcr_flash_render();
       </li>
       <li>
         <strong>Texte noi pe site în toate limbile.</strong>
-        Folosește
+        Vezi ghidul
+        <a href="#translations">Traduceri pe server</a>
+        sau deschide direct
+        <a href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">Traduceri</a>:
+        „Completează traducerile lipsă” sau adaugă un text (RO + EN) → Salvează și traduce → reîncarcă site-ul.
+      </li>
+      <li>
+        <strong>Am tradus pe server, dar pe site e vechi.</strong>
+        Reîncarcă pagina publică. Dacă tot e vechi, verifică pe
         <a href="<?= pcr_h(pcr_admin_url('translations.php')) ?>">Traduceri</a>
-        pe server: adaugi română/engleză și apeși generarea, sau „Completează traducerile lipsă”.
-        Apoi reîncarcă site-ul public.
+        că limba arată „complet” și că data modificării s-a actualizat.
       </li>
     </ul>
 
