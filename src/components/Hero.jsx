@@ -1,54 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { slidesForSeason } from '../data/heroSlides.js'
 
 const INTERVAL_MS = 6500
 
-function mediaUrl(relPath) {
-  if (!relPath) return ''
-  return `${import.meta.env.BASE_URL}media/${String(relPath).replace(/^\/+/, '')}`.replace(
-    /\/{2,}/g,
-    '/',
-  )
-}
-
 export default function Hero({ t, season }) {
-  const seasonal = slidesForSeason(season)
-  const [principalSrc, setPrincipalSrc] = useState(null)
+  const slides = slidesForSeason(season)
   const [index, setIndex] = useState(0)
   const [reduced, setReduced] = useState(false)
 
   useEffect(() => {
-    const controller = new AbortController()
-    const url = `${import.meta.env.BASE_URL}api/site.php`.replace(/\/{2,}/g, '/')
-    fetch(url, {
-      signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
-    })
-      .then((r) => r.json())
-      .then((data) => {
-        if (data?.ok && data.homepage_hero_image) {
-          setPrincipalSrc(mediaUrl(data.homepage_hero_image))
-        } else {
-          setPrincipalSrc(null)
-        }
-      })
-      .catch(() => {
-        /* keep seasonal only */
-      })
-    return () => controller.abort()
-  }, [])
-
-  const slides = useMemo(() => {
-    if (!principalSrc) return seasonal
-    const principal = { src: principalSrc, altKey: 'heroTitle' }
-    const rest = seasonal.filter((s) => s.src !== principalSrc)
-    return [principal, ...rest]
-  }, [principalSrc, seasonal])
-
-  useEffect(() => {
     setIndex(0)
-  }, [season, principalSrc])
+  }, [season])
 
   useEffect(() => {
     try {
@@ -64,7 +26,7 @@ export default function Hero({ t, season }) {
       setIndex((i) => (i + 1) % slides.length)
     }, INTERVAL_MS)
     return () => window.clearInterval(id)
-  }, [slides.length, reduced, principalSrc, season])
+  }, [slides.length, reduced])
 
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
@@ -107,7 +69,7 @@ export default function Hero({ t, season }) {
         <div className="hero-dots" role="tablist" aria-label={t.heroCarouselLabel}>
           {slides.map((slide, i) => (
             <button
-              key={`dot-${slide.src}-${i}`}
+              key={`dot-${slide.src}`}
               type="button"
               role="tab"
               aria-selected={i === index}

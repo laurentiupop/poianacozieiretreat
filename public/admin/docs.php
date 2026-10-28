@@ -68,7 +68,7 @@ pcr_flash_render();
       </a>
       <a class="docs-card" href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">
         <strong>Setări</strong>
-        <span>Imagine homepage + „În construcție”</span>
+        <span>„În construcție” și alte opțiuni</span>
       </a>
     </div>
 
@@ -121,7 +121,7 @@ pcr_flash_render();
           </tr>
           <tr>
             <td><a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a></td>
-            <td>Imagine principală pe homepage și poarta „În construcție”</td>
+            <td>Poarta „În construcție” pe site-ul live</td>
           </tr>
         </tbody>
       </table>
@@ -318,6 +318,7 @@ pcr_flash_render();
     <h3>3.5. Fotografii</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('photos.php')) ?>">Fotografii</a> și alege cabana.</li>
+      <li>Trage fotografiile ca să le reordonezi, sau apasă <strong>Setează ca principală</strong> — acea poză apare pe cardul cazării pe homepage.</li>
       <li>Încarcă imaginile; se potrivesc automat ca mărime. Poți seta categoria, textele alternative (RO/EN) și ordinea.</li>
       <li>Șterge sau reordonează ce nu mai e actual.</li>
       <li>Verifică pe pagina publică a cabanei că galeria arată bine pe telefon și pe calculator.</li>
@@ -373,21 +374,16 @@ pcr_flash_render();
       <li>Poți dezactiva un cont vechi. Nu poți rămâne fără niciun admin activ.</li>
     </ol>
 
-    <h3>3.10. Setări — imagine homepage + „În construcție”</h3>
+    <h3>3.10. Setări — „În construcție”</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('settings.php')) ?>">Setări</a>.</li>
-      <li>
-        <strong>Imagine principală (homepage)</strong> — încarcă o poză nouă sau alege una din
-        <code>media/</code>. Ea apare <em>prima</em> în hero-ul de pe pagina principală.
-        Poți șterge selecția oricând ca să revii la caruselul sezonier.
-      </li>
       <li>Dacă activezi poarta pe site-ul live, vizitatorii văd pagina „În construcție” în loc de site.</li>
       <li>
         Tu poți totuși vedea site-ul real deschizând
         <a href="<?= pcr_h($prodRoot . '/?site_preview=1') ?>" target="_blank" rel="noopener">previzualizarea</a>
         (trebuie să fii autentificat în panou).
       </li>
-      <li>Site-ul de test nu e afectat de setarea „În construcție”.</li>
+      <li>Site-ul de test nu e afectat de această setare.</li>
     </ol>
   </section>
 

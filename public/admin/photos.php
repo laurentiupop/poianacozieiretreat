@@ -78,7 +78,25 @@ function pcr_resize_upload(string $tmp, string $dest): void
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $current) {
-    $action = $_POST['action'] ?? '';
+    $action = (string) ($_POST['action'] ?? '');
+    $jsonBody = null;
+    $contentType = (string) ($_SERVER['CONTENT_TYPE'] ?? '');
+    if ($action === '' && str_contains($contentType, 'application/json')) {
+        $jsonBody = json_decode(file_get_contents('php://input') ?: '', true);
+        if (is_array($jsonBody)) {
+            $action = (string) ($jsonBody['action'] ?? '');
+            if (!empty($jsonBody['acc'])) {
+                $postedAcc = (int) $jsonBody['acc'];
+                foreach ($accommodations as $a) {
+                    if ((int) $a['id'] === $postedAcc) {
+                        $current = $a;
+                        $accId = $postedAcc;
+                        break;
+                    }
+                }
+            }
+        }
+    }
     try {
         $slug = (string) $current['slug'];
         $dir = pcr_cabin_media_dir($slug);
@@ -165,6 +183,82 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $current) {
             pcr_flash('Fotografie ștearsă.');
         }
 
+        if ($action === 'set_cover') {
+            $id = (int) ($_POST['id'] ?? 0);
+            $check = $db->prepare('SELECT id FROM cabin_photos WHERE id = ? AND accommodation_id = ? LIMIT 1');
+            $check->bind_param('ii', $id, $accId);
+            $check->execute();
+            $exists = (bool) $check->get_result()->fetch_assoc();
+            $check->close();
+            if (!$exists) {
+                throw new RuntimeException('Fotografia nu a fost găsită.');
+            }
+
+            $ids = [];
+            $list = $db->prepare(
+                'SELECT id FROM cabin_photos WHERE accommodation_id = ? ORDER BY sort_order ASC, id ASC'
+            );
+            $list->bind_param('i', $accId);
+            $list->execute();
+            $res = $list->get_result();
+            while ($row = $res->fetch_assoc()) {
+                $pid = (int) $row['id'];
+                if ($pid !== $id) {
+                    $ids[] = $pid;
+                }
+            }
+            $list->close();
+            array_unshift($ids, $id);
+
+            $upd = $db->prepare(
+                'UPDATE cabin_photos SET sort_order = ?, is_active = IF(id = ?, 1, is_active)
+                 WHERE id = ? AND accommodation_id = ?'
+            );
+            $sort = 10;
+            foreach ($ids as $pid) {
+                $upd->bind_param('iiii', $sort, $id, $pid, $accId);
+                $upd->execute();
+                $sort += 10;
+            }
+            $upd->close();
+            pcr_flash('Imaginea principală a cazării a fost actualizată.');
+        }
+
+        if ($action === 'reorder') {
+            $wantsJson = str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')
+                || str_contains($contentType, 'application/json');
+            $ids = $_POST['order'] ?? null;
+            if (!is_array($ids) && is_array($jsonBody)) {
+                $ids = $jsonBody['order'] ?? [];
+            }
+            if (!is_array($ids)) {
+                $ids = [];
+            }
+            $ids = array_values(array_unique(array_map('intval', $ids)));
+            $ids = array_values(array_filter($ids, static fn(int $id): bool => $id > 0));
+            if (!$ids) {
+                throw new RuntimeException('Ordinea este goală.');
+            }
+            $upd = $db->prepare(
+                'UPDATE cabin_photos SET sort_order = ? WHERE id = ? AND accommodation_id = ?'
+            );
+            $sort = 10;
+            $updated = 0;
+            foreach ($ids as $id) {
+                $upd->bind_param('iii', $sort, $id, $accId);
+                $upd->execute();
+                $updated++;
+                $sort += 10;
+            }
+            $upd->close();
+            if ($wantsJson) {
+                header('Content-Type: application/json; charset=UTF-8');
+                echo json_encode(['ok' => true, 'updated' => $updated], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+            pcr_flash('Ordinea fotografiilor a fost salvată.');
+        }
+
         if ($action === 'sync') {
             $dir = pcr_cabin_media_dir((string) $current['slug']);
             $added = 0;
@@ -227,6 +321,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $current) {
             pcr_flash("Sincronizare: {$added} fișiere actualizate din folder (categorii după nume).");
         }
     } catch (Throwable $e) {
+        $wantsJson = str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')
+            || str_contains($contentType, 'application/json');
+        if ($wantsJson) {
+            header('Content-Type: application/json; charset=UTF-8');
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
         pcr_flash($e->getMessage(), 'err');
     }
     pcr_redirect(pcr_admin_url('photos.php?acc=' . $accId));
@@ -247,6 +349,13 @@ if ($current) {
 }
 
 $mediaBase = pcr_url('media/' . ($current['slug'] ?? '') . '/');
+$coverId = null;
+foreach ($photos as $p) {
+    if (!empty($p['is_active'])) {
+        $coverId = (int) $p['id'];
+        break;
+    }
+}
 
 pcr_admin_header('Fotografii cabane', 'photos');
 pcr_flash_render();
@@ -301,14 +410,34 @@ pcr_flash_render();
   <h2>Galerie (<?= count($photos) ?>)</h2>
   <?php if (!$photos): ?>
     <p class="hint">Nicio fotografie în baza de date. Folosește „Sincronizează din folder” pentru pozele deja pe disc, sau încarcă altele noi.</p>
+  <?php else: ?>
+    <p class="hint">
+      Trage fotografiile (din zona cu imaginea) ca să le reordonezi — ordinea se salvează automat.
+      Imagine principală = prima activă: apare pe cardul cazării pe homepage și ca cover în galerie.
+      Poți apăsa și „Setează ca principală”.
+      <span id="photo-order-status" class="photo-order-status" aria-live="polite"></span>
+    </p>
   <?php endif; ?>
-  <div class="photo-admin-grid">
-    <?php foreach ($photos as $p): ?>
-      <article class="photo-admin-card<?= empty($p['is_active']) ? ' is-off' : '' ?>">
-        <img src="<?= pcr_h($mediaBase . $p['filename']) ?>" alt="" loading="lazy" />
+  <div class="photo-admin-grid" id="photo-sort-grid" data-acc="<?= (int) $accId ?>">
+    <?php foreach ($photos as $index => $p): ?>
+      <?php $isCover = $coverId !== null && (int) $p['id'] === $coverId; ?>
+      <article
+        class="photo-admin-card<?= empty($p['is_active']) ? ' is-off' : '' ?><?= $isCover ? ' is-cover' : '' ?>"
+        data-id="<?= (int) $p['id'] ?>"
+        draggable="true"
+      >
+        <div class="photo-drag-handle" title="Trage pentru a reordona">
+          <span class="photo-pos" aria-hidden="true"><?= $index + 1 ?></span>
+          <?php if ($isCover): ?>
+            <span class="photo-cover-badge">Principală</span>
+          <?php endif; ?>
+          <img src="<?= pcr_h($mediaBase . $p['filename']) ?>" alt="" loading="lazy" draggable="false" />
+          <span class="photo-drag-hint">⋮⋮ Trage</span>
+        </div>
         <form method="post" class="form-grid photo-admin-form">
           <input type="hidden" name="action" value="update" />
           <input type="hidden" name="id" value="<?= (int) $p['id'] ?>" />
+          <input type="hidden" name="sort_order" value="<?= (int) $p['sort_order'] ?>" class="photo-sort-input" />
           <label>Fișier
             <input value="<?= pcr_h($p['filename']) ?>" disabled />
           </label>
@@ -325,14 +454,16 @@ pcr_flash_render();
           <label>Alt EN
             <input name="alt_en" value="<?= pcr_h($p['alt_en']) ?>" />
           </label>
-          <label>Ordine
-            <input type="number" name="sort_order" value="<?= (int) $p['sort_order'] ?>" />
-          </label>
           <label class="check-row">
             <input type="checkbox" name="is_active" value="1" <?= !empty($p['is_active']) ? 'checked' : '' ?> />
             <span>Activă pe site</span>
           </label>
           <div class="actions">
+            <?php if (!$isCover): ?>
+              <button class="btn btn-ghost" type="submit" name="action" value="set_cover">
+                Setează ca principală
+              </button>
+            <?php endif; ?>
             <button class="btn" type="submit">Salvează</button>
             <button class="btn btn-danger" type="submit" name="action" value="delete"
               onclick="return confirm('Ștergi fotografia de pe disc și din listă?')">Șterge</button>
@@ -346,13 +477,212 @@ pcr_flash_render();
 
 <style>
 .photo-admin-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.photo-admin-card { border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; background: #fff; }
+.photo-admin-card {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #fff;
+  transition: box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
 .photo-admin-card.is-off { opacity: 0.55; }
-.photo-admin-card img { width: 100%; height: 160px; object-fit: cover; display: block; background: #eee; }
+.photo-admin-card.is-cover { border-color: var(--forest, #1a3326); box-shadow: 0 0 0 1px rgba(26, 51, 38, 0.2); }
+.photo-admin-card.is-dragging {
+  opacity: 0.45;
+  box-shadow: 0 12px 28px rgba(26, 51, 38, 0.18);
+  transform: scale(1.02);
+}
+.photo-cover-badge {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  z-index: 1;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(196, 165, 116, 0.95);
+  color: #1a3326;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.photo-admin-card.is-drop-target {
+  outline: 2px solid var(--forest, #1a3326);
+  outline-offset: 2px;
+}
+.photo-drag-handle {
+  position: relative;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.photo-drag-handle:active { cursor: grabbing; }
+.photo-drag-handle img { width: 100%; height: 160px; object-fit: cover; display: block; background: #eee; pointer-events: none; }
+.photo-pos {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  z-index: 1;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: rgba(26, 51, 38, 0.88);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+.photo-drag-hint {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.55rem;
+  z-index: 1;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--muted, #5f6d64);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
 .photo-admin-form { padding: 0.85rem; }
+.photo-order-status { margin-left: 0.35rem; font-weight: 600; }
+.photo-order-status.is-ok { color: #1a7a3c; }
+.photo-order-status.is-err { color: #a12828; }
+.photo-order-status.is-busy { color: var(--muted); }
 .hint { color: var(--muted); font-size: 0.88rem; }
 .check-row { display: flex !important; flex-direction: row; align-items: center; gap: 0.5rem; }
 .check-row input { width: auto; }
 .price-was { text-decoration: line-through; color: var(--muted); margin-left: 0.35rem; font-size: 0.85em; }
 </style>
+<script>
+(function () {
+  const grid = document.getElementById('photo-sort-grid')
+  if (!grid) return
+
+  const statusEl = document.getElementById('photo-order-status')
+  const accId = Number(grid.dataset.acc || 0)
+  let dragCard = null
+  let saveTimer = null
+
+  function cards() {
+    return Array.from(grid.querySelectorAll('.photo-admin-card'))
+  }
+
+  function refreshPositions() {
+    let coverAssigned = false
+    cards().forEach((card, i) => {
+      const badge = card.querySelector('.photo-pos')
+      if (badge) badge.textContent = String(i + 1)
+      const sortInput = card.querySelector('.photo-sort-input')
+      if (sortInput) sortInput.value = String((i + 1) * 10)
+
+      const active = card.querySelector('input[name="is_active"]')
+      const isActive = !active || active.checked
+      const isCover = !coverAssigned && isActive
+      if (isCover) coverAssigned = true
+      card.classList.toggle('is-cover', isCover)
+      let coverBadge = card.querySelector('.photo-cover-badge')
+      if (isCover && !coverBadge) {
+        coverBadge = document.createElement('span')
+        coverBadge.className = 'photo-cover-badge'
+        coverBadge.textContent = 'Principală'
+        card.querySelector('.photo-drag-handle')?.appendChild(coverBadge)
+      } else if (!isCover && coverBadge) {
+        coverBadge.remove()
+      }
+      const setBtn = card.querySelector('button[name="action"][value="set_cover"]')
+      if (setBtn) setBtn.hidden = isCover
+      else if (!isCover) {
+        // button may be missing when page rendered as cover — leave as-is until reload
+      }
+    })
+  }
+
+  function setStatus(text, kind) {
+    if (!statusEl) return
+    statusEl.textContent = text || ''
+    statusEl.className = 'photo-order-status' + (kind ? ' is-' + kind : '')
+  }
+
+  function saveOrder() {
+    const order = cards().map((card) => Number(card.dataset.id)).filter((id) => id > 0)
+    if (!order.length || !accId) return
+    setStatus('Se salvează ordinea…', 'busy')
+    fetch(window.location.pathname + window.location.search, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ action: 'reorder', acc: accId, order }),
+      credentials: 'same-origin',
+    })
+      .then((r) => r.json().then((data) => ({ ok: r.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok || !data?.ok) throw new Error(data?.error || 'save failed')
+        setStatus('Ordine salvată.', 'ok')
+        window.setTimeout(() => setStatus('', ''), 2200)
+      })
+      .catch(() => {
+        setStatus('Nu am putut salva ordinea. Reîncearcă.', 'err')
+      })
+  }
+
+  function scheduleSave() {
+    window.clearTimeout(saveTimer)
+    saveTimer = window.setTimeout(saveOrder, 250)
+  }
+
+  grid.addEventListener('dragstart', (event) => {
+    const card = event.target.closest('.photo-admin-card')
+    if (!card || !grid.contains(card)) return
+    // Only start from the image/handle area so form fields stay usable
+    if (!event.target.closest('.photo-drag-handle')) {
+      event.preventDefault()
+      return
+    }
+    dragCard = card
+    card.classList.add('is-dragging')
+    try {
+      event.dataTransfer.effectAllowed = 'move'
+      event.dataTransfer.setData('text/plain', card.dataset.id || '')
+    } catch (_) {}
+  })
+
+  grid.addEventListener('dragend', () => {
+    cards().forEach((card) => card.classList.remove('is-dragging', 'is-drop-target'))
+    dragCard = null
+  })
+
+  grid.addEventListener('dragover', (event) => {
+    if (!dragCard) return
+    event.preventDefault()
+    const over = event.target.closest('.photo-admin-card')
+    if (!over || over === dragCard) return
+    cards().forEach((card) => card.classList.toggle('is-drop-target', card === over))
+    const rect = over.getBoundingClientRect()
+    const before = event.clientY < rect.top + rect.height / 2
+      || event.clientX < rect.left + rect.width / 2
+    if (before) {
+      grid.insertBefore(dragCard, over)
+    } else {
+      grid.insertBefore(dragCard, over.nextSibling)
+    }
+    refreshPositions()
+  })
+
+  grid.addEventListener('drop', (event) => {
+    event.preventDefault()
+    cards().forEach((card) => card.classList.remove('is-drop-target'))
+    refreshPositions()
+    scheduleSave()
+  })
+
+  // Prevent native image drag ghosts conflicting with card drag
+  grid.querySelectorAll('.photo-drag-handle img').forEach((img) => {
+    img.addEventListener('dragstart', (e) => e.preventDefault())
+  })
+})()
+</script>
 <?php pcr_admin_footer(); ?>
