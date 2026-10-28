@@ -3,13 +3,13 @@ import { useEffect, useRef } from 'react'
 /** Full-page falling snow (winter) and drifting leaves (autumn) — kept deliberately light. */
 
 const COUNTS = {
-  christmas: 16,
-  autumn: 10,
+  christmas: 22,
+  autumn: 14,
 }
 
 const MOBILE_COUNTS = {
-  christmas: 10,
-  autumn: 7,
+  christmas: 14,
+  autumn: 9,
 }
 
 function rand(min, max) {
@@ -21,10 +21,10 @@ function makeParticle(theme, w, h) {
     return {
       x: rand(0, w),
       y: rand(-h * 0.2, h),
-      r: rand(1.2, 3.2),
-      vy: rand(0.22, 0.75),
-      vx: rand(-0.2, 0.2),
-      o: rand(0.3, 0.58),
+      r: rand(1.8, 4.2),
+      vy: rand(0.28, 0.9),
+      vx: rand(-0.22, 0.22),
+      o: rand(0.55, 0.9),
       wobble: rand(0, Math.PI * 2),
       wobbleSpeed: rand(0.008, 0.025),
     }
@@ -32,17 +32,22 @@ function makeParticle(theme, w, h) {
   return {
     x: rand(0, w),
     y: rand(-h * 0.15, h),
-    s: rand(7, 13),
-    vy: rand(0.32, 0.9),
-    vx: rand(-0.85, -0.15),
+    s: rand(10, 18),
+    vy: rand(0.38, 1.05),
+    vx: rand(-0.95, -0.2),
     rot: rand(0, Math.PI * 2),
-    vr: rand(-0.03, 0.03),
-    hue: rand(18, 42),
-    o: rand(0.32, 0.58),
+    vr: rand(-0.04, 0.04),
+    hue: rand(16, 38),
+    o: rand(0.55, 0.88),
   }
 }
 
 function drawSnowflake(ctx, p) {
+  // Soft halo + core — two fills, still cheap vs path snowflakes
+  ctx.beginPath()
+  ctx.arc(p.x, p.y, p.r * 1.65, 0, Math.PI * 2)
+  ctx.fillStyle = `rgba(255,255,255,${p.o * 0.28})`
+  ctx.fill()
   ctx.beginPath()
   ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
   ctx.fillStyle = `rgba(255,255,255,${p.o})`
@@ -50,15 +55,20 @@ function drawSnowflake(ctx, p) {
 }
 
 function drawLeaf(ctx, p) {
-  // Simple diamond leaf — cheaper than quadratic curves + save/restore
-  const half = p.s * 0.45
+  // Elongated diamond — no save/restore; rotate via axis swap math
+  const c = Math.cos(p.rot)
+  const s = Math.sin(p.rot)
+  const hx = p.s * 0.55
+  const hy = p.s * 0.38
+  const tipX = (dx, dy) => p.x + dx * c - dy * s
+  const tipY = (dx, dy) => p.y + dx * s + dy * c
   ctx.beginPath()
-  ctx.moveTo(p.x, p.y - half)
-  ctx.lineTo(p.x + half * 0.7, p.y)
-  ctx.lineTo(p.x, p.y + half)
-  ctx.lineTo(p.x - half * 0.7, p.y)
+  ctx.moveTo(tipX(0, -hx), tipY(0, -hx))
+  ctx.lineTo(tipX(hy, 0), tipY(hy, 0))
+  ctx.lineTo(tipX(0, hx), tipY(0, hx))
+  ctx.lineTo(tipX(-hy, 0), tipY(-hy, 0))
   ctx.closePath()
-  ctx.fillStyle = `hsla(${p.hue}, 68%, 44%, ${p.o})`
+  ctx.fillStyle = `hsla(${p.hue}, 72%, 42%, ${p.o})`
   ctx.fill()
 }
 

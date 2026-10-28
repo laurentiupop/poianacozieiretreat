@@ -2332,18 +2332,18 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   height: 100%;
   pointer-events: none;
   z-index: 55;
-  opacity: 0.55;
+  opacity: 0.82;
   overflow: hidden;
   contain: strict;
 }
 
 .theme-christmas .seasonal-fx {
   mix-blend-mode: screen;
-  opacity: 0.5;
+  opacity: 0.88;
 }
 
 .theme-autumn .seasonal-fx {
-  opacity: 0.5;
+  opacity: 0.85;
 }
 
 .theme-easter .seasonal-fx {
