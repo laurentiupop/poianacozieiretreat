@@ -128,6 +128,17 @@ pcr_flash_render();
         <a href="<?= pcr_h($prodRoot . '/') ?>" target="_blank" rel="noopener"><?= pcr_h($prodRoot . '/') ?></a>.
       </p>
     </div>
+
+    <div class="docs-callout">
+      <strong>Adrese scurte în panou</strong>
+      <p>
+        Pagini din admin fără <em>.php</em> în adresă, de exemplu
+        <a href="<?= pcr_h(pcr_admin_url('login')) ?>"><?= pcr_h($siteRoot . '/admin/login') ?></a>,
+        <a href="<?= pcr_h(pcr_admin_url('reservations')) ?>"><?= pcr_h($siteRoot . '/admin/reservations') ?></a>,
+        <a href="<?= pcr_h(pcr_admin_url('docs')) ?>"><?= pcr_h($siteRoot . '/admin/docs') ?></a>.
+        Linkurile vechi cu <em>.php</em> redirecționează automat.
+      </p>
+    </div>
   </section>
 
   <!-- ========== WEBSITE ========== -->
@@ -142,9 +153,10 @@ pcr_flash_render();
     <h3>2.1. Înainte de a derula — bara de sus și meniul</h3>
     <ul class="docs-tips">
       <li>
-        <strong>Limba</strong> — oaspetele alege limba din bara de sus
-        (română, engleză, italiană, maghiară, germană, franceză, chineză, bulgară, greacă, sârbă).
-        Textele paginii se schimbă imediat.
+        <strong>Limba (10 limbi)</strong> — oaspetele alege din bara de sus:
+        română, engleză, italiană, maghiară, germană, franceză, chineză, bulgară, greacă, sârbă.
+        Meniul, textele, formularul de rezervare și calendarul se schimbă imediat.
+        Alegerea se ține minte la vizitele următoare.
       </li>
       <li>
         <strong>Contact rapid</strong> — telefon, email și WhatsApp apar în bara de sus, ca să poată suna sau scrie fără să caute.
@@ -432,6 +444,12 @@ pcr_flash_render();
       <li>
         <strong>Am schimbat ceva pe test, dar pe live e vechi.</strong>
         Test și live sunt publicări separate. După ce ești mulțumit pe test, trebuie publicat și pe live.
+      </li>
+      <li>
+        <strong>Texte noi pe site în toate limbile.</strong>
+        Când apar texte noi (butoane, titluri, mesaje), echipa tehnică le adaugă în română/engleză
+        și rulează regenerarea traducerilor pentru celelalte limbi, apoi publică site-ul.
+        Tu nu trebuie să editezi fișiere de limbă din panou.
       </li>
     </ul>
 

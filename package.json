@@ -11,7 +11,11 @@
     "build:production": "vite build --base / && python3 scripts/prepare-dist.py production",
     "preview": "vite preview",
     "deploy": "npm run build:test && python3 scripts/deploy-ftp.py test",
-    "deploy:production": "npm run build:production && python3 scripts/deploy-ftp.py production"
+    "deploy:production": "npm run build:production && python3 scripts/deploy-ftp.py production",
+    "i18n:audit": "python3 scripts/i18n_engine.py audit",
+    "i18n:sync": "python3 scripts/i18n_engine.py sync",
+    "i18n:translate": "python3 scripts/i18n_engine.py translate",
+    "i18n:rebuild": "python3 scripts/i18n_engine.py rebuild"
   },
   "dependencies": {
     "react": "^19.1.0",
