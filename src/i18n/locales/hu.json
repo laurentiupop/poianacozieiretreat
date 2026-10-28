@@ -409,5 +409,8 @@
   "locationReviewsNote": "A teljes értékelések a Google Maps-en nyílnak meg — a fenti értékelés a hivatalos listából származik.",
   "locationSeeReviews": "Értékelések a Google-on",
   "locationOpenMaps": "Megnyitás Maps-ben",
-  "locationWriteReview": "Értékelés írása"
+  "locationWriteReview": "Értékelés írása",
+  "calRefresh": "Frissítés",
+  "calRefreshing": "Naptár frissítése…",
+  "calUpdated": "Frissítve: {time}"
 }

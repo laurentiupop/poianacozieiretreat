@@ -409,5 +409,8 @@
   "locationReviewsNote": "Full reviews open on Google Maps — the rating above comes from the official guesthouse listing.",
   "locationSeeReviews": "See reviews on Google",
   "locationOpenMaps": "Open in Maps",
-  "locationWriteReview": "Write a review"
+  "locationWriteReview": "Write a review",
+  "calRefresh": "Refresh",
+  "calRefreshing": "Updating calendar…",
+  "calUpdated": "Updated at {time}"
 }

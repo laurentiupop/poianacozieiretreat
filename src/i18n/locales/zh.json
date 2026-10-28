@@ -409,5 +409,8 @@
   "locationReviewsNote": "完整评价在 Google 地图打开——上方评分来自官方商家信息。",
   "locationSeeReviews": "在 Google 查看评价",
   "locationOpenMaps": "在地图中打开",
-  "locationWriteReview": "写评价"
+  "locationWriteReview": "写评价",
+  "calRefresh": "刷新",
+  "calRefreshing": "正在更新日历…",
+  "calUpdated": "更新于 {time}"
 }

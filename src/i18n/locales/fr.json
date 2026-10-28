@@ -409,5 +409,8 @@
   "locationReviewsNote": "Les avis complets s’ouvrent sur Google Maps — la note ci-dessus vient de la fiche officielle.",
   "locationSeeReviews": "Voir les avis sur Google",
   "locationOpenMaps": "Ouvrir dans Maps",
-  "locationWriteReview": "Écrire un avis"
+  "locationWriteReview": "Écrire un avis",
+  "calRefresh": "Actualiser",
+  "calRefreshing": "Mise à jour du calendrier…",
+  "calUpdated": "Mis à jour à {time}"
 }

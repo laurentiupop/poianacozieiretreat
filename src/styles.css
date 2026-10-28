@@ -1769,6 +1769,26 @@ textarea {
   margin-bottom: 1.1rem;
 }
 
+.cal-live-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin: 0 0 0.85rem;
+  min-height: 1.75rem;
+}
+
+.cal-live-bar .form-note {
+  margin: 0;
+}
+
+.cal-refresh-btn {
+  margin-left: auto;
+  min-height: 2.2rem;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.72rem;
+}
+
 .availability-controls .field {
   min-width: min(100%, 16rem);
 }

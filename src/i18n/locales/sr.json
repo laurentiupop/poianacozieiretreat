@@ -409,5 +409,8 @@
   "locationReviewsNote": "Celokupne recenzije se otvaraju na Google Maps — ocena iznad dolazi sa zvanične liste.",
   "locationSeeReviews": "Pogledaj recenzije na Google-u",
   "locationOpenMaps": "Otvori u Maps",
-  "locationWriteReview": "Napiši recenziju"
+  "locationWriteReview": "Napiši recenziju",
+  "calRefresh": "Osveži",
+  "calRefreshing": "Ažuriranje kalendara…",
+  "calUpdated": "Ažurirano u {time}"
 }

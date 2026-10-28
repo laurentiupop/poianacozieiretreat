@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInView } from '../hooks/useInView.js'
 import { localeForLang } from '../i18n.js'
 import { todayIso } from '../theme/resolveTheme.js'
+
+const POLL_MS = 20000
 
 function weekdayLabels(lang) {
   const locale = localeForLang(lang)
@@ -13,10 +15,19 @@ function weekdayLabels(lang) {
 }
 
 function dayStatus(date, blocks) {
+  let best = null
+  let bestRank = 0
+  const rank = { booked: 3, blocked: 2, hold: 1 }
   for (const b of blocks) {
-    if (date >= b.start_date && date <= b.end_date) return b.status
+    if (date >= b.start_date && date <= b.end_date) {
+      const r = rank[b.status] || 0
+      if (r > bestRank) {
+        best = b.status
+        bestRank = r
+      }
+    }
   }
-  return null
+  return best
 }
 
 function shiftMonth(ym, delta) {
@@ -64,30 +75,82 @@ export default function AvailabilityCalendar({
   })
   const [blocks, setBlocks] = useState([])
   const [loading, setLoading] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
+  const [updatedAt, setUpdatedAt] = useState(null)
   const [hoverDate, setHoverDate] = useState(null)
+  const [tick, setTick] = useState(0)
+  const hasLoadedRef = useRef(false)
   const today = todayIso()
 
   const accId = selectedId || stays[0]?.id
 
+  const loadBlocks = useCallback(
+    (opts = {}) => {
+      if (!accId) return undefined
+      const { silent = false, signal } = opts
+      if (!silent && !hasLoadedRef.current) setLoading(true)
+      if (silent) setRefreshing(true)
+
+      const url =
+        `${import.meta.env.BASE_URL}api/availability.php?accommodation_id=${accId}&ym=${ym}&_=${Date.now()}`.replace(
+          /\/{2,}/g,
+          '/',
+        )
+
+      return fetch(url, {
+        signal,
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (signal?.aborted) return
+          if (data?.ok) {
+            setBlocks(Array.isArray(data.blocks) ? data.blocks : [])
+            setUpdatedAt(data.generated_at || new Date().toISOString())
+            hasLoadedRef.current = true
+          }
+          // Keep previous blocks on soft failure / offline
+        })
+        .catch((err) => {
+          if (err?.name === 'AbortError') return
+          // Keep previous blocks so a flaky request does not blank the calendar
+        })
+        .finally(() => {
+          if (signal?.aborted) return
+          setLoading(false)
+          setRefreshing(false)
+        })
+    },
+    [accId, ym],
+  )
+
+  useEffect(() => {
+    hasLoadedRef.current = false
+  }, [accId, ym])
+
   useEffect(() => {
     if (!accId) return undefined
     const controller = new AbortController()
-    setLoading(true)
-    const url =
-      `${import.meta.env.BASE_URL}api/availability.php?accommodation_id=${accId}&ym=${ym}`.replace(
-        /\/{2,}/g,
-        '/',
-      )
-    fetch(url, { signal: controller.signal })
-      .then((r) => r.json())
-      .then((data) => {
-        if (data?.ok) setBlocks(data.blocks || [])
-        else setBlocks([])
-      })
-      .catch(() => setBlocks([]))
-      .finally(() => setLoading(false))
+    loadBlocks({ silent: hasLoadedRef.current, signal: controller.signal })
     return () => controller.abort()
-  }, [accId, ym])
+  }, [accId, ym, loadBlocks, tick])
+
+  // Live refresh while the calendar is on screen + when the tab regains focus
+  useEffect(() => {
+    if (!accId || !visible) return undefined
+    const poll = window.setInterval(() => setTick((n) => n + 1), POLL_MS)
+    const bump = () => {
+      if (document.visibilityState === 'visible') setTick((n) => n + 1)
+    }
+    window.addEventListener('focus', bump)
+    document.addEventListener('visibilitychange', bump)
+    return () => {
+      window.clearInterval(poll)
+      window.removeEventListener('focus', bump)
+      document.removeEventListener('visibilitychange', bump)
+    }
+  }, [accId, visible])
 
   // Keep visible month near selected check-in
   useEffect(() => {
@@ -230,9 +293,32 @@ export default function AvailabilityCalendar({
           {selectionHint}
         </p>
 
-        {loading && <p className="form-note">{t.calLoading}</p>}
+        <div className="cal-live-bar">
+          {loading && <p className="form-note">{t.calLoading}</p>}
+          {!loading && refreshing && <p className="form-note">{t.calRefreshing}</p>}
+          {!loading && !refreshing && updatedAt && (
+            <p className="form-note">
+              {t.calUpdated.replace(
+                '{time}',
+                new Date(updatedAt).toLocaleTimeString(localeForLang(lang), {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                }),
+              )}
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn btn-ghost cal-refresh-btn"
+            onClick={() => setTick((n) => n + 1)}
+            disabled={loading || refreshing}
+          >
+            {t.calRefresh}
+          </button>
+        </div>
 
-        <div className="pub-cal-grid" aria-hidden={loading}>
+        <div className="pub-cal-grid" aria-hidden={loading && !hasLoadedRef.current}>
           {weekdayLabels(lang).map((d) => (
             <div key={d} className="pub-cal-head">
               {d}

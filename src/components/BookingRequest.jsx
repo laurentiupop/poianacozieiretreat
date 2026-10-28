@@ -117,20 +117,27 @@ export default function BookingRequest({
     }
     const controller = new AbortController()
     const url =
-      `${import.meta.env.BASE_URL}api/availability.php?accommodation_id=${form.accommodation_id}&check_in=${form.check_in}&check_out=${form.check_out}`.replace(
+      `${import.meta.env.BASE_URL}api/availability.php?accommodation_id=${form.accommodation_id}&check_in=${form.check_in}&check_out=${form.check_out}&_=${Date.now()}`.replace(
         /\/{2,}/g,
         '/',
       )
-    fetch(url, { signal: controller.signal })
+    fetch(url, {
+      signal: controller.signal,
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+    })
       .then((r) => r.json())
       .then((data) => {
         if (data?.ok && typeof data.available === 'boolean') {
           setAvailability(data.available)
-        } else {
+        } else if (!data?.offline) {
           setAvailability(null)
         }
       })
-      .catch(() => setAvailability(null))
+      .catch((err) => {
+        if (err?.name === 'AbortError') return
+        setAvailability(null)
+      })
     return () => controller.abort()
   }, [form.accommodation_id, form.check_in, form.check_out])
 

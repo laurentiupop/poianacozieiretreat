@@ -409,5 +409,8 @@
   "locationReviewsNote": "Recenziile complete se deschid pe Google Maps — ratingul de mai sus vine din listarea oficială a pensiunii.",
   "locationSeeReviews": "Vezi recenziile pe Google",
   "locationOpenMaps": "Deschide în Maps",
-  "locationWriteReview": "Lasă o recenzie"
+  "locationWriteReview": "Lasă o recenzie",
+  "calRefresh": "Actualizează",
+  "calRefreshing": "Se actualizează calendarul…",
+  "calUpdated": "Actualizat la {time}"
 }

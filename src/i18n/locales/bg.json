@@ -409,5 +409,8 @@
   "locationReviewsNote": "Пълните отзиви се отварят в Google Maps — рейтингът по-горе е от официалния профил.",
   "locationSeeReviews": "Вижте отзивите в Google",
   "locationOpenMaps": "Отвори в Maps",
-  "locationWriteReview": "Напишете отзив"
+  "locationWriteReview": "Напишете отзив",
+  "calRefresh": "Обнови",
+  "calRefreshing": "Обновяване на календара…",
+  "calUpdated": "Обновено в {time}"
 }

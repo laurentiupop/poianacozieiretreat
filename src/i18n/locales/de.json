@@ -409,5 +409,8 @@
   "locationReviewsNote": "Vollständige Bewertungen öffnen sich bei Google Maps — die Note oben stammt vom offiziellen Eintrag.",
   "locationSeeReviews": "Bewertungen bei Google",
   "locationOpenMaps": "In Maps öffnen",
-  "locationWriteReview": "Bewertung schreiben"
+  "locationWriteReview": "Bewertung schreiben",
+  "calRefresh": "Aktualisieren",
+  "calRefreshing": "Kalender wird aktualisiert…",
+  "calUpdated": "Aktualisiert um {time}"
 }

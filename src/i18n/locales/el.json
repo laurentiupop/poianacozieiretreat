@@ -409,5 +409,8 @@
   "locationReviewsNote": "Οι πλήρεις κριτικές ανοίγουν στο Google Maps — η βαθμολογία προέρχεται από την επίσημη καταχώριση.",
   "locationSeeReviews": "Δείτε κριτικές στο Google",
   "locationOpenMaps": "Άνοιγμα στο Maps",
-  "locationWriteReview": "Γράψτε κριτική"
+  "locationWriteReview": "Γράψτε κριτική",
+  "calRefresh": "Ανανέωση",
+  "calRefreshing": "Ενημέρωση ημερολογίου…",
+  "calUpdated": "Ενημερώθηκε στις {time}"
 }

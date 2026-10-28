@@ -409,5 +409,8 @@
   "locationReviewsNote": "Le recensioni complete si aprono su Google Maps — il voto sopra proviene dalla scheda ufficiale.",
   "locationSeeReviews": "Vedi le recensioni su Google",
   "locationOpenMaps": "Apri in Maps",
-  "locationWriteReview": "Scrivi una recensione"
+  "locationWriteReview": "Scrivi una recensione",
+  "calRefresh": "Aggiorna",
+  "calRefreshing": "Aggiornamento calendario…",
+  "calUpdated": "Aggiornato alle {time}"
 }
