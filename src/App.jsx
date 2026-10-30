@@ -10,6 +10,7 @@ import WhatsAppFloat from './components/WhatsAppFloat.jsx'
 import AvailabilityCalendar from './components/AvailabilityCalendar.jsx'
 import BookingRequest from './components/BookingRequest.jsx'
 import Services from './components/Services.jsx'
+import Explore from './components/Explore.jsx'
 import FacilityTeaser from './components/FacilityTeaser.jsx'
 import Contact from './components/Contact.jsx'
 import Location from './components/Location.jsx'
@@ -331,6 +332,7 @@ export default function App() {
               onDatesChange={setBookingDates}
             />
             <Services t={t} onOpenFacility={openFacility} />
+            <Explore t={t} />
             <Contact lang={lang} t={t} />
             <Location lang={lang} t={t} />
           </main>

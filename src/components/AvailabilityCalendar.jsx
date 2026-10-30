@@ -288,11 +288,21 @@ export default function AvailabilityCalendar({
             </select>
           </label>
           <div className="availability-month-nav">
-            <button type="button" className="btn btn-ghost" onClick={() => setYm(shiftMonth(ym, -1))}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-on-light"
+              aria-label={t.calPrevMonth}
+              onClick={() => setYm(shiftMonth(ym, -1))}
+            >
               ←
             </button>
             <strong>{monthLabel}</strong>
-            <button type="button" className="btn btn-ghost" onClick={() => setYm(shiftMonth(ym, 1))}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-on-light"
+              aria-label={t.calNextMonth}
+              onClick={() => setYm(shiftMonth(ym, 1))}
+            >
               →
             </button>
           </div>
@@ -319,7 +329,7 @@ export default function AvailabilityCalendar({
           )}
           <button
             type="button"
-            className="btn btn-ghost cal-refresh-btn"
+            className="btn btn-ghost btn-on-light cal-refresh-btn"
             onClick={() => setTick((n) => n + 1)}
             disabled={loading || refreshing}
           >
@@ -388,7 +398,7 @@ export default function AvailabilityCalendar({
           {(checkIn || checkOut) && (
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost btn-on-light"
               onClick={() => onDatesChange?.({ checkIn: '', checkOut: '' })}
             >
               {t.calClearDates}

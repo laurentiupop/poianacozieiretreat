@@ -27,10 +27,10 @@ export default function Footer({ t, theme = null }) {
               <a href="#services">{t.navServices}</a>
             </li>
             <li>
-              <a href="#contact">{t.navContact}</a>
+              <a href="#explore">{t.navExplore}</a>
             </li>
             <li>
-              <a href="#location">{t.locationEyebrow}</a>
+              <a href="#contact">{t.navContact}</a>
             </li>
             <li>
               <a href="#location">{t.locationEyebrow}</a>
