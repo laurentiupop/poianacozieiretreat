@@ -8,8 +8,8 @@ const COUNTS = {
 }
 
 const MOBILE_COUNTS = {
-  christmas: 12,
-  autumn: 8,
+  christmas: 8,
+  autumn: 5,
 }
 
 function rand(min, max) {
