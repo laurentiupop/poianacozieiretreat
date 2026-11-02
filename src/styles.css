@@ -1714,6 +1714,20 @@ textarea {
   gap: 0.6rem;
 }
 
+.stay-actions .btn-ghost {
+  background: #fff;
+  border-color: rgba(26, 51, 38, 0.28);
+  color: var(--forest);
+  backdrop-filter: none;
+  box-shadow: 0 1px 0 rgba(26, 51, 38, 0.04);
+}
+
+.stay-actions .btn-ghost:hover:not(:disabled) {
+  background: rgba(26, 51, 38, 0.06);
+  border-color: rgba(26, 51, 38, 0.4);
+  color: var(--forest-deep);
+}
+
 .stay-book {
   margin-top: 0;
 }
@@ -3680,11 +3694,12 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   transform: translateY(0);
 }
 
-.cabin-cta {
+.cabin-cta,
+.section.cabin-cta {
   background:
     linear-gradient(160deg, rgba(26, 51, 38, 0.94), rgba(14, 31, 23, 0.98)),
     var(--forest-deep);
-  color: #fff;
+  color: #f7f1e6;
   text-align: center;
 }
 
@@ -3693,16 +3708,20 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   margin: 0 auto;
 }
 
-.cabin-cta h2 {
+/* Beat .section h2 { color: forest-deep } on this dark band */
+.cabin-cta h2,
+.section.cabin-cta h2 {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 3vw, 2.4rem);
   font-weight: 600;
+  color: #f7f1e6;
 }
 
-.cabin-cta p {
+.cabin-cta p,
+.section.cabin-cta p {
   margin: 0.85rem 0 0;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(247, 241, 230, 0.82);
   font-weight: 300;
 }
 
@@ -3714,9 +3733,17 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   justify-content: center;
 }
 
-.cabin-cta .btn-ghost {
+.cabin-cta .btn-ghost,
+.section.cabin-cta .btn-ghost {
+  background: rgba(255, 255, 255, 0.1);
   color: #fff;
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.cabin-cta .btn-ghost:hover:not(:disabled),
+.section.cabin-cta .btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
 
 .cabin-missing {
