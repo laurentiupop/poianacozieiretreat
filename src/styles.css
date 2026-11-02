@@ -1712,6 +1712,7 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+  justify-content: center;
 }
 
 .stay-actions .btn-ghost {
