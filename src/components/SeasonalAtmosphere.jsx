@@ -209,7 +209,9 @@ export default function SeasonalAtmosphere({ theme }) {
     if (!active) return undefined
     const canvas = canvasRef.current
     if (!canvas) return undefined
-    const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true })
+    // Avoid desynchronized: it can leave an opaque backing store that muddies
+    // light text on dark bands (cabin-cta / footer) under the fixed overlay.
+    const ctx = canvas.getContext('2d', { alpha: true })
     if (!ctx) return undefined
 
     let w = 0

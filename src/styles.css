@@ -2382,8 +2382,8 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 }
 
 .theme-christmas .seasonal-fx {
-  mix-blend-mode: screen;
-  opacity: 0.88;
+  /* Keep normal compositing — screen blend muddied light text on dark bands */
+  opacity: 0.9;
 }
 
 .theme-autumn .seasonal-fx {
@@ -3699,7 +3699,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   background:
     linear-gradient(160deg, rgba(26, 51, 38, 0.94), rgba(14, 31, 23, 0.98)),
     var(--forest-deep);
-  color: #f7f1e6;
+  color: #fff;
   text-align: center;
 }
 
@@ -3715,13 +3715,15 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 3vw, 2.4rem);
   font-weight: 600;
-  color: #f7f1e6;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
 }
 
 .cabin-cta p,
 .section.cabin-cta p {
   margin: 0.85rem 0 0;
-  color: rgba(247, 241, 230, 0.82);
+  color: rgba(255, 255, 255, 0.88) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.88);
   font-weight: 300;
 }
 
@@ -3733,10 +3735,17 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   justify-content: center;
 }
 
+.cabin-cta .btn-primary,
+.section.cabin-cta .btn-primary {
+  color: var(--forest-deep);
+  -webkit-text-fill-color: var(--forest-deep);
+}
+
 .cabin-cta .btn-ghost,
 .section.cabin-cta .btn-ghost {
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
+  -webkit-text-fill-color: #fff;
   border-color: rgba(255, 255, 255, 0.55);
 }
 
@@ -3744,6 +3753,7 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .section.cabin-cta .btn-ghost:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.18);
   color: #fff;
+  -webkit-text-fill-color: #fff;
 }
 
 .cabin-missing {
