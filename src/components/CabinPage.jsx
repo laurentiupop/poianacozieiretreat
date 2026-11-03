@@ -359,6 +359,7 @@ export default function CabinPage({
             ) : (
               <p className="cabin-price cabin-price--muted">{t.priceOnRequest}</p>
             )}
+            <p className="stay-price-note">{t.staySpecialEventsNote}</p>
             {cabinOffers.length > 0 && (
               <div className="stay-offer-chips cabin-offer-chips" aria-label={t.offersTitle}>
                 {cabinOffers.map((offer) => (

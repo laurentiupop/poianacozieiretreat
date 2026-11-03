@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { localeForLang } from '../i18n.js'
 import { COMPLEX_ACC_ID } from './AvailabilityCalendar.jsx'
 import ToastNotice from './ToastNotice.jsx'
@@ -14,6 +14,11 @@ const initial = {
   message: '',
   website: '',
 }
+
+/** Nights required to unlock one complimentary usually-paid extra. */
+const PERK_MIN_NIGHTS = 4
+/** Preferred default complimentary extra (jacuzzi / relax zone). */
+const DEFAULT_PERK_SLUG = 'zona-relaxare'
 
 function resolveStayId(selectedId, stays) {
   if (selectedId != null) return selectedId
@@ -58,6 +63,12 @@ function activityUnitLabel(unit, t) {
   return t.bookActivityPerBooking
 }
 
+function defaultPerkId(activities) {
+  if (!activities.length) return null
+  const jacuzzi = activities.find((a) => a.slug === DEFAULT_PERK_SLUG)
+  return jacuzzi?.id ?? activities[0].id
+}
+
 export default function BookingRequest({
   t,
   lang,
@@ -70,6 +81,7 @@ export default function BookingRequest({
 }) {
   const [form, setForm] = useState(initial)
   const [activityIds, setActivityIds] = useState([])
+  const [perkId, setPerkId] = useState(null)
   const [activities, setActivities] = useState([])
   const [status, setStatus] = useState(null)
   const [sending, setSending] = useState(false)
@@ -112,6 +124,22 @@ export default function BookingRequest({
   const topPrice = selectedStay?.prices?.[0]
   const nights = nightsBetween(form.check_in, form.check_out)
   const guests = Number(form.guests) || 2
+  const perkEligible = nights >= PERK_MIN_NIGHTS && activities.length > 0
+
+  // When 4+ nights unlock, preselect jacuzzi (or first activity) if none chosen yet.
+  useEffect(() => {
+    if (!perkEligible) {
+      setPerkId(null)
+      return
+    }
+    setPerkId((prev) => {
+      if (prev != null && activities.some((a) => a.id === prev)) return prev
+      return defaultPerkId(activities)
+    })
+  }, [perkEligible, activities])
+
+  const activePerkId = perkEligible ? perkId : null
+
   const stayEstimate = (() => {
     if (nights <= 0) return null
     if (isComplex) {
@@ -128,11 +156,21 @@ export default function BookingRequest({
     topPrice?.currency ||
     'RON'
 
-  const selectedActivities = activities.filter((a) => activityIds.includes(a.id))
-  const activitiesTotal = selectedActivities.reduce((sum, a) => {
+  const paidActivityIds = useMemo(
+    () => activityIds.filter((id) => id !== activePerkId),
+    [activityIds, activePerkId],
+  )
+  const selectedPaidActivities = activities.filter((a) => paidActivityIds.includes(a.id))
+  const activitiesTotal = selectedPaidActivities.reduce((sum, a) => {
     const qty = activityQty(a, guests, nights || 1)
     return sum + a.price * qty
   }, 0)
+
+  const submitActivityIds = useMemo(() => {
+    const ids = [...paidActivityIds]
+    if (activePerkId != null && !ids.includes(activePerkId)) ids.push(activePerkId)
+    return ids
+  }, [paidActivityIds, activePerkId])
 
   useEffect(() => {
     if (!form.accommodation_id || !form.check_in || !form.check_out) {
@@ -187,6 +225,7 @@ export default function BookingRequest({
   }
 
   function toggleActivity(id) {
+    if (id === activePerkId) return
     setActivityIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     )
@@ -205,7 +244,8 @@ export default function BookingRequest({
           ...form,
           accommodation_id: parseAccId(form.accommodation_id),
           guests: Number(form.guests) || 2,
-          activity_ids: activityIds,
+          activity_ids: submitActivityIds,
+          complimentary_activity_id: activePerkId,
           lang,
         }),
       })
@@ -226,6 +266,7 @@ export default function BookingRequest({
         accommodation_id: resetId != null ? String(resetId) : '',
       })
       setActivityIds([])
+      setPerkId(null)
       setAvailability(null)
       setStatus({ type: 'success', text: t.bookSuccess })
     } catch {
@@ -338,37 +379,84 @@ export default function BookingRequest({
           </label>
         </div>
 
-        {activities.length > 0 && (
-          <fieldset className="booking-activities">
-            <legend>{t.bookActivities}</legend>
-            <p className="booking-activities__lead">{t.bookActivitiesLead}</p>
-            <div className="booking-activities__list">
+        {perkEligible && (
+          <fieldset className="booking-activities booking-activities--perk">
+            <legend>{t.bookPerkTitle}</legend>
+            <p className="booking-activities__lead">{t.bookPerkLead}</p>
+            <div className="booking-activities__list" role="radiogroup" aria-label={t.bookPerkTitle}>
               {activities.map((activity) => {
-                const qty = activityQty(activity, guests, nights || 1)
-                const line = activity.price * qty
-                const checked = activityIds.includes(activity.id)
+                const checked = perkId === activity.id
                 return (
-                  <label key={activity.id} className={`booking-activity${checked ? ' is-on' : ''}`}>
+                  <label
+                    key={`perk-${activity.id}`}
+                    className={`booking-activity${checked ? ' is-on' : ''}`}
+                  >
                     <input
-                      type="checkbox"
+                      type="radio"
+                      name="complimentary_activity"
                       checked={checked}
-                      onChange={() => toggleActivity(activity.id)}
+                      onChange={() => {
+                        setPerkId(activity.id)
+                        setActivityIds((prev) => prev.filter((x) => x !== activity.id))
+                      }}
                     />
                     <span className="booking-activity__copy">
-                      <strong>{activity.name}</strong>
+                      <strong>
+                        {activity.name}
+                        <span className="booking-activity__badge">{t.bookPerkIncluded}</span>
+                      </strong>
                       {activity.description ? <small>{activity.description}</small> : null}
                       <span className="booking-activity__price">
                         {formatPrice(activity.price, activity.currency, lang)}
                         {' · '}
                         {activityUnitLabel(activity.unit, t)}
-                        {checked && qty > 1
-                          ? ` → ${formatPrice(line, activity.currency, lang)}`
-                          : ''}
+                        {' → '}
+                        {t.bookPerkIncluded}
                       </span>
                     </span>
                   </label>
                 )
               })}
+            </div>
+          </fieldset>
+        )}
+
+        {activities.some((a) => a.id !== activePerkId) && (
+          <fieldset className="booking-activities">
+            <legend>{t.bookActivities}</legend>
+            <p className="booking-activities__lead">{t.bookActivitiesLead}</p>
+            <div className="booking-activities__list">
+              {activities
+                .filter((activity) => activity.id !== activePerkId)
+                .map((activity) => {
+                  const qty = activityQty(activity, guests, nights || 1)
+                  const line = activity.price * qty
+                  const checked = activityIds.includes(activity.id)
+                  return (
+                    <label
+                      key={activity.id}
+                      className={`booking-activity${checked ? ' is-on' : ''}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleActivity(activity.id)}
+                      />
+                      <span className="booking-activity__copy">
+                        <strong>{activity.name}</strong>
+                        {activity.description ? <small>{activity.description}</small> : null}
+                        <span className="booking-activity__price">
+                          {formatPrice(activity.price, activity.currency, lang)}
+                          {' · '}
+                          {activityUnitLabel(activity.unit, t)}
+                          {checked && qty > 1
+                            ? ` → ${formatPrice(line, activity.currency, lang)}`
+                            : ''}
+                        </span>
+                      </span>
+                    </label>
+                  )
+                })}
             </div>
           </fieldset>
         )}
@@ -383,6 +471,7 @@ export default function BookingRequest({
               / {t.priceNight}
             </p>
           )}
+          <p className="booking-meta__note">{t.staySpecialEventsNote}</p>
           {stayEstimate != null && (
             <p>
               {t.priceEstimate.replace('{n}', String(nights))}:{' '}
@@ -395,7 +484,7 @@ export default function BookingRequest({
               <strong>
                 {formatPrice(
                   activitiesTotal,
-                  selectedActivities[0]?.currency || estimateCurrency,
+                  selectedPaidActivities[0]?.currency || estimateCurrency,
                   lang,
                 )}
               </strong>

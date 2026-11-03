@@ -436,5 +436,9 @@
   "exploreAct3Body": "Monastère de Cozia par Olt, Turnu (cellules taillées dans la roche), Stânișoara et Cornet — facile à combiner lors d'une excursion d'une journée dans la vallée.",
   "exploreAct4Title": "Sentiers de montagne (randonneurs expérimentés)",
   "exploreAct4Body": "La liaison officielle Cozia Peak (1 668 m) – Pripoare (croix rouge) est exigeante : la descente est répertoriée comme 3–4 heures ; l'ascension prend plus de temps. Pas pour les débutants ; vérifiez l'état des sentiers avant de partir.",
-  "exploreNote": "Informations d'orientation du guide local Poiana-Perișani-Cozia. Confirmez l'accès, la météo et les restrictions avec le parc national de Cozia (parccozia.ro) avant toute randonnée. Restez sur les sentiers balisés."
+  "exploreNote": "Informations d'orientation du guide local Poiana-Perișani-Cozia. Confirmez l'accès, la météo et les restrictions avec le parc national de Cozia (parccozia.ro) avant toute randonnée. Restez sur les sentiers balisés.",
+  "staySpecialEventsNote": "Pour les événements spéciaux, Noël et le Nouvel An, les tarifs sont sur demande — demandez une offre personnalisée (pas de prix affiché).",
+  "bookPerkTitle": "Extra inclus (séjour de 4+ nuits)",
+  "bookPerkLead": "Pour 4 nuits ou plus, choisissez un extra habituellement payant — inclus. Sans choix, la zone détente (jacuzzi) est présélectionnée.",
+  "bookPerkIncluded": "Inclus"
 }

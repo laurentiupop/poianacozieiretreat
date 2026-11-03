@@ -55,6 +55,10 @@ if (!is_array($activityIds)) {
 }
 $activityIds = array_values(array_unique(array_map('intval', $activityIds)));
 $activityIds = array_values(array_filter($activityIds, static fn(int $id): bool => $id > 0));
+$complimentaryActivityId = (int) ($data['complimentary_activity_id'] ?? 0);
+if ($complimentaryActivityId < 1) {
+    $complimentaryActivityId = 0;
+}
 
 $valid = $name !== ''
     && filter_var($email, FILTER_VALIDATE_EMAIL)
@@ -102,6 +106,11 @@ try {
     }
 
     $nights = max(1, (int) round((strtotime($checkOut) - strtotime($checkIn)) / 86400));
+    // 4+ nights → one usually-paid extra can be complimentary
+    $perkEligible = $nights >= 4;
+    if (!$perkEligible || ($complimentaryActivityId > 0 && !in_array($complimentaryActivityId, $activityIds, true))) {
+        $complimentaryActivityId = 0;
+    }
 
     $selectedActivities = [];
     if ($activityIds && pcr_table_exists($db, 'activities')) {
@@ -115,6 +124,7 @@ try {
         $actStmt->execute();
         $actRes = $actStmt->get_result();
         while ($a = $actRes->fetch_assoc()) {
+            $aid = (int) $a['id'];
             $unit = $a['unit'] ?: 'per_booking';
             $qty = 1;
             if ($unit === 'per_person') {
@@ -122,11 +132,18 @@ try {
             } elseif ($unit === 'per_night') {
                 $qty = $nights;
             }
-            $unitPrice = (float) $a['price'];
+            $isComplimentary = $perkEligible && $complimentaryActivityId === $aid;
+            $unitPrice = $isComplimentary ? 0.0 : (float) $a['price'];
+            $labelRo = (string) $a['name_ro'];
+            $labelEn = (string) ($a['name_en'] ?: $a['name_ro']);
+            if ($isComplimentary) {
+                $labelRo .= ' (inclus 4+ nopți)';
+                $labelEn .= ' (included 4+ nights)';
+            }
             $selectedActivities[] = [
-                'id' => (int) $a['id'],
-                'label_ro' => (string) $a['name_ro'],
-                'label_en' => (string) ($a['name_en'] ?: $a['name_ro']),
+                'id' => $aid,
+                'label_ro' => $labelRo,
+                'label_en' => $labelEn,
                 'unit' => $unit,
                 'quantity' => $qty,
                 'unit_price' => $unitPrice,

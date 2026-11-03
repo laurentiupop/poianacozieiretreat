@@ -1697,6 +1697,14 @@ textarea {
   font-size: 0.95rem;
 }
 
+.stay-price-note {
+  margin: 0.55rem 0 0;
+  max-width: 36rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
 .stay-price-list {
   margin: 0.85rem 0 0;
   padding: 0;
@@ -2462,9 +2470,28 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   font-size: 0.92rem;
 }
 
+.booking-activities--perk {
+  background: rgba(26, 51, 38, 0.06);
+  border-color: rgba(26, 51, 38, 0.18);
+}
+
 .booking-activities__list {
   display: grid;
   gap: 0.65rem;
+}
+
+.booking-activity__badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: rgba(26, 51, 38, 0.12);
+  color: var(--forest-deep);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
 }
 
 .booking-activity {
@@ -2481,6 +2508,13 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
   transition:
     border-color 0.25s var(--ease),
     background 0.25s var(--ease);
+}
+
+.booking-meta__note {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 .booking-activity.is-on {

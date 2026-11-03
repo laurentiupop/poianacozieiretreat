@@ -147,6 +147,7 @@ export default function Accommodations({
                 ) : (
                   <p className="stay-price stay-price--muted">{t.priceOnRequest}</p>
                 )}
+                <p className="stay-price-note">{t.staySpecialEventsNote}</p>
 
                 {offers.length > 0 && (
                   <div className="stay-offer-chips" aria-label={t.offersTitle}>
