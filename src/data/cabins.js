@@ -55,6 +55,8 @@ const casaDinPiatra = {
     {
       id: 'interior',
       photos: [
+        photo(CASA_DIN_PIATRA_SLUG, 'living-wide', 'photoLivingWide'),
+        photo(CASA_DIN_PIATRA_SLUG, 'living-overview', 'photoLivingOverview'),
         photo(CASA_DIN_PIATRA_SLUG, 'living-fireplace', 'photoLivingFireplace'),
         photo(CASA_DIN_PIATRA_SLUG, 'living-hall', 'photoLivingHall'),
         photo(CASA_DIN_PIATRA_SLUG, 'living-lounge', 'photoLivingLounge'),
@@ -69,7 +71,10 @@ const casaDinPiatra = {
     },
     {
       id: 'bedroom',
-      photos: [photo(CASA_DIN_PIATRA_SLUG, 'bedroom', 'photoBedroom')],
+      photos: [
+        photo(CASA_DIN_PIATRA_SLUG, 'bedroom', 'photoBedroom'),
+        photo(CASA_DIN_PIATRA_SLUG, 'bedroom-folk', 'photoBedroomFolk'),
+      ],
     },
     {
       id: 'views',
@@ -207,7 +212,14 @@ const casutaDeHobbit = {
       photos: [
         photo(CASUTA_DE_HOBBIT_SLUG, 'interior-fireplace', 'hobbitPhotoInteriorFireplace'),
         photo(CASUTA_DE_HOBBIT_SLUG, 'interior-door', 'hobbitPhotoInteriorDoor'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'kitchen', 'hobbitPhotoKitchen'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'kitchen-dining', 'hobbitPhotoKitchenDining'),
+        photo(CASUTA_DE_HOBBIT_SLUG, 'kitchen-detail', 'hobbitPhotoKitchenDetail'),
       ],
+    },
+    {
+      id: 'bathroom',
+      photos: [photo(CASUTA_DE_HOBBIT_SLUG, 'bathroom', 'hobbitPhotoBathroom')],
     },
     {
       id: 'bedroom',
