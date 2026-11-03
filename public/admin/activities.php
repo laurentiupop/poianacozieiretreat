@@ -18,6 +18,8 @@ $units = [
     'per_booking' => 'Pe rezervare',
     'per_person' => 'Pe persoană',
     'per_night' => 'Pe noapte',
+    'per_hour' => 'Pe oră',
+    'on_request' => 'La cerere (fără preț pe site)',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -111,7 +113,7 @@ pcr_flash_render();
 ?>
 <div class="panel">
   <h2>Adaugă / editează activitate</h2>
-  <p class="hint">Prețurile apar pe formularul de rezervare. Unitatea decide cum se calculează totalul (pe rezervare, pe persoană sau pe noapte).</p>
+  <p class="hint">Prețurile apar pe formularul de rezervare. Unitatea decide cum se calculează totalul (pe rezervare, pe persoană, pe noapte, pe oră). „La cerere” ascunde prețul pe site — oaspeții doar bifează interesul.</p>
   <form method="post" class="form-grid" id="activity-form">
     <input type="hidden" name="action" value="save" />
     <input type="hidden" name="id" id="act-id" value="0" />

@@ -116,7 +116,7 @@ try {
     if ($activityIds && pcr_table_exists($db, 'activities')) {
         $placeholders = implode(',', array_fill(0, count($activityIds), '?'));
         $types = str_repeat('i', count($activityIds));
-        $sql = "SELECT id, name_ro, name_en, price, currency, unit
+        $sql = "SELECT id, slug, name_ro, name_en, price, currency, unit
                 FROM activities
                 WHERE is_active = 1 AND id IN ({$placeholders})";
         $actStmt = $db->prepare($sql);
@@ -125,6 +125,7 @@ try {
         $actRes = $actStmt->get_result();
         while ($a = $actRes->fetch_assoc()) {
             $aid = (int) $a['id'];
+            $slug = (string) ($a['slug'] ?? '');
             $unit = $a['unit'] ?: 'per_booking';
             $qty = 1;
             if ($unit === 'per_person') {
@@ -133,12 +134,21 @@ try {
                 $qty = $nights;
             }
             $isComplimentary = $perkEligible && $complimentaryActivityId === $aid;
-            $unitPrice = $isComplimentary ? 0.0 : (float) $a['price'];
+            $isOnRequest = $unit === 'on_request';
+            $unitPrice = ($isComplimentary || $isOnRequest) ? 0.0 : (float) $a['price'];
             $labelRo = (string) $a['name_ro'];
             $labelEn = (string) ($a['name_en'] ?: $a['name_ro']);
             if ($isComplimentary) {
-                $labelRo .= ' (inclus 4+ nopți)';
-                $labelEn .= ' (included 4+ nights)';
+                if ($slug === 'zona-relaxare') {
+                    $labelRo .= ' (1 ședință inclusă, 4+ nopți)';
+                    $labelEn .= ' (1 session included, 4+ nights)';
+                } else {
+                    $labelRo .= ' (inclus 4+ nopți)';
+                    $labelEn .= ' (included 4+ nights)';
+                }
+            } elseif ($isOnRequest) {
+                $labelRo .= ' (la cerere)';
+                $labelEn .= ' (on request)';
             }
             $selectedActivities[] = [
                 'id' => $aid,

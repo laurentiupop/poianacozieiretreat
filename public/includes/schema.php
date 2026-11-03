@@ -68,7 +68,7 @@ function pcr_ensure_schema(?mysqli $db = null): void
           description_en TEXT NULL,
           price DECIMAL(10,2) NOT NULL DEFAULT 0,
           currency CHAR(3) NOT NULL DEFAULT 'RON',
-          unit ENUM('per_booking','per_person','per_night') NOT NULL DEFAULT 'per_booking',
+          unit ENUM('per_booking','per_person','per_night','per_hour','on_request') NOT NULL DEFAULT 'per_booking',
           sort_order INT NOT NULL DEFAULT 0,
           is_active TINYINT(1) NOT NULL DEFAULT 1,
           created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -79,6 +79,8 @@ function pcr_ensure_schema(?mysqli $db = null): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 
+    pcr_ensure_activity_units($db);
+
     $db->query(
         "CREATE TABLE IF NOT EXISTS reservation_activities (
           id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -86,7 +88,7 @@ function pcr_ensure_schema(?mysqli $db = null): void
           activity_id INT UNSIGNED NULL,
           label_ro VARCHAR(160) NOT NULL DEFAULT '',
           label_en VARCHAR(160) NOT NULL DEFAULT '',
-          unit ENUM('per_booking','per_person','per_night') NOT NULL DEFAULT 'per_booking',
+          unit ENUM('per_booking','per_person','per_night','per_hour','on_request') NOT NULL DEFAULT 'per_booking',
           quantity INT UNSIGNED NOT NULL DEFAULT 1,
           unit_price DECIMAL(10,2) NOT NULL DEFAULT 0,
           line_total DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -112,6 +114,7 @@ function pcr_ensure_schema(?mysqli $db = null): void
     );
 
     pcr_seed_activities($db);
+    pcr_sync_activity_catalog($db);
     pcr_seed_email_templates($db);
 
     require_once __DIR__ . '/settings.php';
@@ -231,6 +234,91 @@ function pcr_ensure_schema(?mysqli $db = null): void
     }
 }
 
+function pcr_activity_unit_enum_sql(): string
+{
+    return "ENUM('per_booking','per_person','per_night','per_hour','on_request') NOT NULL DEFAULT 'per_booking'";
+}
+
+function pcr_ensure_activity_units(mysqli $db): void
+{
+    if (!pcr_table_exists($db, 'activities')) {
+        return;
+    }
+    $enum = pcr_activity_unit_enum_sql();
+    $db->query("ALTER TABLE activities MODIFY COLUMN unit {$enum}");
+    if (pcr_table_exists($db, 'reservation_activities')) {
+        $db->query("ALTER TABLE reservation_activities MODIFY COLUMN unit {$enum}");
+    }
+}
+
+/**
+ * Keep known catalog rows aligned with client pricing rules (idempotent).
+ */
+function pcr_sync_activity_catalog(mysqli $db): void
+{
+    if (!pcr_table_exists($db, 'activities')) {
+        return;
+    }
+    pcr_ensure_activity_units($db);
+
+    $catalog = [
+        [
+            'slug' => 'atv',
+            'name_ro' => 'Tur ATV',
+            'name_en' => 'ATV tour',
+            'description_ro' => 'Tururi ATV pe crestele din jurul Poienii — 250 lei / oră.',
+            'description_en' => 'ATV tours on the ridges around Poiana — 250 RON / hour.',
+            'price' => 250.00,
+            'unit' => 'per_hour',
+            'sort_order' => 10,
+        ],
+        [
+            'slug' => 'gastronomie',
+            'name_ro' => 'Masă / gastronomie',
+            'name_en' => 'Dining / gastronomy',
+            'description_ro' => 'Bifați dacă doriți opțiunea de masă — vă trimitem prețurile și meniul când luăm legătura.',
+            'description_en' => 'Tick if you want the dining option — we send prices and the menu when we contact you.',
+            'price' => 0.00,
+            'unit' => 'on_request',
+            'sort_order' => 20,
+        ],
+        [
+            'slug' => 'zona-relaxare',
+            'name_ro' => 'Centru Spa (jacuzzi)',
+            'name_en' => 'Spa centre (jacuzzi)',
+            'description_ro' => 'Aero jacuzzi, hidromasaj, aromaterapie și salină — 100 lei / persoană pe ședință, pe bază de programare, doar pentru oaspeții cazați. La sejururi de 4+ nopți: o singură ședință inclusă (nu pe toată durata sejurului).',
+            'description_en' => 'Aero jacuzzi, hydromassage, aromatherapy and salt room — 100 RON / person per session, by appointment, guests only. On 4+ night stays: one session included (not for the whole stay).',
+            'price' => 100.00,
+            'unit' => 'per_person',
+            'sort_order' => 30,
+        ],
+    ];
+
+    $stmt = $db->prepare(
+        'UPDATE activities
+         SET name_ro = ?, name_en = ?, description_ro = ?, description_en = ?,
+             price = ?, currency = \'RON\', unit = ?, sort_order = ?, is_active = 1
+         WHERE slug = ?'
+    );
+    foreach ($catalog as $row) {
+        $price = $row['price'];
+        $sort = $row['sort_order'];
+        $stmt->bind_param(
+            'ssssdsis',
+            $row['name_ro'],
+            $row['name_en'],
+            $row['description_ro'],
+            $row['description_en'],
+            $price,
+            $row['unit'],
+            $sort,
+            $row['slug']
+        );
+        $stmt->execute();
+    }
+    $stmt->close();
+}
+
 function pcr_seed_activities(mysqli $db): void
 {
     $count = $db->query('SELECT COUNT(*) AS c FROM activities');
@@ -240,9 +328,9 @@ function pcr_seed_activities(mysqli $db): void
     }
 
     $seeds = [
-        ['atv', 'Tur ATV', 'ATV tour', 'Tururi ATV pe crestele din jurul Poienii.', 'ATV tours on the ridges around Poiana.', 250.00, 'per_booking', 10],
-        ['gastronomie', 'Masă / gastronomie', 'Dining / gastronomy', 'Meniu local la cerere pentru grup.', 'Local menu on request for your group.', 120.00, 'per_person', 20],
-        ['zona-relaxare', 'Zona de relaxare (extra)', 'Relax zone (extra)', 'Jacuzzi / spa — opțiuni extra la cerere.', 'Jacuzzi / spa — extra options on request.', 150.00, 'per_booking', 30],
+        ['atv', 'Tur ATV', 'ATV tour', 'Tururi ATV pe crestele din jurul Poienii — 250 lei / oră.', 'ATV tours on the ridges around Poiana — 250 RON / hour.', 250.00, 'per_hour', 10],
+        ['gastronomie', 'Masă / gastronomie', 'Dining / gastronomy', 'Bifați dacă doriți opțiunea de masă — vă trimitem prețurile și meniul când luăm legătura.', 'Tick if you want the dining option — we send prices and the menu when we contact you.', 0.00, 'on_request', 20],
+        ['zona-relaxare', 'Centru Spa (jacuzzi)', 'Spa centre (jacuzzi)', 'Aero jacuzzi, hidromasaj, aromaterapie și salină — 100 lei / persoană pe ședință, pe bază de programare, doar pentru oaspeții cazați. La sejururi de 4+ nopți: o singură ședință inclusă (nu pe toată durata sejurului).', 'Aero jacuzzi, hydromassage, aromatherapy and salt room — 100 RON / person per session, by appointment, guests only. On 4+ night stays: one session included (not for the whole stay).', 100.00, 'per_person', 30],
     ];
 
     $stmt = $db->prepare(

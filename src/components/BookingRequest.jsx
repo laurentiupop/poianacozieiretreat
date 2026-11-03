@@ -57,10 +57,26 @@ function activityQty(activity, guests, nights) {
   return 1
 }
 
+function activityIsOnRequest(activity) {
+  return activity.unit === 'on_request'
+}
+
 function activityUnitLabel(unit, t) {
   if (unit === 'per_person') return t.bookActivityPerPerson
   if (unit === 'per_night') return t.bookActivityPerNight
+  if (unit === 'per_hour') return t.bookActivityPerHour
+  if (unit === 'on_request') return t.bookActivityOnRequest
   return t.bookActivityPerBooking
+}
+
+function activityPriceLabel(activity, lang, t) {
+  if (activityIsOnRequest(activity)) return t.bookActivityOnRequest
+  return `${formatPrice(activity.price, activity.currency, lang)} · ${activityUnitLabel(activity.unit, t)}`
+}
+
+function perkIncludedLabel(activity, t) {
+  if (activity.slug === DEFAULT_PERK_SLUG) return t.bookPerkSessionIncluded
+  return t.bookPerkIncluded
 }
 
 function defaultPerkId(activities) {
@@ -162,6 +178,7 @@ export default function BookingRequest({
   )
   const selectedPaidActivities = activities.filter((a) => paidActivityIds.includes(a.id))
   const activitiesTotal = selectedPaidActivities.reduce((sum, a) => {
+    if (activityIsOnRequest(a)) return sum
     const qty = activityQty(a, guests, nights || 1)
     return sum + a.price * qty
   }, 0)
@@ -386,6 +403,7 @@ export default function BookingRequest({
             <div className="booking-activities__list" role="radiogroup" aria-label={t.bookPerkTitle}>
               {activities.map((activity) => {
                 const checked = perkId === activity.id
+                const included = perkIncludedLabel(activity, t)
                 return (
                   <label
                     key={`perk-${activity.id}`}
@@ -403,15 +421,13 @@ export default function BookingRequest({
                     <span className="booking-activity__copy">
                       <strong>
                         {activity.name}
-                        <span className="booking-activity__badge">{t.bookPerkIncluded}</span>
+                        <span className="booking-activity__badge">{included}</span>
                       </strong>
                       {activity.description ? <small>{activity.description}</small> : null}
                       <span className="booking-activity__price">
-                        {formatPrice(activity.price, activity.currency, lang)}
-                        {' · '}
-                        {activityUnitLabel(activity.unit, t)}
-                        {' → '}
-                        {t.bookPerkIncluded}
+                        {activityIsOnRequest(activity)
+                          ? `${t.bookActivityOnRequest} → ${included}`
+                          : `${activityPriceLabel(activity, lang, t)} → ${included}`}
                       </span>
                     </span>
                   </label>
@@ -429,8 +445,9 @@ export default function BookingRequest({
               {activities
                 .filter((activity) => activity.id !== activePerkId)
                 .map((activity) => {
+                  const onRequest = activityIsOnRequest(activity)
                   const qty = activityQty(activity, guests, nights || 1)
-                  const line = activity.price * qty
+                  const line = onRequest ? 0 : activity.price * qty
                   const checked = activityIds.includes(activity.id)
                   return (
                     <label
@@ -446,10 +463,8 @@ export default function BookingRequest({
                         <strong>{activity.name}</strong>
                         {activity.description ? <small>{activity.description}</small> : null}
                         <span className="booking-activity__price">
-                          {formatPrice(activity.price, activity.currency, lang)}
-                          {' · '}
-                          {activityUnitLabel(activity.unit, t)}
-                          {checked && qty > 1
+                          {activityPriceLabel(activity, lang, t)}
+                          {!onRequest && checked && qty > 1
                             ? ` → ${formatPrice(line, activity.currency, lang)}`
                             : ''}
                         </span>
