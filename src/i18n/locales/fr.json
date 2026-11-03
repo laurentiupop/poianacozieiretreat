@@ -445,5 +445,12 @@
   "bookPerkIncluded": "Inclus",
   "bookPerkSessionIncluded": "1 séance incluse",
   "bookActivityPerHour": "par heure",
-  "bookActivityOnRequest": "sur demande — prix par e-mail"
+  "bookActivityOnRequest": "sur demande — prix par e-mail",
+  "relaxPhotoJacuzziSunset": "Jacuzzi avec jets au coucher du soleil, vue sur les cabanes",
+  "relaxPhotoJacuzziNight": "Jacuzzi de nuit avec éclairage coloré",
+  "relaxPhotoJacuzziWide": "Jacuzzi intérieur panoramique avec vue montagne",
+  "relaxPhotoJacuzziRails": "Jacuzzi avec mains courantes, vue sur le paysage",
+  "relaxPhotoJacuzziOverhead": "Vue plongeante sur le jacuzzi aux carreaux bleus",
+  "relaxPhotoJacuzziExterior": "Centre spa au crépuscule, jacuzzi éclairé",
+  "relaxPhotoSalt": "Détail du mur de la salle de sel"
 }

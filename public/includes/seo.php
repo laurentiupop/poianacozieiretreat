@@ -92,7 +92,7 @@ function pcr_seo_pages(): array
                 'ro' => 'Jacuzzi și zonă de relaxare în natură, la Poiana Coziei Retreat, Parcul Național Cozia.',
                 'en' => 'Jacuzzi and outdoor relax zone at Poiana Coziei Retreat, Cozia National Park.',
             ],
-            'image' => '/media/zona-relaxare/jacuzzi-forest.jpg',
+            'image' => '/media/zona-relaxare/jacuzzi-sunset-jets.jpg',
         ],
         'facility/gastronomie' => [
             'path' => '/facility/gastronomie',

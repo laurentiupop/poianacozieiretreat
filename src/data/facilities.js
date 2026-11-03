@@ -15,8 +15,8 @@ export const GASTRONOMIE_SLUG = 'gastronomie'
 const zonaRelaxare = {
   slug: ZONA_RELAXARE_SLUG,
   sectionId: 'relax',
-  hero: `${mediaBase(ZONA_RELAXARE_SLUG)}/jacuzzi-forest.jpg`,
-  cover: `${mediaBase(ZONA_RELAXARE_SLUG)}/jacuzzi-forest.jpg`,
+  hero: `${mediaBase(ZONA_RELAXARE_SLUG)}/jacuzzi-sunset-jets.jpg`,
+  cover: `${mediaBase(ZONA_RELAXARE_SLUG)}/jacuzzi-sunset-jets.jpg`,
   copy: {
     title: 'facilityRelaxTitle',
     lead: 'facilityRelaxLead',
@@ -34,7 +34,19 @@ const zonaRelaxare = {
   categories: [
     {
       id: 'jacuzzi',
-      photos: [photo(ZONA_RELAXARE_SLUG, 'jacuzzi-forest', 'relaxPhotoJacuzzi')],
+      photos: [
+        photo(ZONA_RELAXARE_SLUG, 'jacuzzi-sunset-jets', 'relaxPhotoJacuzziSunset'),
+        photo(ZONA_RELAXARE_SLUG, 'jacuzzi-night-leds', 'relaxPhotoJacuzziNight'),
+        photo(ZONA_RELAXARE_SLUG, 'jacuzzi-day-wide', 'relaxPhotoJacuzziWide'),
+        photo(ZONA_RELAXARE_SLUG, 'jacuzzi-day-rails', 'relaxPhotoJacuzziRails'),
+        photo(ZONA_RELAXARE_SLUG, 'jacuzzi-overhead', 'relaxPhotoJacuzziOverhead'),
+        photo(ZONA_RELAXARE_SLUG, 'jacuzzi-forest', 'relaxPhotoJacuzzi'),
+        photo(ZONA_RELAXARE_SLUG, 'jacuzzi-night-exterior', 'relaxPhotoJacuzziExterior'),
+      ],
+    },
+    {
+      id: 'salt',
+      photos: [photo(ZONA_RELAXARE_SLUG, 'salt-wall', 'relaxPhotoSalt')],
     },
     {
       id: 'lounge',

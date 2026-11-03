@@ -452,5 +452,12 @@
   "exploreNote": "Informații orientative din ghidul local Poiana–Perișani–Cozia. Confirmați accesul, vremea și restricțiile la Administrația Parcului Național Cozia (parccozia.ro) înainte de orice drumeție. Mergeți pe poteci marcate.",
   "bookPerkSessionIncluded": "1 ședință inclusă",
   "bookActivityPerHour": "pe oră",
-  "bookActivityOnRequest": "la cerere — prețuri pe email"
+  "bookActivityOnRequest": "la cerere — prețuri pe email",
+  "relaxPhotoJacuzziSunset": "Jacuzzi cu jeturi la apus, vedere spre cabane",
+  "relaxPhotoJacuzziNight": "Jacuzzi iluminat seara, cu lumină colorată",
+  "relaxPhotoJacuzziWide": "Jacuzzi indoor panoramic, vedere spre munte",
+  "relaxPhotoJacuzziRails": "Jacuzzi cu balustrade, vedere spre peisaj",
+  "relaxPhotoJacuzziOverhead": "Jacuzzi văzut de sus, gresie albastră",
+  "relaxPhotoJacuzziExterior": "Centrul Spa seara, jacuzzi luminat prin ferestre",
+  "relaxPhotoSalt": "Detaliu perete de salină"
 }
