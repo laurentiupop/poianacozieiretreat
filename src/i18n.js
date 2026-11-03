@@ -21,8 +21,8 @@ export const CONTACT_PHONE_TEL = CONTACT_PHONES[0].tel
 export const CONTACT_WHATSAPP = '40737017806'
 
 /** Public social profiles — update if handles change. */
-export const SOCIAL_FACEBOOK = 'https://www.facebook.com/poianacozieiretreat'
-export const SOCIAL_INSTAGRAM = 'https://www.instagram.com/poianacozieiretreat'
+export const SOCIAL_FACEBOOK = 'https://www.facebook.com/casadinpiatrapoiana/'
+export const SOCIAL_INSTAGRAM = 'https://www.instagram.com/pensiunea_casa_din_piatra_/'
 export const SOCIAL_TIKTOK = 'https://www.tiktok.com/@poianacozieiretreat'
 
 /** Supported UI languages (code → label in native script where helpful). */
