@@ -266,8 +266,8 @@ function pcr_sync_activity_catalog(mysqli $db): void
             'slug' => 'atv',
             'name_ro' => 'Tur ATV',
             'name_en' => 'ATV tour',
-            'description_ro' => 'Tururi ATV pe crestele din jurul Poienii — 250 lei / oră.',
-            'description_en' => 'ATV tours on the ridges around Poiana — 250 RON / hour.',
+            'description_ro' => 'Tururi ATV pe crestele din jurul Poienii, doar însoțite de ghid (nu se închiriază individual) — 250 lei / oră.',
+            'description_en' => 'Guided ATV tours on the ridges around Poiana only — not rented individually — 250 RON / hour.',
             'price' => 250.00,
             'unit' => 'per_hour',
             'sort_order' => 10,
@@ -328,7 +328,7 @@ function pcr_seed_activities(mysqli $db): void
     }
 
     $seeds = [
-        ['atv', 'Tur ATV', 'ATV tour', 'Tururi ATV pe crestele din jurul Poienii — 250 lei / oră.', 'ATV tours on the ridges around Poiana — 250 RON / hour.', 250.00, 'per_hour', 10],
+        ['atv', 'Tur ATV', 'ATV tour', 'Tururi ATV pe crestele din jurul Poienii, doar însoțite de ghid (nu se închiriază individual) — 250 lei / oră.', 'Guided ATV tours on the ridges around Poiana only — not rented individually — 250 RON / hour.', 250.00, 'per_hour', 10],
         ['gastronomie', 'Masă / gastronomie', 'Dining / gastronomy', 'Bifați dacă doriți opțiunea de masă — vă trimitem prețurile și meniul când luăm legătura.', 'Tick if you want the dining option — we send prices and the menu when we contact you.', 0.00, 'on_request', 20],
         ['zona-relaxare', 'Centru Spa (jacuzzi)', 'Spa centre (jacuzzi)', 'Aero jacuzzi, hidromasaj, aromaterapie și salină — 100 lei / persoană pe ședință, pe bază de programare, doar pentru oaspeții cazați. La sejururi de 4+ nopți: o singură ședință inclusă (nu pe toată durata sejurului).', 'Aero jacuzzi, hydromassage, aromatherapy and salt room — 100 RON / person per session, by appointment, guests only. On 4+ night stays: one session included (not for the whole stay).', 100.00, 'per_person', 30],
     ];
