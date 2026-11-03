@@ -30,11 +30,16 @@ $fallback = [
  */
 function pcr_map_price(array $p): array
 {
+    $kind = (string) ($p['rate_kind'] ?? 'standard');
+    if (!in_array($kind, ['standard', 'weekday', 'weekend'], true)) {
+        $kind = 'standard';
+    }
     return [
         'id' => (int) $p['id'],
         'label' => $p['label'],
         'price_per_night' => (float) $p['price_per_night'],
         'currency' => $p['currency'],
+        'rate_kind' => $kind,
         'min_nights' => (int) $p['min_nights'],
         'valid_from' => $p['valid_from'],
         'valid_to' => $p['valid_to'],
@@ -61,16 +66,18 @@ try {
     );
     $list = [];
     $hasOfferCols = pcr_column_exists($db, 'prices', 'is_offer');
+    $hasRateKind = pcr_column_exists($db, 'prices', 'rate_kind');
     $offerSelect = $hasOfferCols
         ? ', is_offer, compare_at_price'
         : ', 0 AS is_offer, NULL AS compare_at_price';
+    $kindSelect = $hasRateKind ? ', rate_kind' : ", 'standard' AS rate_kind";
 
     while ($row = $rows->fetch_assoc()) {
         $id = (int) $row['id'];
         $pricesById = [];
 
         $stmt = $db->prepare(
-            "SELECT id, {$labelCol} AS label, price_per_night, currency, min_nights, valid_from, valid_to, notes{$offerSelect}
+            "SELECT id, {$labelCol} AS label, price_per_night, currency, min_nights, valid_from, valid_to, notes{$offerSelect}{$kindSelect}
              FROM prices
              WHERE accommodation_id = ?
                AND (valid_from IS NULL OR valid_from <= ?)
@@ -89,7 +96,7 @@ try {
         // Dedicated offers query so every currently-valid offer is included
         if ($hasOfferCols) {
             $offerStmt = $db->prepare(
-                "SELECT id, {$labelCol} AS label, price_per_night, currency, min_nights, valid_from, valid_to, notes, is_offer, compare_at_price
+                "SELECT id, {$labelCol} AS label, price_per_night, currency, min_nights, valid_from, valid_to, notes, is_offer, compare_at_price{$kindSelect}
                  FROM prices
                  WHERE accommodation_id = ?
                    AND is_offer = 1
@@ -112,7 +119,7 @@ try {
         // If nothing currently valid, show latest configured rows (offers first)
         if (!$prices) {
             $all = $db->prepare(
-                "SELECT id, {$labelCol} AS label, price_per_night, currency, min_nights, valid_from, valid_to, notes{$offerSelect}
+                "SELECT id, {$labelCol} AS label, price_per_night, currency, min_nights, valid_from, valid_to, notes{$offerSelect}{$kindSelect}
                  FROM prices WHERE accommodation_id = ? ORDER BY is_offer DESC, id DESC LIMIT 8"
             );
             $all->bind_param('i', $id);
@@ -126,11 +133,17 @@ try {
             $prices = array_values($pricesById);
         }
 
+        $kindOrder = ['weekday' => 0, 'weekend' => 1, 'standard' => 2];
         usort(
             $prices,
-            static function (array $a, array $b): int {
+            static function (array $a, array $b) use ($kindOrder): int {
                 if ($a['is_offer'] !== $b['is_offer']) {
                     return $a['is_offer'] ? -1 : 1;
+                }
+                $ka = $kindOrder[$a['rate_kind'] ?? 'standard'] ?? 9;
+                $kb = $kindOrder[$b['rate_kind'] ?? 'standard'] ?? 9;
+                if ($ka !== $kb) {
+                    return $ka <=> $kb;
                 }
                 return $a['id'] <=> $b['id'];
             }

@@ -303,7 +303,8 @@ pcr_flash_render();
     <h3>3.3. Prețuri și oferte</h3>
     <ol class="docs-steps">
       <li>Deschide <a href="<?= pcr_h(pcr_admin_url('prices.php')) ?>">Prețuri / Oferte</a>.</li>
-      <li>Alege cazarea → adaugă un tarif: etichetă, preț pe noapte, monedă, număr minim de nopți, perioadă (opțional), note.</li>
+      <li>Alege cazarea → tip tarif: <strong>Standard</strong>, <strong>Săptămână (L–J)</strong>, <strong>Weekend (V–D)</strong> sau <strong>Săptămână + weekend</strong> (salvează ambele dintr-o dată).</li>
+      <li>Completează prețul pe noapte, monedă, nopți minime, perioadă (opțional) și note.</li>
       <li>Pentru o promoție: bifează oferta și completează prețul „înainte” — pe site apare ca reducere.</li>
       <li>Verifică pe site la secțiunea Cazări că se vede corect.</li>
     </ol>

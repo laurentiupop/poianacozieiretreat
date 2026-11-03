@@ -19,6 +19,26 @@ function pcr_ensure_schema(?mysqli $db = null): void
     if (!pcr_column_exists($db, 'prices', 'compare_at_price')) {
         $db->query('ALTER TABLE prices ADD COLUMN compare_at_price DECIMAL(10,2) NULL AFTER is_offer');
     }
+    if (!pcr_column_exists($db, 'prices', 'rate_kind')) {
+        $db->query(
+            "ALTER TABLE prices
+             ADD COLUMN rate_kind ENUM('standard','weekday','weekend') NOT NULL DEFAULT 'standard'
+             AFTER currency"
+        );
+        // Backfill from existing Romanian labels
+        $db->query(
+            "UPDATE prices
+             SET rate_kind = 'weekday'
+             WHERE is_offer = 0
+               AND (label_ro LIKE 'Tarif săptămână%' OR label_en LIKE 'Weekday%')"
+        );
+        $db->query(
+            "UPDATE prices
+             SET rate_kind = 'weekend'
+             WHERE is_offer = 0
+               AND (label_ro LIKE 'Tarif weekend%' OR label_en LIKE 'Weekend%')"
+        );
+    }
 
     $db->query(
         "CREATE TABLE IF NOT EXISTS cabin_photos (
