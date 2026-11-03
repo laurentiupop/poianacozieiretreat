@@ -223,8 +223,10 @@ textarea {
 
 .topbar-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  justify-content: flex-end;
+  gap: 0.85rem 1.25rem;
 }
 
 .topbar-lang {
@@ -2939,6 +2941,11 @@ button.pub-cal-day.is-pickable:hover:not(:disabled) {
 .contact-list span,
 .contact-list a {
   color: var(--ink);
+}
+
+.contact-phones {
+  display: inline;
+  line-height: 1.55;
 }
 
 .contact-list a:hover {

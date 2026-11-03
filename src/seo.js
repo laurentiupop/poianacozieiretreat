@@ -216,7 +216,7 @@ export function applySeo(route, lang = 'ro') {
     url: absoluteUrl('/'),
     image: mediaAbsoluteUrl('/media/casa-din-piatra/exterior-day.jpg'),
     description: pages.home.description[lang === 'en' ? 'en' : 'ro'],
-    telephone: '+40737017806',
+    telephone: ['+40737017806', '+40764783425', '+40737017805'],
     email: 'contact@poianacozieiretreat.ro',
     address: {
       '@type': 'PostalAddress',

@@ -215,7 +215,7 @@ function pcr_seo_inject(string $html, string $lang = 'ro'): string
         'url' => PCR_SEO_ORIGIN . (pcr_seo_base_path() ?: '') . '/',
         'image' => PCR_SEO_ORIGIN . pcr_seo_base_path() . '/media/casa-din-piatra/exterior-day.jpg',
         'description' => $seo['key'] === 'home' ? $seo['description'] : pcr_seo_pages()['home']['description'][$lang],
-        'telephone' => '+40737017806',
+        'telephone' => ['+40737017806', '+40764783425', '+40737017805'],
         'email' => 'contact@poianacozieiretreat.ro',
         'address' => [
             '@type' => 'PostalAddress',

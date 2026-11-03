@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../i18n.js'
+import { CONTACT_EMAIL, CONTACT_PHONES } from '../i18n.js'
 import Logo from './Logo.jsx'
 import SocialIcons from './SocialIcons.jsx'
 import { SeasonalFooterDecor } from './SeasonalDecor.jsx'
@@ -42,9 +42,11 @@ export default function Footer({ t, theme = null }) {
           <h3>{t.contactTitle}</h3>
           <ul>
             <li>{t.addressValue}</li>
-            <li>
-              <a href={`tel:${CONTACT_PHONE_TEL}`}>{CONTACT_PHONE}</a>
-            </li>
+            {CONTACT_PHONES.map((phone) => (
+              <li key={phone.tel}>
+                <a href={`tel:${phone.tel}`}>{phone.display}</a>
+              </li>
+            ))}
             <li>
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
             </li>

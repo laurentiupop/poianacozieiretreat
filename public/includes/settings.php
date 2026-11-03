@@ -89,8 +89,11 @@ function pcr_render_under_construction(): never
 {
     $message = pcr_under_construction_message();
     $email = defined('PCR_CONTACT_EMAIL') ? PCR_CONTACT_EMAIL : 'contact@poianacozieiretreat.ro';
-    $phone = '0737017806';
-    $phoneTel = '+40737017806';
+    $phones = [
+        ['display' => '0737017806', 'tel' => '+40737017806'],
+        ['display' => '0764783425', 'tel' => '+40764783425'],
+        ['display' => '0737017805', 'tel' => '+40737017805'],
+    ];
     $adminUrl = function_exists('pcr_admin_url') ? pcr_admin_url('login.php') : '/admin/login';
 
     http_response_code(503);
@@ -136,7 +139,9 @@ border-radius:999px;background:var(--forest);color:#f7f1e6;text-decoration:none}
         . '<h1>În construcție</h1>'
         . '<p>' . $h($message) . '</p>'
         . '<div class="links">'
-        . '<a class="btn" href="tel:' . $h($phoneTel) . '">' . $h($phone) . '</a>'
+        . implode('', array_map(static function (array $p) use ($h): string {
+            return '<a class="btn" href="tel:' . $h($p['tel']) . '">' . $h($p['display']) . '</a>';
+        }, $phones))
         . '<a class="btn ghost" href="mailto:' . $h($email) . '">' . $h($email) . '</a>'
         . '</div>'
         . '<p class="admin"><a href="' . $h($adminUrl) . '">Admin</a></p>'

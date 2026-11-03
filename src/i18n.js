@@ -10,8 +10,13 @@ import sr from './i18n/locales/sr.json'
 import zh from './i18n/locales/zh.json'
 
 export const CONTACT_EMAIL = 'contact@poianacozieiretreat.ro'
-export const CONTACT_PHONE = '0737017806'
-export const CONTACT_PHONE_TEL = '+40737017806'
+export const CONTACT_PHONES = [
+  { display: '0737017806', tel: '+40737017806' },
+  { display: '0764783425', tel: '+40764783425' },
+  { display: '0737017805', tel: '+40737017805' },
+]
+export const CONTACT_PHONE = CONTACT_PHONES[0].display
+export const CONTACT_PHONE_TEL = CONTACT_PHONES[0].tel
 /** WhatsApp number in international format, digits only (no +). */
 export const CONTACT_WHATSAPP = '40737017806'
 

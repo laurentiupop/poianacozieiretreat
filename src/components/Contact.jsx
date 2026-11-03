@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../i18n.js'
+import { CONTACT_EMAIL, CONTACT_PHONES } from '../i18n.js'
 import { GOOGLE_PLACE } from '../data/location.js'
 import { useInView } from '../hooks/useInView.js'
 import ToastNotice from './ToastNotice.jsx'
@@ -76,7 +76,14 @@ export default function Contact({ lang, t }) {
             </span>
             <div>
               <strong>{t.phoneLabel}</strong>
-              <a href={`tel:${CONTACT_PHONE_TEL}`}>{CONTACT_PHONE}</a>
+              <span className="contact-phones">
+                {CONTACT_PHONES.map((phone, index) => (
+                  <span key={phone.tel}>
+                    {index > 0 ? ' · ' : ''}
+                    <a href={`tel:${phone.tel}`}>{phone.display}</a>
+                  </span>
+                ))}
+              </span>
             </div>
           </li>
           <li>
