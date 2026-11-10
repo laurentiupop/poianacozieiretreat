@@ -26,7 +26,7 @@ function pcr_seo_pages(): array
                 'ro' => 'Cazare în Poiana, Parcul Național Cozia: Căsuța de Hobbit (casa hobbit / hobbit house), Casa din Piatră și Căsuța din Poiană. Rezervă un refugiu la munte în Vâlcea.',
                 'en' => 'Stay in Poiana, Cozia National Park: Căsuța de Hobbit (hobbit house), Casa din Piatră and Căsuța din Poiană. Book a mountain retreat in Vâlcea, Romania.',
             ],
-            'image' => '/media/casa-din-piatra/exterior-day.jpg',
+            'image' => '/media/social/og-share.jpg',
         ],
         'stay/casa-din-piatra' => [
             'path' => '/stay/casa-din-piatra',
@@ -213,7 +213,7 @@ function pcr_seo_inject(string $html, string $lang = 'ro'): string
         '@type' => ['LodgingBusiness', 'Resort'],
         'name' => PCR_SEO_SITE,
         'url' => PCR_SEO_ORIGIN . (pcr_seo_base_path() ?: '') . '/',
-        'image' => PCR_SEO_ORIGIN . pcr_seo_base_path() . '/media/casa-din-piatra/exterior-day.jpg',
+        'image' => PCR_SEO_ORIGIN . pcr_seo_base_path() . '/media/social/og-share.jpg',
         'description' => $seo['key'] === 'home' ? $seo['description'] : pcr_seo_pages()['home']['description'][$lang],
         'telephone' => ['+40737017806', '+40764783425', '+40737017805'],
         'email' => 'contact@poianacozieiretreat.ro',
