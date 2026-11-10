@@ -42,20 +42,16 @@ export default function Hero({ t, season }) {
       </div>
 
       <div className="hero-content">
-        <p className="hero-status reveal" style={{ '--delay': '80ms' }}>
-          <span className="hero-status-dot" />
-          {t.status}
-        </p>
-        <p className="hero-eyebrow reveal" style={{ '--delay': '160ms' }}>
+        <p className="hero-eyebrow reveal" style={{ '--delay': '80ms' }}>
           {t.heroEyebrow}
         </p>
-        <h1 id="hero-title" className="hero-title reveal" style={{ '--delay': '220ms' }}>
+        <h1 id="hero-title" className="hero-title reveal" style={{ '--delay': '160ms' }}>
           {t.heroTitle}
         </h1>
-        <p className="hero-subtitle reveal" style={{ '--delay': '300ms' }}>
+        <p className="hero-subtitle reveal" style={{ '--delay': '240ms' }}>
           {t.heroSubtitle}
         </p>
-        <div className="hero-actions reveal" style={{ '--delay': '380ms' }}>
+        <div className="hero-actions reveal" style={{ '--delay': '320ms' }}>
           <a className="btn btn-primary" href="#contact">
             {t.ctaContact}
           </a>
